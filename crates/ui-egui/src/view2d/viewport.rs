@@ -3,16 +3,16 @@
 use std::borrow::Cow;
 use std::hash::{Hash, Hasher};
 
+use add_material_engine::image::Image;
 use egui::{
     Color32, ColorImage, Painter, PointerButton, Pos2, Rect, Response, Sense, Stroke, TextureFilter, TextureHandle, TextureId, TextureOptions, TextureWrapMode,
     Ui, pos2, vec2,
 };
 use egui_phosphor::regular as icon;
-use materialcraft_engine::image::Image;
 use serde_json::json;
 
 use super::shown::Shown;
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::state::ImageCamera;
 use crate::theme::Tokens;
@@ -36,7 +36,7 @@ const MAX_BACKGROUND_BYTES: u64 = 256 << 20;
 /// How far the physical size may stretch the image, so a degenerate size keeps it visible
 const MAX_PHYSICAL_STRETCH: f32 = 100.0;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, shown: Option<&Shown>, height: f32) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui, shown: Option<&Shown>, height: f32) {
     let tokens = Tokens::get(ui.ctx());
     let (area, _) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
 
@@ -133,7 +133,7 @@ fn tool_strip(ui: &mut Ui, strip: Rect) {
 }
 
 /// Update the camera from this frame's input and return where the image sits on screen
-fn place(app: &mut MaterialCraftApp, ui: &Ui, response: &Response, rect: Rect, shown: &Shown) -> Rect {
+fn place(app: &mut AddMaterialApp, ui: &Ui, response: &Response, rect: Rect, shown: &Shown) -> Rect {
     let (maintain_zoom, sampling) = (app.session.view2d.maintain_zoom, app.session.view2d.information);
     let size = vec2(shown.image.width() as f32 * physical_stretch(app, &shown.image), shown.image.height() as f32);
     let mut camera = app.ui.image_camera.sanitized();
@@ -177,7 +177,7 @@ fn place(app: &mut MaterialCraftApp, ui: &Ui, response: &Response, rect: Rect, s
 }
 
 /// How much wider the image is drawn so it has the proportions of the graph's physical size
-fn physical_stretch(app: &MaterialCraftApp, image: &Image) -> f32 {
+fn physical_stretch(app: &AddMaterialApp, image: &Image) -> f32 {
     if !app.session.view2d.physical_size {
         return 1.0;
     }
@@ -198,7 +198,7 @@ fn stretch_for(physical: [f32; 3], pixels: [u32; 2]) -> f32 {
 }
 
 /// Space toggles tiling, F fits the image and C, R, G, B and A pick the channels, while the pointer is over the image
-fn keys(app: &mut MaterialCraftApp, ui: &Ui, response: &Response) {
+fn keys(app: &mut AddMaterialApp, ui: &Ui, response: &Response) {
     if !response.hovered() || crate::framework::widget_has_keyboard(ui.ctx()) || crate::shell::modality::Modality::capture(app, ui.ctx()).is_blocked() {
         return;
     }
@@ -219,7 +219,7 @@ fn keys(app: &mut MaterialCraftApp, ui: &Ui, response: &Response) {
 }
 
 /// The texture of the shown image, uploaded again when the image or a display setting changes
-fn texture(app: &mut MaterialCraftApp, context: &egui::Context, shown: &Shown) -> TextureId {
+fn texture(app: &mut AddMaterialApp, context: &egui::Context, shown: &Shown) -> TextureId {
     let view = &app.session.view2d;
     let limit = context.input(|input| input.max_texture_side).max(1);
     let mut settings = std::hash::DefaultHasher::new();
@@ -259,7 +259,7 @@ fn texture(app: &mut MaterialCraftApp, context: &egui::Context, shown: &Shown) -
 }
 
 /// What shows through transparent pixels: a checkerboard, or black with the background image over it
-fn backdrop(app: &mut MaterialCraftApp, context: &egui::Context, painter: &Painter, tile: Rect, covered: Rect, checkerboard: bool) {
+fn backdrop(app: &mut AddMaterialApp, context: &egui::Context, painter: &Painter, tile: Rect, covered: Rect, checkerboard: bool) {
     if checkerboard {
         paint_checkerboard(painter, covered);
         return;
@@ -332,7 +332,7 @@ fn pixel(image: &Image, fraction: [f32; 2]) -> [u32; 2] {
 }
 
 /// The texture of the background image, read again when another file is chosen
-fn background_texture(app: &mut MaterialCraftApp, context: &egui::Context) -> Option<TextureId> {
+fn background_texture(app: &mut AddMaterialApp, context: &egui::Context) -> Option<TextureId> {
     let Some(path) = app.session.view2d.background.clone() else {
         app.view2d.background = None;
         return None;
@@ -363,7 +363,7 @@ fn load_background(context: &egui::Context, path: &str) -> Result<TextureHandle,
     }
 
     let bytes = std::fs::read(path).map_err(|error| error.to_string())?;
-    let image = materialcraft_engine::formats::decode(&bytes, false).map_err(|error| error.to_string())?;
+    let image = add_material_engine::formats::decode(&bytes, false).map_err(|error| error.to_string())?;
     let limit = context.input(|input| input.max_texture_side).max(1);
     let image = if image.width().max(image.height()) as usize > limit {
         let scale = limit as f64 / f64::from(image.width().max(image.height()));
@@ -385,7 +385,7 @@ fn load_background(_: &egui::Context, _: &str) -> Result<TextureHandle, String> 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use materialcraft_engine::core::NodeId;
+    use add_material_engine::core::NodeId;
 
     #[cfg(unix)]
     #[test]
@@ -398,11 +398,11 @@ mod tests {
     #[test]
     fn an_empty_view_releases_the_previous_image_and_screenshot() {
         let context = egui::Context::default();
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), crate::UiState::default());
+        let mut app = AddMaterialApp::headless(add_material_engine::new_session(), crate::UiState::default());
         let mut peak_screenshot_bytes = 0;
 
         for index in 0..8 {
-            let image = Image::filled(2048, 64, materialcraft_engine::image::Kind::Color, [index as f32 / 8.0; 4]);
+            let image = Image::filled(2048, 64, add_material_engine::image::Kind::Color, [index as f32 / 8.0; 4]);
             let shown = Shown { node: NodeId(0), image, key: index + 1, levels: None, bits: "32" };
             let texture_id = texture(&mut app, &context, &shown);
             peak_screenshot_bytes = peak_screenshot_bytes.max(app.view2d.shown.as_ref().unwrap().2.capacity());
@@ -423,12 +423,12 @@ mod tests {
     fn distinct_images_release_the_previous_texture_and_bound_the_screenshot_buffer() {
         let context = egui::Context::default();
         context.begin_pass(egui::RawInput { max_texture_side: Some(1024), ..Default::default() });
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), crate::UiState::default());
+        let mut app = AddMaterialApp::headless(add_material_engine::new_session(), crate::UiState::default());
         let mut previous_texture = None;
         let mut peak_retained_screenshot_bytes = 0;
 
         for index in 0..8 {
-            let image = Image::filled(2048, 64, materialcraft_engine::image::Kind::Color, [index as f32 / 8.0; 4]);
+            let image = Image::filled(2048, 64, add_material_engine::image::Kind::Color, [index as f32 / 8.0; 4]);
             let shown = Shown { node: NodeId(0), image, key: index + 1, levels: None, bits: "32" };
             let texture_id = texture(&mut app, &context, &shown);
             assert_eq!(app.view2d.texture.as_ref().unwrap().1.size(), [1024, 32]);
@@ -462,7 +462,7 @@ mod tests {
 
     #[test]
     fn a_fraction_names_a_pixel_inside_the_image() {
-        let image = Image::filled(8, 4, materialcraft_engine::image::Kind::Gray, [0.0; 4]);
+        let image = Image::filled(8, 4, add_material_engine::image::Kind::Gray, [0.0; 4]);
 
         assert_eq!(pixel(&image, [0.25, 0.25]), [2, 1]);
         assert_eq!(pixel(&image, [1.0, 7.0]), [7, 3]);

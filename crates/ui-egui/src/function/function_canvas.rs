@@ -1,7 +1,7 @@
 use super::function_port::FunctionPort;
 use crate::graph::{GraphCamera, canvas_geometry::CanvasGeometry, frame_hit::FrameHit};
+use add_material_engine::core::Value;
 use egui::{Rect, Response};
-use materialcraft_engine::core::Value;
 
 pub(super) struct FunctionCanvas {
     pub response: Response,

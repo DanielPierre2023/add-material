@@ -1,23 +1,23 @@
 //! Exact numeric edits must survive intervening frames and reach engine parameters
+use add_material_engine::core::{NodeId, Value};
+use add_material_ui_egui::{AddMaterialApp, UiState};
 use egui::{Event, Key, Modifiers, vec2};
 use egui_kittest::{
     Harness,
     kittest::{By, Queryable},
 };
-use materialcraft_engine::core::{NodeId, Value};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
 use serde_json::json;
 
-fn harness(render: bool) -> (Harness<'static, MaterialCraftApp>, NodeId) {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+fn harness(render: bool) -> (Harness<'static, AddMaterialApp>, NodeId) {
+    let mut app = AddMaterialApp::headless(add_material_engine::sample_session(), UiState::default());
     app.run("file.new", json!({"template":"empty"})).unwrap();
     let id = NodeId(app.run("graph.node.add", json!({"def":"transformation"})).unwrap()["id"].as_u64().unwrap());
     app.session.reset_history();
     let builder =
-        Harness::builder().with_context_setup(materialcraft_ui_egui::framework::install_headless).with_size(vec2(1600.0, 960.0)).with_step_dt(1.0 / 60.0);
+        Harness::builder().with_context_setup(add_material_ui_egui::framework::install_headless).with_size(vec2(1600.0, 960.0)).with_step_dt(1.0 / 60.0);
     let builder = if render { builder.wgpu() } else { builder };
     let mut h = builder.build_ui_state(
-        |ui, app: &mut MaterialCraftApp| {
+        |ui, app: &mut AddMaterialApp| {
             app.step(&ui.ctx().clone());
             app.draw(ui);
         },
@@ -26,21 +26,21 @@ fn harness(render: bool) -> (Harness<'static, MaterialCraftApp>, NodeId) {
     h.run_steps(8);
     (h, id)
 }
-fn focus_x(h: &mut Harness<'static, MaterialCraftApp>, index: usize) {
+fn focus_x(h: &mut Harness<'static, AddMaterialApp>, index: usize) {
     h.get_all(By::new().role(egui::accesskit::Role::TextInput).label("X")).nth(index).unwrap().click();
     h.step();
     h.key_press_modifiers(Modifiers::COMMAND, Key::A);
     h.step();
 }
-fn type_text(h: &mut Harness<'static, MaterialCraftApp>, text: &str) {
+fn type_text(h: &mut Harness<'static, AddMaterialApp>, text: &str) {
     h.event(Event::Text(text.into()));
     h.step();
     h.run_steps(4);
 }
-fn pair(h: &Harness<'static, MaterialCraftApp>, id: NodeId, param: &str) -> [f32; 2] {
+fn pair(h: &Harness<'static, AddMaterialApp>, id: NodeId, param: &str) -> [f32; 2] {
     match h.state().session.graph().unwrap().node(id).unwrap().params.get(param) {
         Some(Value::Float2(v)) => *v,
-        None => match materialcraft_engine::nodes::find("transformation").unwrap().params.iter().find(|p| p.id == param).unwrap().default {
+        None => match add_material_engine::nodes::find("transformation").unwrap().params.iter().find(|p| p.id == param).unwrap().default {
             Value::Float2(v) => v,
             _ => panic!("not a pair"),
         },
@@ -49,13 +49,13 @@ fn pair(h: &Harness<'static, MaterialCraftApp>, id: NodeId, param: &str) -> [f32
 }
 #[test]
 fn graph_name_typed_across_frames_commits_on_focus_loss() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+    let mut app = AddMaterialApp::headless(add_material_engine::sample_session(), UiState::default());
     app.run("file.new", json!({"template":"empty"})).unwrap();
     app.session.reset_history();
     let builder =
-        Harness::builder().with_context_setup(materialcraft_ui_egui::framework::install_headless).with_size(vec2(1600.0, 960.0)).with_step_dt(1.0 / 60.0);
+        Harness::builder().with_context_setup(add_material_ui_egui::framework::install_headless).with_size(vec2(1600.0, 960.0)).with_step_dt(1.0 / 60.0);
     let mut h = builder.build_ui_state(
-        |ui, app: &mut MaterialCraftApp| {
+        |ui, app: &mut AddMaterialApp| {
             app.step(&ui.ctx().clone());
             app.draw(ui);
         },

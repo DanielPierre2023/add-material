@@ -1,5 +1,5 @@
 use super::EditableGraph;
-use materialcraft_core::{FunctionGraph, FunctionNode};
+use add_material_core::{FunctionGraph, FunctionNode};
 
 impl EditableGraph for FunctionGraph {
     type Node = FunctionNode;

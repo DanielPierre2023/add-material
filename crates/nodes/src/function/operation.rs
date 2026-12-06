@@ -3,7 +3,7 @@ use super::{
     instruction::Instruction,
     value_type::{self, boolean, dimensions, floats, integers},
 };
-use materialcraft_core::Value;
+use add_material_core::Value;
 use std::collections::BTreeMap;
 
 pub(crate) fn evaluate(
@@ -36,9 +36,9 @@ pub(crate) fn evaluate(
         let value = match context.variable(name, variables)? {
             Some(value) => value,
             // User counters start at typed zero; unavailable system variables still error
-            None if !name.starts_with('$') => materialcraft_core::ValueType::from_code(instruction.type_code)
-                .filter(|kind| *kind != materialcraft_core::ValueType::String)
-                .map(materialcraft_core::ValueType::default_value)
+            None if !name.starts_with('$') => add_material_core::ValueType::from_code(instruction.type_code)
+                .filter(|kind| *kind != add_material_core::ValueType::String)
+                .map(add_material_core::ValueType::default_value)
                 .ok_or_else(missing)?,
             None => return Err(missing()),
         };

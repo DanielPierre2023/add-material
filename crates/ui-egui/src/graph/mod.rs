@@ -38,7 +38,7 @@ use node_search::NodeSearch;
 pub use node_style::{NODE_W, header_color, node_label, node_rect, port_color, shows_preview};
 pub use port_hit::PortHit;
 pub use wire_actions::{delete_selected_wires, swap_selected_wires};
-pub type WireRef = (materialcraft_engine::core::NodeId, String);
+pub type WireRef = (add_material_engine::core::NodeId, String);
 
 #[cfg(test)]
 mod canvas_tests;

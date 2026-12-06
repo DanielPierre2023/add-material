@@ -1,6 +1,6 @@
+use add_material_engine::core::PatternNodeKind;
 use egui::{Align2, Color32, FontId, Painter, Rect, Stroke, StrokeKind, vec2};
 use egui_phosphor::regular as icon;
-use materialcraft_engine::core::PatternNodeKind;
 
 use super::geometry;
 use crate::i18n::tr;

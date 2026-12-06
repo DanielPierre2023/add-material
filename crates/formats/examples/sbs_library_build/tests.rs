@@ -23,7 +23,7 @@ fn identities(name: &str) -> BTreeMap<String, String> {
 #[test]
 fn flat_package_inventory_enforces_the_total_file_limit() {
     let directory = (0..1_000)
-        .map(|suffix| std::env::temp_dir().join(format!("materialcraft-inventory-{}-{suffix}", std::process::id())))
+        .map(|suffix| std::env::temp_dir().join(format!("add-material-inventory-{}-{suffix}", std::process::id())))
         .find(|path| std::fs::create_dir(path).is_ok())
         .unwrap();
     for index in 0..=2048 {
@@ -40,7 +40,7 @@ fn flat_package_inventory_enforces_the_total_file_limit() {
 
 #[test]
 fn conversion_starts_both_versions_at_the_workspace_release() {
-    let saved = materialcraft_formats::sbs::write_sbs(&materialcraft_core::Package::new("Version check")).unwrap();
+    let saved = add_material_formats::sbs::write_sbs(&add_material_core::Package::new("Version check")).unwrap();
     let saved = xml::parse(std::str::from_utf8(&saved).unwrap()).unwrap();
     let expected = xml::value(saved.root_element(), "updaterVersion").unwrap();
     for source in [PACKAGE.to_string(), PACKAGE.replacen("<content>", "<updaterVersion v=\"1.1.0.202502\"/><content>", 1)] {
@@ -150,7 +150,7 @@ fn generated_permutation_has_uniform_ranks_and_blue_noise_has_the_expected_shape
 fn library_art_is_decodable_without_reading_source_assets() {
     for key in ["DoorFrame", "scratched_metal", "leather", "scratch_damage", "moss01_bmp", "sun", "bluenoise_256_c"] {
         let bytes = resources::load(key).unwrap();
-        let image = materialcraft_formats::decode(&bytes, true).unwrap();
+        let image = add_material_formats::decode(&bytes, true).unwrap();
 
         assert!(image.width() > 0 && image.height() > 0);
         assert!(image.data().iter().all(|value| value.is_finite()));
@@ -166,20 +166,20 @@ fn library_art_is_decodable_without_reading_source_assets() {
 fn curated_resources_keep_the_supplied_bytes_and_required_notices() {
     for key in ["bluenoise_256", "bluenoise_256_c", "sun", "shuf4_64_32", "courier_new", "scratch_damage", "leather", "scratched_metal", "moss01_bmp"] {
         let recipe = resources::recipe(key).unwrap();
-        if key == "courier_new" && materialcraft_formats::sbs::library::read(&format!("sbs://{}", recipe.path)).is_err() {
+        if key == "courier_new" && add_material_formats::sbs::library::read(&format!("sbs://{}", recipe.path)).is_err() {
             assert!(resources::load(key).is_err(), "a build without craft-fonts cannot export its font");
 
             continue;
         }
 
         let bytes = resources::load(key).unwrap();
-        let supplied = materialcraft_formats::sbs::library::read(&format!("sbs://{}", recipe.path)).unwrap();
+        let supplied = add_material_formats::sbs::library::read(&format!("sbs://{}", recipe.path)).unwrap();
 
         assert!(bytes == supplied, "converter replaced the supplied bytes for {key}");
         assert!(!resources::notices(key).is_empty(), "missing license notice for {key}");
 
         for notice in resources::notices(key) {
-            assert!(!materialcraft_formats::sbs::library::read(&format!("sbs://resources/{notice}")).unwrap().is_empty());
+            assert!(!add_material_formats::sbs::library::read(&format!("sbs://resources/{notice}")).unwrap().is_empty());
         }
     }
 

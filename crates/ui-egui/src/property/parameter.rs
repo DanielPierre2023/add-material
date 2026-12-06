@@ -1,12 +1,12 @@
 use super::{curve_editor, gradient_editor};
-use crate::{MaterialCraftApp, i18n::tr, theme::Tokens};
+use crate::{AddMaterialApp, i18n::tr, theme::Tokens};
+use add_material_engine::core::{NodeId, Value};
+use add_material_engine::nodes::ParameterDefinition;
 use egui::{RichText, Ui};
 use egui_phosphor::regular as icon;
-use materialcraft_engine::core::{NodeId, Value};
-use materialcraft_engine::nodes::ParameterDefinition;
 use serde_json::{Value as JsonValue, json};
 
-fn set(app: &mut MaterialCraftApp, node: NodeId, parameter: &str, value: JsonValue) {
+fn set(app: &mut AddMaterialApp, node: NodeId, parameter: &str, value: JsonValue) {
     app.run("graph.node.param", json!({"id": node.0, "param": parameter, "value": value}));
 }
 
@@ -15,7 +15,7 @@ fn typed(value: &Value) -> JsonValue {
 }
 
 /// The literal editor inside a parameter control
-pub(super) fn param_row(app: &mut MaterialCraftApp, ui: &mut Ui, node: NodeId, parameter: &ParameterDefinition, current: Value) {
+pub(super) fn param_row(app: &mut AddMaterialApp, ui: &mut Ui, node: NodeId, parameter: &ParameterDefinition, current: Value) {
     let tokens = Tokens::get(ui.ctx());
     match current {
         Value::Float(mut value) => {

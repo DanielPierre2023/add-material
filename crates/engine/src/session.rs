@@ -3,9 +3,9 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
+use add_material_core::{Graph, NodeId, Package, ResourceBytes};
+use add_material_eval::{Cache, Cooked, Options};
 use craft_texture::Image;
-use materialcraft_core::{Graph, NodeId, Package, ResourceBytes};
-use materialcraft_eval::{Cache, Cooked, Options};
 use serde::{Deserialize, Serialize};
 
 use crate::snapshot::Snapshot;
@@ -47,7 +47,7 @@ impl CameraPrefs {
 pub const WARNING_PREFIX: &str = "Warning: ";
 
 pub struct Session {
-    pub environment: materialcraft_core::EvaluationEnvironment,
+    pub environment: add_material_core::EvaluationEnvironment,
     pub document_id: u64,
     /// False after closing the last document; `pkg` then holds only cleared storage.
     pub(crate) document_open: bool,
@@ -83,7 +83,7 @@ pub struct Session {
     pub library_cache_clear_epoch: u64,
     pub modified: bool,
     pub log: Vec<String>,
-    /// What the last opened SBS package held that MaterialCraft couldn't read; empty after a clean open.
+    /// What the last opened SBS package held that ADD Material couldn't read; empty after a clean open.
     pub load_warnings: Vec<String>,
     pub clipboard: Option<Clip>,
     pub embedded_clipboard: Option<crate::EmbeddedClipboard>,
@@ -97,7 +97,7 @@ pub struct Session {
     /// Cooked node outputs, shared with background cooks.
     pub cache: Arc<Mutex<Cache>>,
     /// A mesh loaded for the 3D view (`scene: "custom"`): its file name and geometry.
-    pub custom_mesh: Option<(String, Arc<materialcraft_geom::Mesh>)>,
+    pub custom_mesh: Option<(String, Arc<add_material_geom::Mesh>)>,
     /// Changes on each successful mesh load, including loads under the same name
     pub custom_mesh_generation: u64,
     pub(crate) display_snapshot: Option<DisplaySnapshot>,
@@ -403,7 +403,7 @@ impl Session {
                 return Some(image);
             }
 
-            let image = materialcraft_formats::decode(bytes.as_slice(), linear).ok()?;
+            let image = add_material_formats::decode(bytes.as_slice(), linear).ok()?;
             decoded.lock().unwrap_or_else(PoisonError::into_inner).insert(key, image.clone());
             Some(image)
         }
@@ -449,7 +449,7 @@ impl Session {
         let dec = self.resource_decoder();
         let mut opts = Options::new(&dec);
         opts.environment = self.environment;
-        materialcraft_eval::cook(&self.pkg, gi, &opts, &self.cache)
+        add_material_eval::cook(&self.pkg, gi, &opts, &self.cache)
     }
 
     /// Cook if the graph changed since the last cook.
@@ -484,7 +484,7 @@ impl Session {
 
     /// Show a mesh file in the 3D view (OBJ, glTF, GLB).
     pub fn load_mesh_bytes(&mut self, name: &str, bytes: &[u8]) -> Result<()> {
-        let mesh = materialcraft_formats::mesh::load_mesh(name, bytes)?;
+        let mesh = add_material_formats::mesh::load_mesh(name, bytes)?;
         self.custom_mesh = Some((name.to_string(), Arc::new(mesh)));
         self.custom_mesh_generation = self.custom_mesh_generation.wrapping_add(1);
         self.view3d.scene = "custom".into();
@@ -497,7 +497,7 @@ impl Session {
         let mut placeholders = 0;
         for node in self.graph().map(|g| g.nodes.as_slice()).unwrap_or_default() {
             let Some(error) = self.cooked.nodes.get(&node.id).and_then(|r| r.error.as_deref()) else { continue };
-            if node.def == materialcraft_core::MISSING_NODE {
+            if node.def == add_material_core::MISSING_NODE {
                 placeholders += 1;
             } else {
                 failed.push((node.id, error));

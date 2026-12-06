@@ -1,11 +1,11 @@
 //! Pointer drags should reach nearby round values, as standard egui sliders do.
+use add_material_engine::core::{NodeId, Value};
+use add_material_ui_egui::{AddMaterialApp, UiState, widgets};
 use egui::{Event, Modifiers, PointerButton, pos2, vec2};
 use egui_kittest::{
     Harness,
     kittest::{By, Queryable},
 };
-use materialcraft_engine::core::{NodeId, Value};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState, widgets};
 use serde_json::json;
 
 /// Offset from the exact round value, in physical pixels. Must be positive (so the
@@ -14,18 +14,18 @@ use serde_json::json;
 /// value is the one snapped to.
 const AIM_OFFSET_PHYSICAL_PIXELS: f32 = 0.4;
 
-fn harness(ppp: f32, render: bool, definition: &str) -> (Harness<'static, MaterialCraftApp>, NodeId) {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+fn harness(ppp: f32, render: bool, definition: &str) -> (Harness<'static, AddMaterialApp>, NodeId) {
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
     let id = NodeId(app.run("graph.node.add", json!({"def":definition})).unwrap()["id"].as_u64().unwrap());
     app.session.reset_history();
     let builder = Harness::builder()
-        .with_context_setup(materialcraft_ui_egui::framework::install_headless)
+        .with_context_setup(add_material_ui_egui::framework::install_headless)
         .with_size(vec2(1600.0, 960.0))
         .with_pixels_per_point(ppp)
         .with_step_dt(1.0 / 60.0);
     let builder = if render { builder.wgpu() } else { builder };
     let mut h = builder.build_ui_state(
-        |ui, app: &mut MaterialCraftApp| {
+        |ui, app: &mut AddMaterialApp| {
             app.step(&ui.ctx().clone());
             app.draw(ui);
         },
@@ -35,7 +35,7 @@ fn harness(ppp: f32, render: bool, definition: &str) -> (Harness<'static, Materi
     (h, id)
 }
 
-fn drag_near(h: &mut Harness<'static, MaterialCraftApp>, label: &str, index: usize, value: f32, lo: f32, hi: f32) {
+fn drag_near(h: &mut Harness<'static, AddMaterialApp>, label: &str, index: usize, value: f32, lo: f32, hi: f32) {
     let rect = h.get_all(By::new().role(egui::accesskit::Role::Slider).label(label)).nth(index).unwrap().rect();
     let start = pos2(rect.left() + rect.width() * 0.2, rect.center().y);
     // Aim slightly off the exact value, within the half-physical-pixel snap range.
@@ -53,7 +53,7 @@ fn drag_near(h: &mut Harness<'static, MaterialCraftApp>, label: &str, index: usi
     h.step();
     h.run_steps(3);
 }
-fn angle_value(h: &Harness<'static, MaterialCraftApp>, id: NodeId) -> f32 {
+fn angle_value(h: &Harness<'static, AddMaterialApp>, id: NodeId) -> f32 {
     match h.state().session.graph().unwrap().node(id).unwrap().params.get("angle") {
         Some(Value::Float(v)) => *v,
         None => 0.0,
@@ -90,7 +90,7 @@ fn fractional_parameter_values_remain_reachable() {
 #[test]
 fn bar_slider_drag_reaches_exact_round_values() {
     let mut h = Harness::builder()
-        .with_context_setup(materialcraft_ui_egui::framework::install_headless)
+        .with_context_setup(add_material_ui_egui::framework::install_headless)
         .with_size(vec2(800.0, 400.0))
         .with_pixels_per_point(1.0)
         .build_ui_state(
@@ -121,7 +121,7 @@ fn bar_slider_drag_reaches_exact_round_values() {
 #[test]
 fn bar_slider_drag_preserves_fractional_values() {
     let mut h = Harness::builder()
-        .with_context_setup(materialcraft_ui_egui::framework::install_headless)
+        .with_context_setup(add_material_ui_egui::framework::install_headless)
         .with_size(vec2(800.0, 400.0))
         .with_pixels_per_point(1.0)
         .build_ui_state(

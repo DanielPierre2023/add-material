@@ -11,7 +11,7 @@
 use egui::{Align2, Context, RichText, Window};
 use serde_json::Value;
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 
 mod choice;
@@ -22,7 +22,7 @@ pub use guarded::Guarded;
 pub use step::Step;
 
 /// Does throwing this session away lose work?
-pub fn needs_confirmation(session: &materialcraft_engine::Session) -> bool {
+pub fn needs_confirmation(session: &add_material_engine::Session) -> bool {
     session.open_packages().iter().any(|entry| entry.3)
 }
 
@@ -59,7 +59,7 @@ pub fn holds_close(modified: bool, confirmed: bool) -> bool {
 }
 
 /// Run `action`, asking first when the package has unsaved changes
-pub fn guard(app: &mut MaterialCraftApp, action: Guarded) {
+pub fn guard(app: &mut AddMaterialApp, action: Guarded) {
     if app.ui.windows.unsaved.is_some() || app.awaiting_save.is_some() {
         return;
     }
@@ -87,7 +87,7 @@ pub fn guard(app: &mut MaterialCraftApp, action: Guarded) {
 }
 
 /// Run an allowed action
-fn perform(app: &mut MaterialCraftApp, action: Guarded) {
+fn perform(app: &mut AddMaterialApp, action: Guarded) {
     match action {
         Guarded::Package { document, reload } => {
             if app.run("package.activate", serde_json::json!({"document": document})).is_some() {
@@ -120,8 +120,8 @@ fn perform(app: &mut MaterialCraftApp, action: Guarded) {
 
 /// The root window was asked to close: whether unsaved work holds it open. Holding asks Save / Discard / Cancel for
 /// the modified packages, and the runtime keeps the window open and brings it forward while the question is up.
-/// Runs in the framework's close path ([`MaterialCraftApp::close_path`]).
-pub fn close_requested(app: &mut MaterialCraftApp) -> bool {
+/// Runs in the framework's close path ([`AddMaterialApp::close_path`]).
+pub fn close_requested(app: &mut AddMaterialApp) -> bool {
     if app.quit_confirmed {
         return false;
     }
@@ -136,14 +136,14 @@ pub fn close_requested(app: &mut MaterialCraftApp) -> bool {
 }
 
 /// Per frame: close the window once a quit is confirmed
-pub fn finish_quit(app: &MaterialCraftApp, ctx: &Context) {
+pub fn finish_quit(app: &AddMaterialApp, ctx: &Context) {
     if app.quit_confirmed {
         ctx.send_viewport_cmd(egui::ViewportCommand::Close);
     }
 }
 
 /// The Save / Discard / Cancel dialog, while an action is held
-pub fn show(app: &mut MaterialCraftApp, ctx: &Context) {
+pub fn show(app: &mut AddMaterialApp, ctx: &Context) {
     if app.ui.windows.unsaved.is_none() {
         return;
     }
@@ -190,7 +190,7 @@ pub fn show(app: &mut MaterialCraftApp, ctx: &Context) {
 
 /// Save first, then run `action` if the package is no longer modified. Without a path to save to,
 /// the action waits for the Save dialog's answer ([`finish_save_dialog`])
-pub(crate) fn save_then(app: &mut MaterialCraftApp, ctx: &Context, action: Guarded) {
+pub(crate) fn save_then(app: &mut AddMaterialApp, ctx: &Context, action: Guarded) {
     #[cfg(not(target_arch = "wasm32"))]
     {
         if !crate::windows::has_local_path(app) {
@@ -209,7 +209,7 @@ pub(crate) fn save_then(app: &mut MaterialCraftApp, ctx: &Context, action: Guard
     }
 }
 
-fn run_if_saved(app: &mut MaterialCraftApp, action: Guarded) {
+fn run_if_saved(app: &mut AddMaterialApp, action: Guarded) {
     match after_save(app.session.modified, action) {
         Some(action) => perform(app, action),
         None => app.pending_load = None,
@@ -217,7 +217,7 @@ fn run_if_saved(app: &mut MaterialCraftApp, action: Guarded) {
 }
 
 /// The Save dialog of a held action has answered: run the action when `saved`, otherwise drop it
-pub(crate) fn finish_save_dialog(app: &mut MaterialCraftApp, saved: bool) {
+pub(crate) fn finish_save_dialog(app: &mut AddMaterialApp, saved: bool) {
     let Some(action) = app.awaiting_save.take() else { return };
     if saved {
         run_if_saved(app, action);

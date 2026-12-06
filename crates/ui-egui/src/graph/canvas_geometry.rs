@@ -1,6 +1,6 @@
 use super::{GraphView, PortHit, WireRef};
+use add_material_engine::core::NodeId;
 use egui::{Pos2, Rect};
-use materialcraft_engine::core::NodeId;
 
 #[derive(Default)]
 pub(crate) struct CanvasGeometry {

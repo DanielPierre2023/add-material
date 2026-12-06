@@ -3,7 +3,7 @@ use super::{
     sbs_writer::SbsWriter,
 };
 use crate::Result;
-use materialcraft_core::Package;
+use add_material_core::Package;
 use std::collections::BTreeMap;
 
 pub fn write_sbs(pkg: &Package) -> Result<Vec<u8>> {

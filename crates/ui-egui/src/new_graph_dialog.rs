@@ -1,12 +1,12 @@
 //! File ▸ New ▸ Graph: template cards by category on the left; the graph's name, size and the
 //! package it goes in on the right
 
+use add_material_engine::core::GraphKind;
 use egui::{RichText, Ui, vec2};
 use egui_phosphor::regular as icon;
-use materialcraft_engine::core::GraphKind;
 use serde_json::json;
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::template_card::{CARD_SIZE, FUNCTION_TEMPLATE, TemplateCard};
 use crate::theme::Tokens;
@@ -24,7 +24,7 @@ const CATEGORIES: [(Option<GraphKind>, &str); 3] =
     [(None, "All templates"), (Some(GraphKind::Material), "Material graph"), (Some(GraphKind::Function), "Function graph")];
 
 /// Open the dialog for a kind of graph, aimed at the active package (or a new one when none is open)
-pub(crate) fn open(app: &mut MaterialCraftApp, kind: GraphKind) {
+pub(crate) fn open(app: &mut AddMaterialApp, kind: GraphKind) {
     app.ui.new_graph_kind = kind;
     app.ui.new_graph_category = Some(kind);
     if kind == GraphKind::Function {
@@ -37,12 +37,12 @@ pub(crate) fn open(app: &mut MaterialCraftApp, kind: GraphKind) {
 }
 
 /// Pick a card: its kind decides the graph's kind
-fn choose(app: &mut MaterialCraftApp, card: &TemplateCard) {
+fn choose(app: &mut AddMaterialApp, card: &TemplateCard) {
     app.ui.new_graph_kind = card.kind;
     app.ui.new_graph_template = card.id.to_string();
 }
 
-pub(crate) fn show(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+pub(crate) fn show(app: &mut AddMaterialApp, ctx: &egui::Context) {
     let size = crate::windows::dialog_size(ctx, WINDOW_SIZE);
     let mut open = true;
     let mut create = false;
@@ -73,7 +73,7 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ctx: &egui::Context) {
 }
 
 /// Create the graph. Returns true when it was created
-fn run(app: &mut MaterialCraftApp) -> bool {
+fn run(app: &mut AddMaterialApp) -> bool {
     let target = app.ui.new_graph_package;
     let kind = if app.ui.new_graph_kind == GraphKind::Function { "function" } else { "material" };
     let height = if app.ui.new_graph_linked { app.ui.new_graph_size } else { app.ui.new_graph_height };
@@ -94,7 +94,7 @@ fn run(app: &mut MaterialCraftApp) -> bool {
 }
 
 /// The category list and the cards of the chosen category
-fn card_grid(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn card_grid(app: &mut AddMaterialApp, ui: &mut Ui) {
     let tokens = Tokens::get(ui.ctx());
     ui.horizontal(|ui| {
         ui.label(RichText::new(tr("Category")).strong());
@@ -145,7 +145,7 @@ fn card_grid(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// The graph's name, size and package. Returns whether the chosen package is available.
-fn graph_settings(app: &mut MaterialCraftApp, ui: &mut Ui) -> bool {
+fn graph_settings(app: &mut AddMaterialApp, ui: &mut Ui) -> bool {
     let tokens = Tokens::get(ui.ctx());
     ui.horizontal(|ui| {
         ui.label(RichText::new(tr("Graph name")).strong());
@@ -202,7 +202,7 @@ fn graph_settings(app: &mut MaterialCraftApp, ui: &mut Ui) -> bool {
     destination_available
 }
 
-fn graph_actions(app: &mut MaterialCraftApp, ui: &mut Ui, destination_available: bool) -> bool {
+fn graph_actions(app: &mut AddMaterialApp, ui: &mut Ui, destination_available: bool) -> bool {
     let mut create = std::mem::take(&mut app.ui.new_graph_create_now);
     let button_width = BUTTON_WIDTH.min((ui.available_width() * 0.5 - ui.spacing().item_spacing.x).max(0.0));
     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

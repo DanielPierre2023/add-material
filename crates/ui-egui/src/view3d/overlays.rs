@@ -5,13 +5,13 @@
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 
+use add_material_engine::geom::glam::Vec3;
+use add_material_engine::geom::view::UNITS_PER_MESH_UNIT;
 use egui::{Align2, Color32, FontId, Rect, Stroke, Ui, pos2, vec2};
-use materialcraft_engine::geom::glam::Vec3;
-use materialcraft_engine::geom::view::UNITS_PER_MESH_UNIT;
 
 use super::overlay::{AXIS_COLORS, Overlay};
 use super::sight::Sight;
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::theme::Tokens;
 
@@ -29,7 +29,7 @@ const UNITS_PER_METER: f32 = 100.0;
 const SCALE_LENGTHS: [f32; 13] = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0];
 
 /// Draw the view's helpers over the frame shown in `area`, inside `view_rect`
-pub(super) fn paint(app: &mut MaterialCraftApp, ui: &Ui, view_rect: Rect, area: Rect) {
+pub(super) fn paint(app: &mut AddMaterialApp, ui: &Ui, view_rect: Rect, area: Rect) {
     let scene = super::frame::shown_scene(app);
     let view = &app.session.view3d;
     let sight = Sight::of(&scene, super::frame::shown_view(app), area.width() / area.height().max(1.0));
@@ -107,7 +107,7 @@ fn write(painter: &egui::Painter, at: egui::Pos2, anchor: Align2, text: &str, si
 }
 
 /// What the cached overlay was made for: the camera, the mesh and what is switched on
-fn overlay_key(app: &MaterialCraftApp, scene: &Arc<materialcraft_render::Scene>, aspect: f32) -> u64 {
+fn overlay_key(app: &AddMaterialApp, scene: &Arc<add_material_render::Scene>, aspect: f32) -> u64 {
     let view = &app.session.view3d;
     let mut hasher = DefaultHasher::new();
     (Arc::as_ptr(scene) as usize, view.show_grid, view.bounding_box, view.light_helpers, view.vertex_tangent_space, app.view3d.selected).hash(&mut hasher);
@@ -170,7 +170,7 @@ fn length_label(meters: f32) -> String {
 }
 
 /// The lines of the scene statistics: what the scene holds and how large it is
-fn statistics(app: &MaterialCraftApp, scene: &materialcraft_render::Scene) -> Vec<String> {
+fn statistics(app: &AddMaterialApp, scene: &add_material_render::Scene) -> Vec<String> {
     let mesh = &scene.mesh;
     let (low, high) = mesh.bounds();
     let size = ((high - low) * UNITS_PER_MESH_UNIT).to_array().map(|side| format!("{side:.0}"));
@@ -189,8 +189,8 @@ fn statistics(app: &MaterialCraftApp, scene: &materialcraft_render::Scene) -> Ve
 #[cfg(test)]
 mod tests {
     use super::*;
-    use materialcraft_engine::View3d;
-    use materialcraft_render::Scene;
+    use add_material_engine::View3d;
+    use add_material_render::Scene;
 
     fn overlay(view: &View3d, selected: bool) -> Overlay {
         let scene = Scene::builtin("cube");

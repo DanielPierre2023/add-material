@@ -1,4 +1,4 @@
-use materialcraft_core::{PatternNodeKind, Value};
+use add_material_core::{PatternNodeKind, Value};
 use std::collections::BTreeMap;
 
 use super::{catalog, pattern_stamp::PatternStamp, pattern_visit::PatternVisit, raster};

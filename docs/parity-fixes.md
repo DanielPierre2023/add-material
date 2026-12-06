@@ -1,4 +1,4 @@
-# MaterialCraft parity fixes
+# ADD Material parity fixes
 
 Rolling record of fixes made while working through the [SBS root-node inventory](sbs-root-nodes.md).
 Parity means exact pixel or typed-value agreement for recorded cases; pending validation is stated explicitly.
@@ -59,7 +59,7 @@ The first pass classifies all 546 roots: 166 Parity and 380 Too hard. These meas
 
 ## Remaining differences
 
-- **`3d_gradient.sbs/3d_linear_gradient` - Too hard for this pass:** Corrected the wrong channel mapping and normalized-integer bilinear sampling offset. Compared generated position maps in UV and world modes, with zero and nonzero contrast, at 256 and 512 pixels (eight cases). Remaining 32-bit differences reach 7.153e-7; some values straddle a 16-bit rounding boundary by one level. The default world-mode case matches every pixel after 16-bit conversion at both sizes, but full float parity is not established. Further work needs matching the reference shader arithmetic rounding. An unconnected Position input yields NaNs in the reference app; MaterialCraft retains its actionable non-finite arithmetic error. Moving to the next node.
+- **`3d_gradient.sbs/3d_linear_gradient` - Too hard for this pass:** Corrected the wrong channel mapping and normalized-integer bilinear sampling offset. Compared generated position maps in UV and world modes, with zero and nonzero contrast, at 256 and 512 pixels (eight cases). Remaining 32-bit differences reach 7.153e-7; some values straddle a 16-bit rounding boundary by one level. The default world-mode case matches every pixel after 16-bit conversion at both sizes, but full float parity is not established. Further work needs matching the reference shader arithmetic rounding. An unconnected Position input yields NaNs in the reference app; ADD Material retains its actionable non-finite arithmetic error. Moving to the next node.
 
 - **`3d_perlin_noise.sbs/3D_perlin_noise` - Too hard for this pass:** Exact at 128x128 for defaults, seed 42, and scale 6. At 256x256, 3 of 65,536 eight-bit pixels remain one level different: (x=246,y=155), (25,179), and (154,227). Input maps are generated linear XY ramps with Z=128/255 and alpha=1. The output-format error is fixed; residual arithmetic/conversion rounding still prevents a parity mark.
 
@@ -145,7 +145,7 @@ The first pass classifies all 546 roots: 166 Parity and 380 Too hard. These meas
 
 - **`checker_1.sbs/checker_1` - Too hard for this pass:** Corrected the transposed transform matrix. Defaults at 128x128/256x256, seed 42, and rotated tiling 1/2 now match exactly. Tiling 3 still has minification differences: 14,400/16,384 pixels without rotation and 13,476/16,384 with rotation; maxima 56 and 119 eight-bit levels. A parity mark is withheld.
 
-- **`constant_values.sbs/integer/constant_integer4` - Too hard for this pass:** Zero and mixed signed-vector cases match. At the positive 32-bit integer limit, the reference returns -2,147,483,648 for a component set to 2,147,483,647; MaterialCraft retains 2,147,483,647. No overflow behavior was introduced to imitate this boundary result.
+- **`constant_values.sbs/integer/constant_integer4` - Too hard for this pass:** Zero and mixed signed-vector cases match. At the positive 32-bit integer limit, the reference returns -2,147,483,648 for a component set to 2,147,483,647; ADD Material retains 2,147,483,647. No overflow behavior was introduced to imitate this boundary result.
 
 - **`color_temperature_adjustment.sbs/color_temperature_adjustment` - Too hard for this pass:** Fixed the integer option read that previously rejected every cook. Default 128x128/256x256 and seed-42 cases are exact. Temperature 0.25, magenta/green -0.2, and alternate color space at 128x128 have two one-level RGBA8 differences. All four cases cook.
 
@@ -779,29 +779,29 @@ The first pass classifies all 546 roots: 166 Parity and 380 Too hard. These meas
 
 - **`splatter_color.sbs/splatter_color` - Too hard for this pass:** Exact pixels by case/output: 0/16384, 0/65536, 0/16384, 924/16384; maximum stored-component difference 47536.
 
-- **`noise_dirt_4.sbs/dirt_4` - Too hard for this pass:** The MaterialCraft measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
+- **`noise_dirt_4.sbs/dirt_4` - Too hard for this pass:** The ADD Material measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
 
-- **`noise_dirt_4_v2.sbs/dirt_4` - Too hard for this pass:** The MaterialCraft measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
+- **`noise_dirt_4_v2.sbs/dirt_4` - Too hard for this pass:** The ADD Material measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
 
-- **`noise_dirt_gradient_v2.sbs/dirt_gradient` - Too hard for this pass:** The MaterialCraft measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
+- **`noise_dirt_gradient_v2.sbs/dirt_gradient` - Too hard for this pass:** The ADD Material measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
 
-- **`pbr_render.sbs/raytrace_position` - Too hard for this pass:** The MaterialCraft measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
+- **`pbr_render.sbs/raytrace_position` - Too hard for this pass:** The ADD Material measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
 
-- **`pbr_render.sbs/raytraced_specular_pass_8` - Too hard for this pass:** The MaterialCraft measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
+- **`pbr_render.sbs/raytraced_specular_pass_8` - Too hard for this pass:** The ADD Material measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
 
-- **`pbr_render.sbs/raytraced_irradiance_pass_8` - Too hard for this pass:** The MaterialCraft measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
+- **`pbr_render.sbs/raytraced_irradiance_pass_8` - Too hard for this pass:** The ADD Material measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
 
-- **`pbr_render2.sbs/raytrace_position` - Too hard for this pass:** The MaterialCraft measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
+- **`pbr_render2.sbs/raytrace_position` - Too hard for this pass:** The ADD Material measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
 
-- **`pbr_render2.sbs/raytraced_specular_pass_8` - Too hard for this pass:** The MaterialCraft measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
+- **`pbr_render2.sbs/raytraced_specular_pass_8` - Too hard for this pass:** The ADD Material measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
 
-- **`pbr_render2.sbs/raytraced_irradiance_is_pass_8` - Too hard for this pass:** The MaterialCraft measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
+- **`pbr_render2.sbs/raytraced_irradiance_is_pass_8` - Too hard for this pass:** The ADD Material measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
 
-- **`rt_irradiance.sbs/mip_max` - Too hard for this pass:** The reference output is 128x128 while MaterialCraft produces 64x64 for the same 128x128 case. Pixel parity cannot be claimed with different output dimensions.
+- **`rt_irradiance.sbs/mip_max` - Too hard for this pass:** The reference output is 128x128 while ADD Material produces 64x64 for the same 128x128 case. Pixel parity cannot be claimed with different output dimensions.
 
-- **`rt_shadows.sbs/mip_max` - Too hard for this pass:** The reference output is 128x128 while MaterialCraft produces 64x64 for the same 128x128 case. Pixel parity cannot be claimed with different output dimensions.
+- **`rt_shadows.sbs/mip_max` - Too hard for this pass:** The reference output is 128x128 while ADD Material produces 64x64 for the same 128x128 case. Pixel parity cannot be claimed with different output dimensions.
 
-- **`pbr_render_ortho.sbs/sphere_displace` - Too hard for this pass:** The MaterialCraft measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
+- **`pbr_render_ortho.sbs/sphere_displace` - Too hard for this pass:** The ADD Material measurement exceeded the 180-second limit. Reference captures exist; exact pixel parity remains unverified.
 
 - **`rt_irradiance.sbs/compute_ray_direction` - Too hard for this pass:** Exact pixels by case/output: 16368/16384, 65414/65536, 16368/16384; maximum stored-component difference 0.0004882812. Connectable value pins retain their defaults; nondefault values require a wired reference fixture and remain unverified.
 

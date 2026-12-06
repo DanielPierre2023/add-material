@@ -55,7 +55,7 @@ fn save_render(session: &mut Session, parameters: &J) -> Result<J> {
     image::codecs::png::PngEncoder::new(&mut png)
         .write_image(&pixels, width, height, image::ExtendedColorType::Rgba8)
         .map_err(|error| bad(COMMAND, format!("the render could not be encoded: {error}")))?;
-    materialcraft_formats::write_atomic(&path, &png)?;
+    add_material_formats::write_atomic(&path, &png)?;
     Ok(json!({"path": path.display().to_string(), "width": width, "height": height}))
 }
 
@@ -74,8 +74,8 @@ fn export_geometry(session: &mut Session, parameters: &J) -> Result<J> {
         .ok_or_else(|| bad(COMMAND, "`path` is required"))?;
     DisplaySnapshot::valid_geometry(COMMAND, &mesh)?;
 
-    let text = materialcraft_formats::mesh::obj_text(&mesh)?;
-    materialcraft_formats::write_atomic(&path, text.as_bytes())?;
+    let text = add_material_formats::mesh::obj_text(&mesh)?;
+    add_material_formats::write_atomic(&path, text.as_bytes())?;
     Ok(json!({"path": path.display().to_string(), "triangles": mesh.triangle_count()}))
 }
 

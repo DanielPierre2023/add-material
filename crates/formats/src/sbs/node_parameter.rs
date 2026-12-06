@@ -1,6 +1,6 @@
 use super::sbs_value::constant_xml;
 use super::xml::xml_escape;
-use materialcraft_core::{Node, Value};
+use add_material_core::{Node, Value};
 
 pub(super) fn text_param(node: &Node, key: &str, default: &str) -> String {
     match node.params.get(key) {
@@ -15,7 +15,7 @@ pub(super) fn special_filter_params_xml<'a>(
     filter: &str,
     value_of: &dyn Fn(&str) -> Option<&'a Value>,
     self_uid: u64,
-    package: &materialcraft_core::Package,
+    package: &add_material_core::Package,
 ) -> String {
     match filter {
         "bitmap" | "svg" => match value_of("resource") {

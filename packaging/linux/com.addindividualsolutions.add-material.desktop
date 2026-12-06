@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=ADD Material
+GenericName=Procedural Material Designer
+Comment=Design procedural PBR materials with node graphs
+Exec=add-material %F
+TryExec=add-material
+Icon=com.addindividualsolutions.add-material
+Terminal=false
+StartupNotify=true
+StartupWMClass=add-material
+Categories=Graphics;3DGraphics;
+Keywords=material;procedural;node;graph;pbr;texture;noise;3d;
+MimeType=application/x-materialcraft;

@@ -1,4 +1,4 @@
-use materialcraft_nodes::PortKind;
+use add_material_nodes::PortKind;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Port {

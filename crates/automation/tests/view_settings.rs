@@ -1,5 +1,5 @@
-use materialcraft_automation::headless::{Filesystem, Headless, RenderOptions};
-use materialcraft_engine::new_session;
+use add_material_automation::headless::{Filesystem, Headless, RenderOptions};
+use add_material_engine::new_session;
 use serde_json::json;
 
 #[test]

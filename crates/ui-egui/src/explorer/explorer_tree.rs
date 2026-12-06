@@ -1,11 +1,11 @@
 use super::{ExplorerState, ExplorerTarget, context_menu, tree_row};
 use crate::graph_drag_payload::GraphDragPayload;
-use egui::Ui;
-use egui_phosphor::regular as icon;
-use materialcraft_engine::{
+use add_material_engine::{
     Session,
     core::{NodeId, Package},
 };
+use egui::Ui;
+use egui_phosphor::regular as icon;
 use serde_json::Value;
 use std::collections::BTreeSet;
 
@@ -16,7 +16,7 @@ pub(super) struct ExplorerTree<'a> {
     pub opened_node: Option<(u64, usize, NodeId)>,
     pub assignment: Option<Value>,
     pub movement: Option<(ExplorerTarget, String)>,
-    pub inspected_graph: Option<materialcraft_engine::GraphTarget>,
+    pub inspected_graph: Option<add_material_engine::GraphTarget>,
     pub inspected_folder: Option<(u64, String)>,
 }
 
@@ -26,7 +26,7 @@ impl ExplorerTree<'_> {
             .graphs
             .iter()
             .map(|graph| {
-                materialcraft_engine::function_inspection::warnings(graph).into_iter().flat_map(|(_, messages)| messages).collect::<Vec<_>>().join("\n")
+                add_material_engine::function_inspection::warnings(graph).into_iter().flat_map(|(_, messages)| messages).collect::<Vec<_>>().join("\n")
             })
             .collect();
         let package_warning = warnings.iter().filter(|warning| !warning.is_empty()).cloned().collect::<Vec<_>>().join("\n");
@@ -145,7 +145,7 @@ impl ExplorerTree<'_> {
         if response.clicked() || response.secondary_clicked() {
             self.state.selected = Some(target.clone());
             if let ExplorerTarget::Graph { document, index } = target {
-                self.inspected_graph = Some(materialcraft_engine::GraphTarget { document: *document, graph: *index });
+                self.inspected_graph = Some(add_material_engine::GraphTarget { document: *document, graph: *index });
             }
             if let ExplorerTarget::Folder { document, path } = target {
                 self.inspected_folder = Some((*document, path.clone()));

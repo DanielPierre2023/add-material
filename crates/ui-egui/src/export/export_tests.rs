@@ -3,11 +3,11 @@ use serde_json::{Value, json};
 use super::*;
 
 /// One 16 px graph, New_graph, with two connected outputs: base_color (base color usage) and height
-fn app() -> MaterialCraftApp {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), crate::UiState::default());
+fn app() -> AddMaterialApp {
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), crate::UiState::default());
     app.run("graph.size", json!({"width": 16}));
     for (identifier, usage) in [("base_color", "baseColor"), ("height", "height")] {
-        let usage = materialcraft_engine::core::ComponentUsage::index(usage);
+        let usage = add_material_engine::core::ComponentUsage::index(usage);
         let source = app.run("graph.node.add", json!({"def": "uniform"})).unwrap()["id"].as_u64().unwrap();
         app.run("graph.node.add", json!({"def": "output", "params": {"identifier": identifier, "usage": usage}, "connectFrom": {"node": source}})).unwrap();
     }
@@ -38,7 +38,7 @@ fn selection_names_the_checked_outputs_and_their_color_spaces() {
     assert_eq!(color_spaces, json!({}), "unpicked outputs follow the encoder's defaults");
 
     settings.skipped_outputs.insert(output_key("New_graph", "height"));
-    settings.color_spaces.insert(output_key("New_graph", "base_color"), materialcraft_engine::ColorSpace::Linear);
+    settings.color_spaces.insert(output_key("New_graph", "base_color"), add_material_engine::ColorSpace::Linear);
     assert_eq!(settings.selection(graph).unwrap(), (json!(["base_color"]), json!({"base_color": "linear"})));
 
     settings.include_all(graph, false);
@@ -78,7 +78,7 @@ fn batch_writes_every_material_graph_at_the_output_size() {
 
     assert_eq!(files(&directory), ["New_graph_base_color.png", "New_graph_height.png", "Second_mask.png"]);
 
-    let image = materialcraft_engine::formats::decode(&std::fs::read(directory.join("Second_mask.png")).unwrap(), true).unwrap();
+    let image = add_material_engine::formats::decode(&std::fs::read(directory.join("Second_mask.png")).unwrap(), true).unwrap();
 
     assert_eq!((image.width(), image.height()), (64, 32));
 
@@ -172,7 +172,7 @@ fn folder_graphs_keep_independent_output_selection_and_color_spaces() {
     assert_eq!(settings.selection(&outdoor).unwrap(), (Value::Null, json!({})));
 
     settings.include_all(&indoor, true);
-    settings.color_spaces.insert(output_key(&indoor.sbs_path(), "base_color"), materialcraft_engine::ColorSpace::Linear);
+    settings.color_spaces.insert(output_key(&indoor.sbs_path(), "base_color"), add_material_engine::ColorSpace::Linear);
 
     assert_eq!(settings.selection(&indoor).unwrap(), (Value::Null, json!({"base_color":"linear"})));
     assert_eq!(settings.selection(&outdoor).unwrap(), (Value::Null, json!({})));

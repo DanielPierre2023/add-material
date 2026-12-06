@@ -1,9 +1,9 @@
+use add_material_engine::core::{NodeId, PatternGraph, Value};
 use egui::{Pos2, Vec2};
-use materialcraft_engine::core::{NodeId, PatternGraph, Value};
 use serde_json::json;
 
 use super::PatternDrag;
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 
 pub struct PatternEditor {
     pub node: NodeId,
@@ -43,7 +43,7 @@ impl PatternEditor {
         }
     }
 
-    pub(crate) fn current<'a>(&self, app: &'a MaterialCraftApp) -> Option<&'a PatternGraph> {
+    pub(crate) fn current<'a>(&self, app: &'a AddMaterialApp) -> Option<&'a PatternGraph> {
         if app.session.graph != self.graph {
             return None;
         }
@@ -53,7 +53,7 @@ impl PatternEditor {
             return None;
         }
 
-        let default = materialcraft_engine::nodes::find(&node.def)?.param("pattern");
+        let default = add_material_engine::nodes::find(&node.def)?.param("pattern");
         match node.params.get("pattern").or_else(|| default.map(|parameter| &parameter.default)) {
             Some(Value::PatternGraph(graph)) => Some(graph.as_ref()),
             None => {
@@ -69,7 +69,7 @@ impl PatternEditor {
         json!({"graph": self.graph, "pattern": self.node.0, "ids": selection, "at": [self.menu_at.x, self.menu_at.y]})
     }
 
-    pub(super) fn edit(&mut self, app: &mut MaterialCraftApp, edit: materialcraft_engine::PatternEdit, merge: bool) {
+    pub(super) fn edit(&mut self, app: &mut AddMaterialApp, edit: add_material_engine::PatternEdit, merge: bool) {
         if self.current(app).is_none() {
             return;
         }

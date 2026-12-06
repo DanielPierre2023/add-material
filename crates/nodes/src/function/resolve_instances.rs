@@ -1,4 +1,4 @@
-use materialcraft_core::{FunctionGraph, GraphPort, Package};
+use add_material_core::{FunctionGraph, GraphPort, Package};
 use std::{collections::BTreeMap, sync::Arc};
 
 /// Resolve calls once per document edit, with bounded source expansion

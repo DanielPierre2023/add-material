@@ -5,8 +5,8 @@ use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
 use std::sync::mpsc::TryRecvError;
 
+use add_material_engine::NodeLibrary;
 use egui::{ColorImage, TextureHandle, TextureOptions};
-use materialcraft_engine::NodeLibrary;
 
 use super::LIBRARY_PREVIEW_SIZE;
 
@@ -132,7 +132,7 @@ impl GraphPreviews {
         let cancel = Arc::new(AtomicBool::new(false));
         let (thread_cancel, thread_library, thread_key, context) = (cancel.clone(), library.clone(), key.clone(), ctx.clone());
         let persistence = self.persistence.clone();
-        let spawned = std::thread::Builder::new().name("materialcraft-library-graphs".into()).spawn(move || {
+        let spawned = std::thread::Builder::new().name("add-material-library-graphs".into()).spawn(move || {
             let render = || {
                 if thread_cancel.load(Ordering::Relaxed) {
                     return None;
@@ -151,7 +151,7 @@ impl GraphPreviews {
             let fingerprint = disk.as_ref().filter(|disk| disk.enabled()).and_then(|_| match &thread_key {
                 GraphPreviewKey::Native(id) => {
                     use sha2::Digest;
-                    Some(sha2::Sha256::digest(format!("materialcraft-atomic-preview-v1:{id}")).into())
+                    Some(sha2::Sha256::digest(format!("add-material-atomic-preview-v1:{id}")).into())
                 }
                 GraphPreviewKey::Graph(package, graph) => thread_library.preview_fingerprint(package, graph, &thread_cancel),
             });

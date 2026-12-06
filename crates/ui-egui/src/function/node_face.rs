@@ -1,8 +1,8 @@
 //! What a function node shows in its body: its editable value, or the symbol of its operation
 
+use add_material_engine::core::{FunctionNode, Value};
 use egui::{Rect, Ui, vec2};
 use egui_phosphor::regular as icon;
-use materialcraft_engine::core::{FunctionNode, Value};
 
 /// Graph-space height of one value field, and the gap between two fields
 const ROW_HEIGHT: f32 = 20.0;
@@ -110,7 +110,7 @@ pub(super) fn edit(ui: &mut Ui, body: Rect, clip: Rect, zoom: f32, value: &mut V
 #[cfg(test)]
 mod tests {
     use super::*;
-    use materialcraft_engine::nodes::function::{FUNCTIONS, default_value};
+    use add_material_engine::nodes::function::{FUNCTIONS, default_value};
 
     fn node(operation: &str) -> FunctionNode {
         FunctionNode {

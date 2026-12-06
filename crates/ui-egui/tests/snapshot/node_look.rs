@@ -1,4 +1,4 @@
-use super::{By, MaterialCraftApp, Queryable, UiState, harness, json, save, settle};
+use super::{AddMaterialApp, By, Queryable, UiState, harness, json, save, settle};
 use egui::accesskit::Role;
 
 fn directory() -> std::path::PathBuf {
@@ -10,7 +10,7 @@ fn directory() -> std::path::PathBuf {
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn function_nodes_show_their_values_and_symbols() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
     app.run("file.new", json!({"kind": "function", "name": "Look"})).unwrap();
     let operations = [
         ("const_float1", [0, 0]),
@@ -44,7 +44,7 @@ fn function_nodes_show_their_values_and_symbols() {
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn library_nodes_and_tiles_show_previews() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
     let entries = [
         ("node:uniform", [0, 0]),
         ("node:blur", [160, 0]),

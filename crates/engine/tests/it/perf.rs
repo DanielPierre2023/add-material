@@ -1,7 +1,7 @@
 //! Cook benchmarks (run with `--ignored --nocapture` in release)
 use std::time::Instant;
 
-use materialcraft_engine::{Session, execute, sample_session};
+use add_material_engine::{Session, execute, sample_session};
 use serde_json::{Value, json};
 
 fn run(s: &mut Session, id: &str, p: Value) -> Value {

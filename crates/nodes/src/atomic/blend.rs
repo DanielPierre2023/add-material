@@ -29,8 +29,7 @@ fn blend(context: &CookContext) -> CookResult {
     let (mode, opacity) = (context.i("mode"), context.f("opacity"));
     let color_blending = context.i("color_blending");
     let blend_alpha = context.b("alpha") && !foreground.is_gray();
-    let clamp =
-        matches!(context.format, materialcraft_core::OutputFormat::U8 | materialcraft_core::OutputFormat::U16 | materialcraft_core::OutputFormat::Inherit);
+    let clamp = matches!(context.format, add_material_core::OutputFormat::U8 | add_material_core::OutputFormat::U16 | add_material_core::OutputFormat::Inherit);
     Ok(vec![Image::generate(context.w, context.h, kind, |x, y| {
         let (x, y) = (x as i64, y as i64);
         let m = mask.as_ref().map_or(1.0, |m| m.get_gray(x, y, false));

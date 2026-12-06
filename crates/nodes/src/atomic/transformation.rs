@@ -1,7 +1,7 @@
 use super::ATOMIC;
 use crate::{CookContext, CookResult, NodeDefinition, node};
+use add_material_core::OutputFormat;
 use craft_texture::{Image, Kind};
-use materialcraft_core::OutputFormat;
 
 pub(super) fn definition() -> NodeDefinition {
     node("transformation", "Transformation 2D", ATOMIC)
@@ -32,7 +32,7 @@ fn transformation(context: &CookContext) -> CookResult {
     let matte = context.v4("matte");
 
     // Keep independent wrap axes for panoramic images
-    let tiling = context.vars.get("$tiling").and_then(materialcraft_core::Value::as_i32).map_or([context.tile; 2], |mask| [mask & 1 != 0, mask & 2 != 0]);
+    let tiling = context.vars.get("$tiling").and_then(add_material_core::Value::as_i32).map_or([context.tile; 2], |mask| [mask & 1 != 0, mask & 2 != 0]);
 
     Ok(vec![Image::generate_uv(context.w, context.h, input.kind(), |u, v| {
         let x = u - 0.5;

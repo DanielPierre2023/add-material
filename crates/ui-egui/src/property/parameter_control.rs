@@ -1,23 +1,23 @@
-use crate::{MaterialCraftApp, i18n::tr, theme::Tokens};
-use egui::{RichText, Ui};
-use egui_phosphor::regular as icon;
-use materialcraft_engine::{
+use crate::{AddMaterialApp, i18n::tr, theme::Tokens};
+use add_material_engine::{
     core::{BaseParameter, FunctionGraph, Node, ParameterInheritance, ValueType},
     nodes::ParameterDescriptor,
 };
+use egui::{RichText, Ui};
+use egui_phosphor::regular as icon;
 use serde_json::json;
 
-pub(super) fn header(app: &mut MaterialCraftApp, ui: &mut Ui, node: &Node, descriptor: &ParameterDescriptor, base: BaseParameter) -> bool {
+pub(super) fn header(app: &mut AddMaterialApp, ui: &mut Ui, node: &Node, descriptor: &ParameterDescriptor, base: BaseParameter) -> bool {
     show(app, ui, node, descriptor, Some(base), |_, _| {})
 }
 
 pub(super) fn show(
-    app: &mut MaterialCraftApp,
+    app: &mut AddMaterialApp,
     ui: &mut Ui,
     node: &Node,
     descriptor: &ParameterDescriptor,
     base: Option<BaseParameter>,
-    literal: impl FnOnce(&mut MaterialCraftApp, &mut Ui),
+    literal: impl FnOnce(&mut AddMaterialApp, &mut Ui),
 ) -> bool {
     let function = base.map_or_else(|| node.functions.get(&descriptor.id), |parameter| node.base.functions.get(&parameter));
     let bound = function
@@ -66,7 +66,7 @@ pub(super) fn show(
                     if let Some(input) = bound
                         && ui.button(format!("{}: {input}", tr("Edit exposed input"))).clicked()
                     {
-                        app.inspected_graph = Some(materialcraft_engine::GraphTarget::active(&app.session));
+                        app.inspected_graph = Some(add_material_engine::GraphTarget::active(&app.session));
                         ui.close();
                     }
                     if base.is_none() {
@@ -121,7 +121,7 @@ pub(super) fn show(
     driven
 }
 
-fn edit(app: &mut MaterialCraftApp, node: &Node, descriptor: &ParameterDescriptor, base: Option<BaseParameter>) {
+fn edit(app: &mut AddMaterialApp, node: &Node, descriptor: &ParameterDescriptor, base: Option<BaseParameter>) {
     if base.is_none()
         && let Some(input) = node.bindings.get(&descriptor.id)
         && app.run("graph.node.bind", json!({"id": node.id, "param": descriptor.id, "base": base.is_some(), "input": input})).is_none()
@@ -132,7 +132,7 @@ fn edit(app: &mut MaterialCraftApp, node: &Node, descriptor: &ParameterDescripto
     app.run("graph.node.function.edit", json!({"id": node.id, "param": descriptor.id, "base": base.is_some()}));
 }
 
-fn inheritance(app: &mut MaterialCraftApp, ui: &mut Ui, node: &Node, parameter: BaseParameter) {
+fn inheritance(app: &mut AddMaterialApp, ui: &mut Ui, node: &Node, parameter: BaseParameter) {
     let current = parameter.inheritance(&node.base);
     let modes = [
         (ParameterInheritance::RelativeToInput, "Relative to input"),

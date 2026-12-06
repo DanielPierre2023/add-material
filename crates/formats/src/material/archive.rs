@@ -1,5 +1,5 @@
 use crate::{FormatError, Result, project::ProjectFiles, sbs};
-use materialcraft_core::Package;
+use add_material_core::Package;
 use std::cell::Cell;
 
 pub use craft_mcmat::VERSION;
@@ -97,8 +97,8 @@ pub fn srgb_usage(usage: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use add_material_core::{Graph, Resource, ResourceBytes, Value};
     use base64::Engine as _;
-    use materialcraft_core::{Graph, Resource, ResourceBytes, Value};
     use std::io::Write;
 
     fn inline(bytes: &[u8]) -> String {

@@ -1,4 +1,4 @@
-use materialcraft_engine::{
+use add_material_engine::{
     FunctionGraphTarget, Session,
     core::{FunctionGraph, Graph, NodeId, Package, Value},
     execute, file_cmds,
@@ -180,12 +180,12 @@ fn renaming_a_nested_source_updates_its_local_reference() {
 #[ignore = "local interoperability input; set MC_FUNCTIONS_SBS to an external package"]
 fn supplied_functions_evaluate_before_and_after_save() {
     let path = std::env::var("MC_FUNCTIONS_SBS").unwrap();
-    let read = materialcraft_engine::formats::sbs::read_sbs(&std::fs::read(&path).unwrap(), &path, &|_| None).unwrap();
+    let read = add_material_engine::formats::sbs::read_sbs(&std::fs::read(&path).unwrap(), &path, &|_| None).unwrap();
     let before = Session::new(read.pkg);
-    let bytes = materialcraft_engine::formats::sbs::write_sbs(&before.pkg).unwrap();
-    let after = Session::new(materialcraft_engine::formats::sbs::read_sbs(&bytes, "saved.sbs", &|_| None).unwrap().pkg);
+    let bytes = add_material_engine::formats::sbs::write_sbs(&before.pkg).unwrap();
+    let after = Session::new(add_material_engine::formats::sbs::read_sbs(&bytes, "saved.sbs", &|_| None).unwrap().pkg);
     let bundled = Session::new(
-        materialcraft_engine::formats::sbs::read_sbs(include_bytes!("../../../../assets/sbs/functions.sbs"), "functions.sbs", &|_| None).unwrap().pkg,
+        add_material_engine::formats::sbs::read_sbs(include_bytes!("../../../../assets/sbs/functions.sbs"), "functions.sbs", &|_| None).unwrap().pkg,
     );
     let mut failures = Vec::new();
     let mut defaults = 0;

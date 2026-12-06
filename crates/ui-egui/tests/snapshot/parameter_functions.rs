@@ -1,10 +1,10 @@
 use super::{harness, save, settle};
+use add_material_engine::core::{BaseParameter, NodeId};
+use add_material_ui_egui::{AddMaterialApp, UiState};
 use egui_kittest::kittest::{By, Queryable};
-use materialcraft_engine::core::{BaseParameter, NodeId};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
 use serde_json::json;
 
-fn wait_for_cook(harness: &mut egui_kittest::Harness<'static, MaterialCraftApp>) {
+fn wait_for_cook(harness: &mut egui_kittest::Harness<'static, AddMaterialApp>) {
     // Cook errors can move Properties controls before a queued pointer click
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
     while (harness.state().cooker.busy() || harness.state().session.dirty) && std::time::Instant::now() < deadline {
@@ -19,7 +19,7 @@ fn wait_for_cook(harness: &mut egui_kittest::Harness<'static, MaterialCraftApp>)
 fn parameter_functions_create_edit_reset_and_return_to_the_owner() {
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").expect("set MC_SNAPSHOT_DIR"));
     std::fs::create_dir_all(&directory).unwrap();
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
     app.ui.prefs.preview_size = 32;
     let owner = NodeId(app.run("graph.node.add", json!({"def": "directional_blur"})).unwrap()["id"].as_u64().unwrap());
     let mut harness = harness(app, 1600.0, 1100.0);
@@ -64,14 +64,14 @@ fn parameter_functions_create_edit_reset_and_return_to_the_owner() {
     settle(&mut harness, 3);
     harness.get(button("Absolute")).click();
     settle(&mut harness, 3);
-    assert_eq!(harness.state().session.graph().unwrap().node(owner).unwrap().base.size_mode, materialcraft_engine::core::SizeMode::Absolute);
+    assert_eq!(harness.state().session.graph().unwrap().node(owner).unwrap().base.size_mode, add_material_engine::core::SizeMode::Absolute);
     save(&mut harness, &directory, "inheritance-absolute");
     harness.get(button("Output size inheritance: Absolute")).click();
     settle(&mut harness, 3);
     harness.get_by_label("Relative to parent").click();
     settle(&mut harness, 3);
     let base = &harness.state().session.graph().unwrap().node(owner).unwrap().base;
-    assert_eq!(base.size_mode, materialcraft_engine::core::SizeMode::RelativeToParent);
+    assert_eq!(base.size_mode, add_material_engine::core::SizeMode::RelativeToParent);
     assert!(base.functions[&BaseParameter::OutputSize].nodes.is_empty());
 
     harness.get(button("Return to parent graph")).click();
@@ -118,7 +118,7 @@ fn parameter_functions_create_edit_reset_and_return_to_the_owner() {
 fn exposing_a_specific_parameter_waits_for_confirmation() {
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").expect("set MC_SNAPSHOT_DIR"));
     std::fs::create_dir_all(&directory).unwrap();
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
     app.ui.prefs.preview_size = 32;
     let owner = NodeId(app.run("graph.node.add", json!({"def": "blur"})).unwrap()["id"].as_u64().unwrap());
     app.run("graph.node.param", json!({"id": owner, "param": "intensity", "value": 10.0}));
@@ -163,7 +163,7 @@ fn exposing_a_specific_parameter_waits_for_confirmation() {
 
     let graph = harness.state().session.graph().unwrap();
     assert_eq!(graph.exposed.len(), 1);
-    assert_eq!(graph.exposed[0].default, materialcraft_engine::core::Value::Float(10.0));
+    assert_eq!(graph.exposed[0].default, add_material_engine::core::Value::Float(10.0));
     assert_eq!(graph.exposed[0].group, "Surface/Blur");
     let exposed = serde_json::to_value(&graph.exposed[0]).unwrap();
     assert_eq!(exposed["description"], "Controls the blur radius");

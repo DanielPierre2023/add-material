@@ -18,7 +18,7 @@ use preference_action::PreferenceAction;
 pub use preferences_page::PreferencesPage;
 pub use preferences_state::PreferencesState;
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::theme::Tokens;
 
@@ -46,7 +46,7 @@ pub(super) fn number_row<T: egui::emath::Numeric>(ui: &mut Ui, label: &str, valu
     .inner
 }
 
-pub fn show(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+pub fn show(app: &mut AddMaterialApp, ctx: &egui::Context) {
     if app.ui.preferences.applied.is_none() {
         app.ui.preferences.applied = Some(app.ui.prefs.clone());
     }
@@ -109,14 +109,14 @@ pub fn show(app: &mut MaterialCraftApp, ctx: &egui::Context) {
     app.apply_prefs();
 }
 
-fn close(app: &mut MaterialCraftApp) {
+fn close(app: &mut AddMaterialApp) {
     app.ui.windows.preferences = false;
     app.ui.preferences.applied = None;
     app.ui.preferences.capturing = None;
 }
 
 /// The pages down the left side; the chosen one is highlighted
-fn page_list(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn page_list(app: &mut AddMaterialApp, ui: &mut Ui) {
     let tokens = Tokens::get(ui.ctx());
     ui.painter().rect_filled(ui.max_rect(), 0.0, tokens.row);
 

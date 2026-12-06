@@ -1,4 +1,4 @@
-use crate::{MaterialCraftApp, i18n::tr};
+use crate::{AddMaterialApp, i18n::tr};
 use serde_json::json;
 
 pub(crate) struct FolderPropertyDraft {
@@ -11,7 +11,7 @@ pub(crate) struct FolderPropertyDraft {
 }
 
 impl FolderPropertyDraft {
-    pub fn commit(app: &mut MaterialCraftApp) {
+    pub fn commit(app: &mut AddMaterialApp) {
         let Some(draft) = app.folder_property_draft.take() else { return };
         if draft.text == draft.original {
             return;
@@ -27,7 +27,7 @@ impl FolderPropertyDraft {
     }
 }
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut egui::Ui, document: u64, path: &str) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut egui::Ui, document: u64, path: &str) {
     if app.folder_property_draft.as_ref().is_some_and(|draft| draft.document != document || draft.folder != path) {
         FolderPropertyDraft::commit(app);
     }

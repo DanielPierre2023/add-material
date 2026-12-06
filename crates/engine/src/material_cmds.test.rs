@@ -1,16 +1,16 @@
 use super::*;
 use crate::{MaterialOptions, execute, file_cmds, material_bake};
+use add_material_core::{ComponentUsage, GraphInstance, GraphPort, Package, Preset, Resource, ResourceBytes, Value};
+use add_material_formats::{Depth, encode};
 use craft_texture::{Image, Kind};
-use materialcraft_core::{ComponentUsage, GraphInstance, GraphPort, Package, Preset, Resource, ResourceBytes, Value};
-use materialcraft_formats::{Depth, encode};
 
-fn node(graph: &mut Graph, def: &str, params: &[(&str, Value)]) -> materialcraft_core::NodeId {
+fn node(graph: &mut Graph, def: &str, params: &[(&str, Value)]) -> add_material_core::NodeId {
     let id = graph.add_node(def, [0.0; 2]);
     graph.node_mut(id).unwrap().params.extend(params.iter().map(|(k, v)| (k.to_string(), v.clone())));
     id
 }
 
-fn output(graph: &mut Graph, source: materialcraft_core::NodeId, port: &str, id: &str, usage: &str) {
+fn output(graph: &mut Graph, source: add_material_core::NodeId, port: &str, id: &str, usage: &str) {
     let out = node(graph, "output", &[("identifier", Value::Text(id.into())), ("usage", Value::Enum(ComponentUsage::index(usage)))]);
     graph.connect(source, port, out, "input").unwrap();
 }
@@ -58,7 +58,7 @@ fn fixture() -> Session {
 fn published_entry_cooks_independently_with_values_sizes_and_image_inputs() {
     let source = fixture();
     let bytes = material_bytes(&source, source.graph).unwrap();
-    let (pkg, entry) = materialcraft_formats::material::read_material(&bytes).unwrap();
+    let (pkg, entry) = add_material_formats::material::read_material(&bytes).unwrap();
     assert_eq!(pkg.graphs.len(), 3);
     assert_eq!(pkg.resources.len(), 2);
     assert!(pkg.dependencies.is_empty());
@@ -95,7 +95,7 @@ fn published_entry_cooks_independently_with_values_sizes_and_image_inputs() {
                 }
                 let sample = |name: &str, linear: bool| {
                     let map = packed.iter().find(|f| f.file == name).unwrap();
-                    materialcraft_formats::decode(&map.bytes, linear).unwrap().get(0, 0, false)[0]
+                    add_material_formats::decode(&map.bytes, linear).unwrap().get(0, 0, false)[0]
                 };
                 assert!((f64::from(sample("albedo.png", false)) - wear).abs() < 0.01);
                 assert!((sample("mesh.png", true) - gray).abs() < 0.01);
@@ -119,10 +119,10 @@ fn rejects_missing_ambiguous_and_uncookable_materials() {
     session.pkg.dependencies.remove("b.sbs");
     assert!(material_bytes(&session, 1).is_err());
     let empty = Package::new("Empty");
-    assert!(materialcraft_formats::material::entry_graph(&empty).is_err());
+    assert!(add_material_formats::material::entry_graph(&empty).is_err());
     let mut ambiguous = empty;
     ambiguous.graphs.extend([Graph::new("A"), Graph::new("B")]);
-    assert!(materialcraft_formats::material::entry_graph(&ambiguous).is_err());
+    assert!(add_material_formats::material::entry_graph(&ambiguous).is_err());
 }
 
 #[test]
@@ -144,18 +144,18 @@ fn publishing_sbs_and_project_archives_survives_removing_the_entire_source_tree(
     let source = fixture();
     for filename in ["a.sbs", "b.sbs"] {
         let dependency = &source.pkg.dependencies[filename];
-        let files = materialcraft_formats::project::ProjectFiles::build(dependency, filename, false).unwrap();
-        materialcraft_formats::project::write_files(&authored.join(filename), &files).unwrap();
+        let files = add_material_formats::project::ProjectFiles::build(dependency, filename, false).unwrap();
+        add_material_formats::project::write_files(&authored.join(filename), &files).unwrap();
     }
     for ext in ["sbs", "mcraft"] {
         let path = authored.join(format!("studio.{ext}"));
 
         // Save the independent project beside its library packages and their original bitmaps
-        let files = materialcraft_formats::project::ProjectFiles::build(&source.pkg, &format!("studio.{ext}"), ext == "mcraft").unwrap();
+        let files = add_material_formats::project::ProjectFiles::build(&source.pkg, &format!("studio.{ext}"), ext == "mcraft").unwrap();
         if ext == "mcraft" {
             std::fs::write(&path, files.zip().unwrap()).unwrap();
         } else {
-            materialcraft_formats::project::write_files(&path, &files).unwrap();
+            add_material_formats::project::write_files(&path, &files).unwrap();
         }
         let mut editor = Session::new(Package::new("Empty"));
         execute(&mut editor, "file.open", &json!({"path":path})).unwrap();
@@ -180,7 +180,7 @@ fn publishing_sbs_and_project_archives_survives_removing_the_entire_source_tree(
 
 #[test]
 fn snapshots_transitive_function_calls_and_rejects_recursion_or_missing_assets() {
-    use materialcraft_core::FunctionGraph;
+    use add_material_core::FunctionGraph;
     let mut s = fixture();
     let call = |owner: &str, name: &str| {
         let mut f = FunctionGraph::default();
@@ -209,8 +209,8 @@ fn snapshots_transitive_function_calls_and_rejects_recursion_or_missing_assets()
     let graph = s.graph_mut().unwrap();
     let fx = graph.nodes.iter_mut().find(|n| n.def == "uniform").unwrap();
     fx.functions.insert("color_mode".into(), call("math.sbs", "Wrapper"));
-    let bytes = materialcraft_formats::material::write_material(&s.pkg, s.graph).unwrap();
-    let (p, root) = materialcraft_formats::material::read_material(&bytes).unwrap();
+    let bytes = add_material_formats::material::write_material(&s.pkg, s.graph).unwrap();
+    let (p, root) = add_material_formats::material::read_material(&bytes).unwrap();
     assert_eq!(p.graphs.iter().filter(|g| g.function.is_some()).count(), 2);
     assert_eq!(p.graph(root).unwrap().name, "Oak");
     for reference in p.graphs.iter().flat_map(|g| g.instances()) {
@@ -218,9 +218,9 @@ fn snapshots_transitive_function_calls_and_rejects_recursion_or_missing_assets()
     }
     let lib = std::sync::Arc::make_mut(s.pkg.dependencies.get_mut("math.sbs").unwrap());
     lib.graphs[0].function = Some(call("", "Wrapper"));
-    assert!(materialcraft_formats::material::write_material(&s.pkg, s.graph).unwrap_err().to_string().contains("cyclic"));
+    assert!(add_material_formats::material::write_material(&s.pkg, s.graph).unwrap_err().to_string().contains("cyclic"));
     std::sync::Arc::make_mut(s.pkg.dependencies.get_mut("a.sbs").unwrap()).resources.clear();
-    assert!(materialcraft_formats::material::write_material(&s.pkg, s.graph).unwrap_err().to_string().contains("missing resource"));
+    assert!(add_material_formats::material::write_material(&s.pkg, s.graph).unwrap_err().to_string().contains("missing resource"));
 }
 
 fn export_fixture(source: &str, params: &[(&str, Value)], usage: &str) -> Session {
@@ -274,7 +274,7 @@ fn normal_node_conventions_produce_the_same_published_y_up_map() {
         }
         let (files, report) = material_bake::export(&session, &json!({"profile":"materialx","inputs":{"slope":"input.png"}}), |_| Ok(png.clone())).unwrap();
         let bytes = &files.iter().find(|file| file.file == report["maps"][0]["file"]).unwrap().bytes;
-        let pixel = materialcraft_formats::decode(bytes, true).unwrap().get(16, 16, false);
+        let pixel = add_material_formats::decode(bytes, true).unwrap().get(16, 16, false);
 
         assert_eq!(report["normalOrientation"], "Y+");
         greens.push(pixel[1]);
@@ -292,7 +292,7 @@ fn raw_normal_inputs_accept_an_explicit_source_convention() {
     for (format, expected) in [(J::Null, 0.25), (json!("opengl"), 0.25), (json!("directx"), 0.75)] {
         let params = json!({"profile":"maps","inputs":{"normal":"normal.png"},"normalFormat":format});
         let (files, _) = material_bake::export(&session, &params, |_| Ok(png.clone())).unwrap();
-        let green = materialcraft_formats::decode(&files[0].bytes, true).unwrap().get(0, 0, false)[1];
+        let green = add_material_formats::decode(&files[0].bytes, true).unwrap().get(0, 0, false)[1];
         assert!((green - expected).abs() < 0.0001);
     }
 }
@@ -320,7 +320,7 @@ fn requested_bake_dimensions_apply_to_fixed_size_source_nodes() {
 
     let settings = json!({"profile":"materialx","size":[128,64]});
     let (files, report) = material_bake::export(&session, &settings, material_bake::read_input).unwrap();
-    let pixels = materialcraft_formats::decode(&files[0].bytes, false).unwrap();
+    let pixels = add_material_formats::decode(&files[0].bytes, false).unwrap();
 
     assert_eq!([pixels.width(), pixels.height()], [128, 64]);
     assert_eq!(report["maps"][0]["size"], json!([128, 64]));
@@ -376,7 +376,7 @@ fn legacy_grayscale_float_exports_keep_linear_defaults_and_explicit_overrides() 
                 params["colorSpaces"] = json!({"result": space});
             }
             let (files, _) = material_bake::export(&session, &params, material_bake::read_input).unwrap();
-            let decoded = materialcraft_formats::decode(&files[0].bytes, false).unwrap();
+            let decoded = add_material_formats::decode(&files[0].bytes, false).unwrap();
             let expected = if explicit == Some("srgb") { craft_texture::linear_to_srgb(0.25) } else { 0.25 };
             assert!((decoded.get(0, 0, false)[0] - expected).abs() < 0.005, "{format} {explicit:?}");
         }
@@ -385,7 +385,7 @@ fn legacy_grayscale_float_exports_keep_linear_defaults_and_explicit_overrides() 
 
 #[test]
 fn published_disabled_and_typed_instance_cooks_match_source() {
-    use materialcraft_core::ValueType;
+    use add_material_core::ValueType;
     let mut helper = Graph::new("ValueHelper");
     helper.size = [4, 4];
     let value = node(&mut helper, "input_value", &[("identifier", Value::Text("amount".into())), ("default", Value::Float(0.25))]);
@@ -414,13 +414,13 @@ fn published_disabled_and_typed_instance_cooks_match_source() {
     let mut package = Package::new("Package");
     package.graphs.push(graph);
     package.dependencies.insert("helper.sbs".into(), std::sync::Arc::new(dependency));
-    let bytes = materialcraft_formats::material::write_material(&package, 0).unwrap();
-    let (opened, entry) = materialcraft_formats::material::read_material(&bytes).unwrap();
+    let bytes = add_material_formats::material::write_material(&package, 0).unwrap();
+    let (opened, entry) = add_material_formats::material::read_material(&bytes).unwrap();
     let cook = |pkg: Package, entry| {
         // Cook without Session::new because it can reconstruct a missing interface
-        let options = materialcraft_eval::Options::new(&|_| None);
-        let cache = std::sync::Mutex::new(materialcraft_eval::Cache::default());
-        let cooked = materialcraft_eval::cook(&pkg, entry, &options, &cache);
+        let options = add_material_eval::Options::new(&|_| None);
+        let cache = std::sync::Mutex::new(add_material_eval::Cache::default());
+        let cooked = add_material_eval::cook(&pkg, entry, &options, &cache);
         let graph = &pkg.graphs[entry];
         let instance = graph.nodes.iter().find(|node| node.def == "graph_instance").unwrap().id;
         let levels = graph.nodes.iter().find(|node| node.def == "levels").unwrap().id;

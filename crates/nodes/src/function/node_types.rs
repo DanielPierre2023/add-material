@@ -1,4 +1,4 @@
-use materialcraft_core::FunctionGraph;
+use add_material_core::FunctionGraph;
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{catalog, inferred_type::inferred_type};

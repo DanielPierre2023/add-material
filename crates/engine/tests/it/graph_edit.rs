@@ -1,4 +1,4 @@
-use materialcraft_engine::{
+use add_material_engine::{
     core::{FunctionGraph, PatternGraph, PatternNodeKind, Value},
     graph_edit::{self, EditableGraph},
 };
@@ -50,7 +50,7 @@ fn function_and_pattern_clipboards_keep_internal_links_and_respect_direction() {
 fn pattern_paste_capacity_failure_is_atomic_and_root_is_preserved() {
     let mut graph = PatternGraph::with_root(PatternNodeKind::Dot);
     let node = graph.nodes[0].clone();
-    graph.nodes = (1..4096).map(|id| materialcraft_engine::core::PatternNode { id, ..node.clone() }).collect();
+    graph.nodes = (1..4096).map(|id| add_material_engine::core::PatternNode { id, ..node.clone() }).collect();
     let before = graph.clone();
     let mut clipboard = vec![node.clone(), node];
     let mut selection = vec![1];
@@ -96,7 +96,7 @@ fn connected_selection_performance() {
 
     let mut graph = FunctionGraph::default();
     for id in 1..=4096 {
-        graph.nodes.push(materialcraft_engine::core::FunctionNode {
+        graph.nodes.push(add_material_engine::core::FunctionNode {
             missing: None,
             missing_data: String::new(),
             instance: None,

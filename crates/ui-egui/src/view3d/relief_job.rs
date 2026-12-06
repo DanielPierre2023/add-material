@@ -1,4 +1,4 @@
-use materialcraft_render::Scene;
+use add_material_render::Scene;
 use std::sync::{Arc, mpsc::Receiver};
 
 /// A displaced scene building on a worker thread (`None` arrives when nothing moves)

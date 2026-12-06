@@ -1,10 +1,10 @@
+use add_material_engine::PatternEdit;
 use egui::{PointerButton, Response, Ui};
-use materialcraft_engine::PatternEdit;
 
 use super::{PatternDrag, PatternEditor};
-use crate::{MaterialCraftApp, graph::GraphCamera};
+use crate::{AddMaterialApp, graph::GraphCamera};
 
-pub(super) fn handle(app: &mut MaterialCraftApp, editor: &mut PatternEditor, ui: &Ui, response: &Response, camera: &GraphCamera, on_annotation: bool) {
+pub(super) fn handle(app: &mut AddMaterialApp, editor: &mut PatternEditor, ui: &Ui, response: &Response, camera: &GraphCamera, on_annotation: bool) {
     if crate::graph::gesture::cancelled(ui) {
         editor.drag = None;
         return;

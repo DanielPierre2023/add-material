@@ -1,5 +1,5 @@
 use crate::{Result, Session, commands::bad};
-use materialcraft_core::{Graph, Package};
+use add_material_core::{Graph, Package};
 use serde_json::Value;
 
 /// A graph being inspected, independent of the active canvas

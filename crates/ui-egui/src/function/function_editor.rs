@@ -1,7 +1,7 @@
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
+use add_material_engine::core::FunctionGraph;
+use add_material_engine::core::NodeId;
 use egui::{Pos2, Vec2, vec2};
-use materialcraft_engine::core::FunctionGraph;
-use materialcraft_engine::core::NodeId;
 use serde_json::json;
 
 use super::{FunctionDrag, FunctionTarget};
@@ -59,7 +59,7 @@ impl FunctionEditor {
         }
     }
 
-    pub(crate) fn current<'a>(&self, app: &'a MaterialCraftApp) -> Option<&'a FunctionGraph> {
+    pub(crate) fn current<'a>(&self, app: &'a AddMaterialApp) -> Option<&'a FunctionGraph> {
         if self.graph != app.session.graph {
             return None;
         }
@@ -67,8 +67,8 @@ impl FunctionEditor {
         self.command_target()?.current(&app.session).ok()
     }
 
-    pub(crate) fn command_target(&self) -> Option<materialcraft_engine::FunctionGraphTarget> {
-        use materialcraft_engine::FunctionGraphTarget;
+    pub(crate) fn command_target(&self) -> Option<add_material_engine::FunctionGraphTarget> {
+        use add_material_engine::FunctionGraphTarget;
         Some(match &self.target {
             FunctionTarget::Graph => FunctionGraphTarget::Graph,
             FunctionTarget::Parameter(parameter) => FunctionGraphTarget::Parameter { node: self.node?, parameter: parameter.clone() },
@@ -78,7 +78,7 @@ impl FunctionEditor {
         })
     }
 
-    pub(crate) fn edit(&mut self, app: &mut MaterialCraftApp, edit: materialcraft_engine::FunctionEdit, merge: bool) {
+    pub(crate) fn edit(&mut self, app: &mut AddMaterialApp, edit: add_material_engine::FunctionEdit, merge: bool) {
         if self.current(app).is_none() {
             return;
         }

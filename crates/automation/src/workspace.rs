@@ -77,7 +77,7 @@ impl AuthorizedWorkspace {
 
     pub(crate) fn read_dependency(&self, path: &str) -> Option<Vec<u8>> {
         if path.starts_with("sbs://") {
-            return materialcraft_engine::formats::sbs::library::read(path).ok();
+            return add_material_engine::formats::sbs::library::read(path).ok();
         }
 
         let relative = Path::new(path).strip_prefix(self.read_path.as_ref()?).ok()?;
@@ -472,7 +472,7 @@ mod tests {
     #[test]
     fn registry_path_params_are_classified() {
         let probe = json!({"path": "/outside/probe", "dir": "/outside", "mesh": "/outside/m.obj"});
-        let open: Vec<&str> = materialcraft_engine::command_specs()
+        let open: Vec<&str> = add_material_engine::command_specs()
             .iter()
             .filter(|c| c.params.contains("path") || c.params.contains("{dir"))
             .filter(|c| authorize_command(c.id, &probe).is_ok())

@@ -1,5 +1,5 @@
 use crate::document_path;
-use materialcraft_core::Package;
+use add_material_core::Package;
 
 pub(crate) fn normalize_references(package: &mut Package, path: &str) {
     for resource in &mut package.resources {
@@ -67,9 +67,9 @@ pub(crate) fn load_scoped(package: &mut Package, read: &dyn Fn(&str) -> Option<V
     })
 }
 
-fn load_file(path: &str) -> Result<materialcraft_formats::sbs::SbsRead, String> {
+fn load_file(path: &str) -> Result<add_material_formats::sbs::SbsRead, String> {
     let bytes = if path.starts_with("sbs://") {
-        materialcraft_formats::sbs::library::read(path)?
+        add_material_formats::sbs::library::read(path)?
     } else {
         #[cfg(target_arch = "wasm32")]
         return Err("external file is unavailable in the browser".into());
@@ -81,7 +81,7 @@ fn load_file(path: &str) -> Result<materialcraft_formats::sbs::SbsRead, String> 
 
 const MAX_DEPENDENCY_READS: usize = 4096;
 
-fn resolve(package: &mut Package, mut pending: Vec<String>, read: &dyn Fn(&str) -> Result<materialcraft_formats::sbs::SbsRead, String>) -> Vec<String> {
+fn resolve(package: &mut Package, mut pending: Vec<String>, read: &dyn Fn(&str) -> Result<add_material_formats::sbs::SbsRead, String>) -> Vec<String> {
     use std::{collections::BTreeSet, sync::Arc};
 
     let mut visited = BTreeSet::new();
@@ -143,7 +143,7 @@ mod tests {
             let warnings = resolve(&mut package, pending, &|path| {
                 calls.set(calls.get() + 1);
                 assert_eq!(path, "new");
-                Ok(materialcraft_formats::sbs::SbsRead { pkg: Package::new(path), warnings: vec![] })
+                Ok(add_material_formats::sbs::SbsRead { pkg: Package::new(path), warnings: vec![] })
             });
             assert!(warnings.is_empty(), "{warnings:?}");
             assert_eq!(calls.get(), 1);

@@ -1,8 +1,8 @@
 //! The node search of Function canvases: keys, double-click and wires dropped on empty canvas
 
+use add_material_engine::core::{FunctionGraph, Value};
+use add_material_engine::new_session;
 use egui::{Event, Key, Modifiers, PointerButton, Pos2, vec2};
-use materialcraft_engine::core::{FunctionGraph, Value};
-use materialcraft_engine::new_session;
 use serde_json::json;
 
 use super::frames::Frames;
@@ -108,7 +108,7 @@ fn space_on_the_focused_canvas_keeps_the_selection() {
     let (mut frames, constant) = function_canvas();
     let at = empty(&frames);
     frames.click(at, Modifiers::NONE);
-    let selection = vec![materialcraft_engine::core::NodeId(u64::from(constant))];
+    let selection = vec![add_material_engine::core::NodeId(u64::from(constant))];
     frames.app.session.selection = selection.clone();
     frames.run(Vec::new(), Modifiers::NONE);
     assert_eq!(frames.ctx.memory(|memory| memory.focused()), Some(crate::framework::canvas_id()));
@@ -165,7 +165,7 @@ fn the_toolbar_adds_common_function_nodes_wired_from_the_selection() {
 
 #[test]
 fn function_search_lists_each_tagged_library_function_once() {
-    use materialcraft_engine::core::{Graph, Package};
+    use add_material_engine::core::{Graph, Package};
     use std::collections::BTreeSet;
     use std::sync::Arc;
 
@@ -213,7 +213,7 @@ fn function_search_uses_text_typed_in_the_enter_frame() {
 
 #[test]
 fn processor_search_and_toolbar_keep_both_samplers_available() {
-    use materialcraft_engine::{FunctionGraphTarget, core::NodeId};
+    use add_material_engine::{FunctionGraphTarget, core::NodeId};
 
     for definition in ["pixel_processor", "value_processor"] {
         let mut frames = Frames::new(new_session());

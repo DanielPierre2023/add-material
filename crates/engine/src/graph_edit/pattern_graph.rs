@@ -1,5 +1,5 @@
 use super::EditableGraph;
-use materialcraft_core::{PatternGraph, PatternNode};
+use add_material_core::{PatternGraph, PatternNode};
 
 impl EditableGraph for PatternGraph {
     type Node = PatternNode;

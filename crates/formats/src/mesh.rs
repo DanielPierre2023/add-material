@@ -2,9 +2,9 @@
 //! read with craft-mesh, placed by their node hierarchy, then normalized to fit a unit sphere at
 //! the origin, with normals, tangents and (when the file has none) generated UVs.
 
+use add_material_geom::Mesh;
+use add_material_geom::glam::{Vec2, Vec3};
 use craft_mesh::{Limits, Scene};
-use materialcraft_geom::Mesh;
-use materialcraft_geom::glam::{Vec2, Vec3};
 
 use crate::{FormatError, Result};
 
@@ -255,7 +255,7 @@ mod tests {
 
     #[test]
     fn a_mesh_written_as_obj_loads_back_as_it_was() {
-        let mesh = materialcraft_geom::primitives::torus(1.0, 0.35, 12, 6);
+        let mesh = add_material_geom::primitives::torus(1.0, 0.35, 12, 6);
 
         let loaded = load_mesh("torus.obj", obj_text(&mesh).unwrap().as_bytes()).unwrap();
 

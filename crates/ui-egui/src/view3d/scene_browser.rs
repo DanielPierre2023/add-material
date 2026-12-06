@@ -5,7 +5,7 @@ use egui::Ui;
 use egui_phosphor::regular as icon;
 
 use super::Subject;
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::theme::Tokens;
 
@@ -13,7 +13,7 @@ use crate::theme::Tokens;
 pub(super) const WIDTH: f32 = 176.0;
 const ROW_HEIGHT: f32 = 20.0;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     let tokens = Tokens::get(ui.ctx());
     ui.painter().rect_filled(ui.max_rect(), 0.0, tokens.panel);
     ui.add_space(4.0);

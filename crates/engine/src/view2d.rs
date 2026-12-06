@@ -1,4 +1,4 @@
-use materialcraft_core::NodeId;
+use add_material_core::NodeId;
 use serde::{Deserialize, Serialize};
 use serde_json::Value as Json;
 

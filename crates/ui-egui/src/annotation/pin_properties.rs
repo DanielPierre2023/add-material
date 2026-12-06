@@ -1,9 +1,9 @@
-use crate::{MaterialCraftApp, i18n::tr};
+use crate::{AddMaterialApp, i18n::tr};
 use egui::Ui;
 use serde_json::json;
 
 /// The SBS pin label is edited as its Description property.
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, id: u64) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui, id: u64) {
     let Some(mut name) =
         app.session.annotation_target.items(&app.session).ok().and_then(|items| items.pins.into_iter().find(|pin| pin.id == id)).map(|pin| pin.name)
     else {

@@ -3,15 +3,15 @@
 //! environment and Ctrl+Shift (or the Light tool) moves the first point light. A Shift+click, or
 //! a click with the Select tool, selects the mesh
 
+use add_material_engine::View3d;
+use add_material_engine::geom::view::PointLight;
+use add_material_render::Settings;
 use egui::{Key, Modifiers, PointerButton, Pos2, Rect, Response, Ui, Vec2};
-use materialcraft_engine::View3d;
-use materialcraft_engine::geom::view::PointLight;
-use materialcraft_render::Settings;
 use serde_json::json;
 
 use super::Tool;
 use super::sight::Sight;
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 
 /// Degrees the camera or a light turns for each point the pointer moves
 const ORBIT_SPEED: f32 = 0.4;
@@ -26,7 +26,7 @@ const LIGHT_DISTANCE_SPEED: f32 = 0.02;
 
 /// Apply this frame's gestures and keys. `area` is where the camera's picture is on screen.
 /// Returns true while the picture is changing under the pointer
-pub(super) fn handle(app: &mut MaterialCraftApp, ui: &Ui, response: &Response, area: Rect) -> bool {
+pub(super) fn handle(app: &mut AddMaterialApp, ui: &Ui, response: &Response, area: Rect) -> bool {
     let modifiers = ui.input(|input| input.modifiers);
     let control = modifiers.ctrl || modifiers.command;
     let on_light = app.view3d.tool == Tool::Light || (control && modifiers.shift);
@@ -84,29 +84,29 @@ fn zoom(view: &mut View3d, amount: f32) {
 }
 
 /// Slide the point the camera orbits so the mesh follows the pointer
-fn pan(app: &mut MaterialCraftApp, delta: Vec2, area: Rect) {
+fn pan(app: &mut AddMaterialApp, delta: Vec2, area: Rect) {
     let Some((_, scene)) = &app.view3d.scene else { return };
 
     let preferences = app.session.camera;
     let speed = preferences.pan_speed / area.height().max(1.0);
-    let target = materialcraft_render::pan(scene, &Settings::for_view(&app.session.view3d), delta.x * speed, delta.y * speed);
+    let target = add_material_render::pan(scene, &Settings::for_view(&app.session.view3d), delta.x * speed, delta.y * speed);
     app.session.view3d.target = preferences.clamp_target(target);
 }
 
 /// Turn the first point light around the scene, switching it on so the drag shows
-fn turn_light(app: &mut MaterialCraftApp, delta: Vec2) {
+fn turn_light(app: &mut AddMaterialApp, delta: Vec2) {
     let light = &mut app.session.view3d.lights[0];
     *light = PointLight { enabled: true, yaw: light.yaw + delta.x * ORBIT_SPEED, pitch: light.pitch - delta.y * ORBIT_SPEED, ..*light }.sanitized();
 }
 
 /// Move the first point light nearer to the scene or farther from it
-fn move_light(app: &mut MaterialCraftApp, delta: Vec2) {
+fn move_light(app: &mut AddMaterialApp, delta: Vec2) {
     let light = &mut app.session.view3d.lights[0];
     *light = PointLight { enabled: true, distance: light.distance + delta.y * LIGHT_DISTANCE_SPEED, ..*light }.sanitized();
 }
 
 /// The ray from the camera through the pointer meets the mesh
-fn hits_mesh(app: &mut MaterialCraftApp, pointer: Pos2, area: Rect) -> bool {
+fn hits_mesh(app: &mut AddMaterialApp, pointer: Pos2, area: Rect) -> bool {
     if area.width() <= 0.0 || area.height() <= 0.0 {
         return false;
     }
@@ -119,7 +119,7 @@ fn hits_mesh(app: &mut MaterialCraftApp, pointer: Pos2, area: Rect) -> bool {
 
 /// Put back what the active tool moves: where the first light is with the Light tool, else the
 /// camera with its lens and the rest of its properties
-pub(super) fn reset_selected(app: &mut MaterialCraftApp) {
+pub(super) fn reset_selected(app: &mut AddMaterialApp) {
     if app.view3d.tool == Tool::Light {
         let home = PointLight::first();
         app.run("view.3d", json!({"light1": {"yaw": home.yaw, "pitch": home.pitch, "distance": home.distance}}));
@@ -129,7 +129,7 @@ pub(super) fn reset_selected(app: &mut MaterialCraftApp) {
 }
 
 /// The keys of the view, while the pointer is over it and nothing else has the keyboard
-fn keys(app: &mut MaterialCraftApp, ui: &Ui, response: &Response) {
+fn keys(app: &mut AddMaterialApp, ui: &Ui, response: &Response) {
     if !response.hovered() || crate::framework::widget_has_keyboard(ui.ctx()) || crate::shell::modality::Modality::capture(app, ui.ctx()).is_blocked() {
         return;
     }

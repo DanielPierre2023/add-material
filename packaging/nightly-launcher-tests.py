@@ -18,12 +18,14 @@ import unittest
 
 HERE = Path(__file__).resolve().parent
 LINUX = HERE / "linux"
-PROFILE = "materialcraft-nightly"
+PROFILE = "add-material-nightly"
 # The plain tar's launcher is craft-common-actions' template rendered for this app; these are its bytes.
-TAR_PROFILE = "ai.storyteller.materialcraft.nightly"
-TAR_SHA256 = "ab578db5556368f1cbfdf2f098c46c3edbbd1a23f072b938a46c021e31bbcad2"
-STABLE_DESK_ID = "ai.storyteller.materialcraft"
-NIGHTLY_DESK_ID = "ai.storyteller.materialcraft.nightly-v1"
+# This fork's rendering differs from upstream's only in the program name, the profile id and the
+# launcher's name in one comment, so the pin is this fork's own.
+TAR_PROFILE = "com.addindividualsolutions.add-material.nightly"
+TAR_SHA256 = "1b675e910a3171ee56f27a40049914c5181f0ae63ded609b60e99df62e268f68"
+STABLE_DESK_ID = "com.addindividualsolutions.add-material"
+NIGHTLY_DESK_ID = "com.addindividualsolutions.add-material.nightly-v1"
 RECORDER = '#!/bin/sh\nfor arg in "$@"; do printf "<%s>\\n" "$arg"; done\n'
 
 
@@ -50,7 +52,7 @@ class Launcher(unittest.TestCase):
         self.root = Path(scratch.name).resolve()
         self.home = self.root / "home with space"
         self.home.mkdir()
-        self.real = self.root / "materialcraft-real"
+        self.real = self.root / "add-material-real"
         self.real.write_text(RECORDER, encoding="utf-8")
         self.real.chmod(0o755)
 
@@ -62,7 +64,7 @@ class Launcher(unittest.TestCase):
 
     def generated(self, script, marker, needle, replacement):
         body = heredoc(script, marker, needle)
-        return self.launcher("materialcraft-nightly", body.replace(needle, str(replacement)))
+        return self.launcher("add-material-nightly", body.replace(needle, str(replacement)))
 
     def recording(self, launcher, *args, env=None):
         environment = {"PATH": "/usr/bin:/bin", "HOME": str(self.home), **(env or {})}
@@ -96,14 +98,14 @@ class Launcher(unittest.TestCase):
         )
 
     def test_the_plain_tar_launcher_is_the_shared_template(self):
-        # The plain tar's `materialcraft` is the shared template, so it names the GUI beside it and
+        # The plain tar's `add-material` is the shared template, so it names the GUI beside it and
         # the package identity's profile folder, and it always passes exactly one `--`.
-        (self.root / "materialcraft-bin").write_text(RECORDER, encoding="utf-8")
-        (self.root / "materialcraft-bin").chmod(0o755)
+        (self.root / "add-material-bin").write_text(RECORDER, encoding="utf-8")
+        (self.root / "add-material-bin").chmod(0o755)
         source = (LINUX / "nightly-launch.sh").read_bytes()
         self.assertEqual(hashlib.sha256(source).hexdigest(), TAR_SHA256,
-                         "the tar launcher must stay byte for byte scripts/nightly-launcher.sh.in rendered for materialcraft")
-        installed = self.launcher("materialcraft", source.decode("utf-8"))
+                         "the tar launcher must stay byte for byte scripts/nightly-launcher.sh.in rendered for add-material")
+        installed = self.launcher("add-material", source.decode("utf-8"))
         for env in (None, {"XDG_DATA_HOME": str(self.root / "xdg with space")}):
             with self.subTest(env=env):
                 root = str(Path((env or {}).get("XDG_DATA_HOME") or self.home / ".local/share") / TAR_PROFILE)
@@ -116,19 +118,19 @@ class Launcher(unittest.TestCase):
                 # A version query is asked in the Launcher's own form, so the GUI answers first.
                 for flag in ("--version", "-V"):
                     self.assertEqual(self.recording(installed, flag, env=env), [*tokens, "--version"])
-                # The ArtCraft Launcher names its own profile and per-install root: passed unchanged.
+                # The ADD Launcher names its own profile and per-install root: passed unchanged.
                 launcher_argv = ["--launch-profile", "nightly-v1", "--profile-root", str(self.root / "launcher root"), "--", "graph.mcraft"]
                 self.assertEqual(self.recording(installed, *launcher_argv, env=env), launcher_argv)
 
     def test_the_arch_launcher_starts_the_profile(self):
-        (self.root / ".materialcraft-nightly").mkdir()
-        shutil.copy(self.real, self.root / ".materialcraft-nightly" / "materialcraft")
-        installed = self.launcher("materialcraft-nightly", (LINUX / "nightly-arch-launch.sh").read_text(encoding="utf-8"))
+        (self.root / ".add-material-nightly").mkdir()
+        shutil.copy(self.real, self.root / ".add-material-nightly" / "add-material")
+        installed = self.launcher("add-material-nightly", (LINUX / "nightly-arch-launch.sh").read_text(encoding="utf-8"))
         self.assert_starts_the_profile(installed)
         self.assert_starts_the_profile(installed, {"XDG_DATA_HOME": str(self.root / "xdg with space")})
 
     def test_the_deb_and_rpm_wrapper_starts_the_profile(self):
-        generated = self.generated(LINUX / "package.sh", "WRAPPER", "/usr/lib/materialcraft-nightly/materialcraft", self.real)
+        generated = self.generated(LINUX / "package.sh", "WRAPPER", "/usr/lib/add-material-nightly/add-material", self.real)
         self.assert_starts_the_profile(generated)
         self.assert_starts_the_profile(generated, {"XDG_DATA_HOME": str(self.root / "xdg with space")})
 
@@ -140,28 +142,28 @@ class Launcher(unittest.TestCase):
         apprun = (LINUX / "AppRun").read_text(encoding="utf-8")
         self.assertIn(f"DESK_ID={STABLE_DESK_ID}\n", apprun)
         nightly = apprun.replace(f"DESK_ID={STABLE_DESK_ID}\n", f"DESK_ID={NIGHTLY_DESK_ID}\n")
-        appdir = self.root / "MaterialCraft.AppDir"
+        appdir = self.root / "AddMaterial.AppDir"
         (appdir / "usr/bin").mkdir(parents=True)
-        shutil.copy(self.real, appdir / "usr/bin" / "materialcraft")
+        shutil.copy(self.real, appdir / "usr/bin" / "add-material")
         (appdir / "AppRun").write_text(nightly, encoding="utf-8")
         (appdir / "AppRun").chmod(0o755)
         self.assert_starts_the_profile(appdir / "AppRun")
         self.assert_starts_the_profile(appdir / "AppRun", {"XDG_DATA_HOME": str(self.root / "xdg with space")})
 
     def test_the_stable_apprun_still_starts_plainly(self):
-        appdir = self.root / "MaterialCraft.AppDir"
+        appdir = self.root / "AddMaterial.AppDir"
         (appdir / "usr/bin").mkdir(parents=True)
-        shutil.copy(self.real, appdir / "usr/bin" / "materialcraft")
+        shutil.copy(self.real, appdir / "usr/bin" / "add-material")
         shutil.copy(LINUX / "AppRun", appdir / "AppRun")
         self.assertEqual(self.recording(appdir / "AppRun", "graph.mcraft"), ["graph.mcraft"])
         self.assertEqual(self.recording(appdir / "AppRun", "--version"), ["--version"])
 
     def test_the_flatpak_wrapper_starts_the_profile(self):
-        generated = self.generated(LINUX / "flatpak-bundle.sh", "WRAPPER", "/app/libexec/materialcraft", self.real)
+        generated = self.generated(LINUX / "flatpak-bundle.sh", "WRAPPER", "/app/libexec/add-material", self.real)
         # Inside the bundle XDG_DATA_HOME is the nightly app's own sandbox folder.
-        sandbox = self.home / ".var/app/ai.storyteller.materialcraft.nightly/data"
+        sandbox = self.home / ".var/app/com.addindividualsolutions.add-material.nightly/data"
         self.assert_starts_the_profile(generated, {"XDG_DATA_HOME": str(sandbox)})
-        self.assert_starts_the_profile(generated, fallback=(".var", "app", "ai.storyteller.materialcraft.nightly", "data"))
+        self.assert_starts_the_profile(generated, fallback=(".var", "app", "com.addindividualsolutions.add-material.nightly", "data"))
 
 
 if __name__ == "__main__":

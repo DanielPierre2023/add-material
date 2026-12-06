@@ -1,7 +1,7 @@
+use add_material_engine::View3d;
+use add_material_engine::geom::glam::Vec3;
+use add_material_engine::geom::view::PointLight;
 use egui::Color32;
-use materialcraft_engine::View3d;
-use materialcraft_engine::geom::glam::Vec3;
-use materialcraft_engine::geom::view::PointLight;
 
 use super::overlay_line::OverlayLine;
 use super::overlay_mark::OverlayMark;
@@ -136,7 +136,7 @@ impl Overlay {
 
     /// A mark where a point light that is switched on is, joined to the middle of the scene
     fn light(&mut self, sight: &Sight, light: &PointLight) {
-        let Some(lit) = materialcraft_render::Light::of(light) else { return };
+        let Some(lit) = add_material_render::Light::of(light) else { return };
 
         let position = sight.scene.center + Vec3::from(lit.position) * sight.scene.radius;
         self.line(sight, sight.scene.center, position, LIGHT, 1.0);

@@ -1,5 +1,5 @@
 use crate::{EngineError, Result};
-use materialcraft_core::{Graph, Value};
+use add_material_core::{Graph, Value};
 
 pub const TEMPLATES: &[(&str, &str)] = &[("empty", "Empty"), ("pbr", "Material outputs"), ("atomics", "Atomic sample")];
 

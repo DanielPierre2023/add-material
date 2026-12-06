@@ -1,4 +1,4 @@
-use super::{By, MaterialCraftApp, Queryable, UiState, harness, save, settle};
+use super::{AddMaterialApp, By, Queryable, UiState, harness, save, settle};
 use egui::{Event, Key, Modifiers, PointerButton, accesskit::Role, vec2};
 use serde_json::json;
 
@@ -9,12 +9,12 @@ fn navigation_pin_library_drop_and_properties_in_every_canvas() {
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").unwrap());
     std::fs::create_dir_all(&directory).unwrap();
     for kind in ["material", "function", "pixel_processor", "value_processor", "fx_map"] {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+        let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
         if kind == "function" {
             app.run("file.new", json!({"kind": "function"})).unwrap();
         } else if kind != "material" {
             app.run("graph.node.add", json!({"def": kind})).unwrap();
-            materialcraft_ui_egui::menus::invoke(&mut app, &egui::Context::default(), "graph.node.edit");
+            add_material_ui_egui::menus::invoke(&mut app, &egui::Context::default(), "graph.node.edit");
         }
         app.ui.library_category = "Graph items".into();
         app.ui.library_show_other = false;

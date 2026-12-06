@@ -1,4 +1,4 @@
-use materialcraft_formats::sbs::LayoutItem;
+use add_material_formats::sbs::LayoutItem;
 
 /// A layout placement, before it is resolved against the loaded packages
 #[derive(Clone, Debug)]

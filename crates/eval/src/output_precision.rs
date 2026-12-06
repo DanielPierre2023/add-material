@@ -1,5 +1,5 @@
+use add_material_core::OutputFormat;
 use craft_texture::{Image, Limits};
-use materialcraft_core::OutputFormat;
 use std::sync::Arc;
 
 pub(crate) fn apply(image: Image, format: OutputFormat) -> Image {

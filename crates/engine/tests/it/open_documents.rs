@@ -1,4 +1,4 @@
-use materialcraft_engine::{Session, core::Package, execute, file_cmds, formats, inspect};
+use add_material_engine::{Session, core::Package, execute, file_cmds, formats, inspect};
 use serde_json::json;
 
 #[test]
@@ -45,7 +45,7 @@ fn closing_the_last_package_leaves_no_document_and_opening_does_not_restore_it()
 
 #[test]
 fn closing_all_packages_checks_edits_and_leaves_no_placeholder() {
-    let mut session = materialcraft_engine::new_session();
+    let mut session = add_material_engine::new_session();
     execute(&mut session, "graph.node.add", &json!({"def": "uniform"})).unwrap();
     execute(&mut session, "file.newPackage", &json!({"name": "Second"})).unwrap();
 
@@ -90,7 +90,7 @@ fn opening_another_package_preserves_edits_selection_and_undo() {
 
 #[test]
 fn saving_a_new_file_preserves_its_identity_across_path_aliases() {
-    let directory = std::env::temp_dir().join(format!("materialcraft-save-identity-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("add-material-save-identity-{}", std::process::id()));
     let files = directory.join("files");
     std::fs::create_dir_all(&files).unwrap();
     // Unix aliases exercise the same mismatch as Windows short paths and canonical prefixes
@@ -137,7 +137,7 @@ fn saving_a_new_file_preserves_its_identity_across_path_aliases() {
 
 #[test]
 fn save_all_writes_every_modified_package_with_a_file_and_lists_the_rest() {
-    let folder = std::env::temp_dir().join(format!("materialcraft-save-all-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("add-material-save-all-{}", std::process::id()));
     std::fs::create_dir(&folder).unwrap();
     let first_path = folder.join("first.sbs");
     let saved_path = folder.canonicalize().unwrap().join("first.sbs");

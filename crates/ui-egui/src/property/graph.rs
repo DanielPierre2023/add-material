@@ -1,15 +1,15 @@
 use super::{input::input_editor, section};
-use crate::{MaterialCraftApp, i18n::tr, theme::Tokens};
+use crate::{AddMaterialApp, i18n::tr, theme::Tokens};
+use add_material_engine::core::{Graph, OutputFormat, Resource, Value};
 use egui::{RichText, Ui};
 use egui_phosphor::regular as icon;
-use materialcraft_engine::core::{Graph, OutputFormat, Resource, Value};
 use serde_json::{Value as JsonValue, json};
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, target: materialcraft_engine::GraphTarget) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui, target: add_material_engine::GraphTarget) {
     ui.push_id(target, |ui| show_target(app, ui, target));
 }
 
-fn show_target(app: &mut MaterialCraftApp, ui: &mut Ui, target: materialcraft_engine::GraphTarget) {
+fn show_target(app: &mut AddMaterialApp, ui: &mut Ui, target: add_material_engine::GraphTarget) {
     super::graph_attributes::show(app, ui, target);
     let tokens = Tokens::get(ui.ctx());
     let Ok(graph) = target.get(&app.session) else {
@@ -48,7 +48,7 @@ fn show_target(app: &mut MaterialCraftApp, ui: &mut Ui, target: materialcraft_en
             emit("graph.seed", json!({"seed": seed.round() as i64}));
         }
     });
-    if target != materialcraft_engine::GraphTarget::active(&app.session) {
+    if target != add_material_engine::GraphTarget::active(&app.session) {
         for (id, parameters) in commands {
             app.run(id, parameters);
         }
@@ -68,7 +68,7 @@ fn show_target(app: &mut MaterialCraftApp, ui: &mut Ui, target: materialcraft_en
             }
         }
         let mut last_group: Option<&str> = None;
-        let mut order: Vec<&materialcraft_engine::core::ExposedParameter> = Vec::new();
+        let mut order: Vec<&add_material_engine::core::ExposedParameter> = Vec::new();
         for group in &groups {
             order.extend(graph.exposed.iter().filter(|exposed| exposed.group == *group));
         }
@@ -97,8 +97,8 @@ fn show_target(app: &mut MaterialCraftApp, ui: &mut Ui, target: materialcraft_en
             let label = format!(
                 "{}  {} | {}",
                 icon::SIGN_OUT,
-                materialcraft_engine::core::ComponentUsage::from_index(usage as u32).label,
-                materialcraft_engine::eval::identifier(node)
+                add_material_engine::core::ComponentUsage::from_index(usage as u32).label,
+                add_material_engine::eval::identifier(node)
             );
             if ui.add(egui::Button::selectable(app.session.view2d.node == Some(node.id), label)).clicked() {
                 emit("view.2d", json!({"node": node.id.0}));
@@ -112,10 +112,10 @@ fn show_target(app: &mut MaterialCraftApp, ui: &mut Ui, target: materialcraft_en
 }
 
 /// Run a panel command. On the desktop, `ui.pickInputImage` asks for the file first and binds it when the dialog answers
-fn run_or_pick(app: &mut MaterialCraftApp, id: &str, parameters: JsonValue) {
+fn run_or_pick(app: &mut AddMaterialApp, id: &str, parameters: JsonValue) {
     #[cfg(not(target_arch = "wasm32"))]
     if id == "ui.pickInputImage" {
-        let dialog = craft_dialogs::FileDialog::open().filter("Images", materialcraft_engine::formats::IMAGE_EXTENSIONS);
+        let dialog = craft_dialogs::FileDialog::open().filter("Images", add_material_engine::formats::IMAGE_EXTENSIONS);
         let then = crate::native_dialogs::Then::BindInput(parameters, crate::native_dialogs::GraphRef::active(app));
         crate::native_dialogs::ask(app, dialog, then);
         return;
@@ -123,9 +123,9 @@ fn run_or_pick(app: &mut MaterialCraftApp, id: &str, parameters: JsonValue) {
     app.run(id, parameters);
 }
 
-/// Preview images of the graph's input nodes: a bitmap resource, or (desktop) an image file such as a mesh map baked in TextureCraft
+/// Preview images of the graph's input nodes: a bitmap resource, or (desktop) an image file such as a mesh map baked in ADD Texture
 fn input_previews(ui: &mut Ui, graph: &Graph, resources: &[Resource], emit: &mut impl FnMut(&'static str, JsonValue)) {
-    let inputs = materialcraft_engine::material_cmds::image_inputs(graph);
+    let inputs = add_material_engine::material_cmds::image_inputs(graph);
     if inputs.is_empty() {
         return;
     }
@@ -146,7 +146,7 @@ fn input_previews(ui: &mut Ui, graph: &Graph, resources: &[Resource], emit: &mut
                     }
                 });
                 #[cfg(not(target_arch = "wasm32"))]
-                if crate::widgets::icon_button(ui, icon::FOLDER_OPEN, tr("Pick an image file (a mesh map baked in TextureCraft)"), false, 18.0).clicked() {
+                if crate::widgets::icon_button(ui, icon::FOLDER_OPEN, tr("Pick an image file (a mesh map baked in ADD Texture)"), false, 18.0).clicked() {
                     emit("ui.pickInputImage", json!({"identifier": id}));
                 }
             });
@@ -188,7 +188,7 @@ mod tests {
 
     #[test]
     fn picking_an_input_image_asks_for_the_file_and_other_commands_run() {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), crate::UiState::default());
+        let mut app = AddMaterialApp::headless(add_material_engine::sample_session(), crate::UiState::default());
         let nodes = app.session.graph().unwrap().nodes.len();
         run_or_pick(&mut app, "ui.pickInputImage", json!({"identifier": "curvature"}));
         assert_eq!(app.dialogs.queued(), 1);

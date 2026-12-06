@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 
-use materialcraft_core::Package;
-use materialcraft_eval::{Cache, Cooked, Options};
+use add_material_core::Package;
+use add_material_eval::{Cache, Cooked, Options};
 
 /// One background result for the editor and the assigned material sources
 #[derive(Default)]
@@ -14,13 +14,13 @@ pub struct PreviewCook {
 
 impl PreviewCook {
     pub fn run(package: &Package, graph: usize, materials: &BTreeSet<usize>, options: &Options<'_>, cache: &Arc<Mutex<Cache>>) -> Self {
-        let mut result = Self { graph, cooked: materialcraft_eval::cook(package, graph, options, cache), materials: BTreeMap::new() };
+        let mut result = Self { graph, cooked: add_material_eval::cook(package, graph, options, cache), materials: BTreeMap::new() };
         for &index in materials {
             if result.cancelled() {
                 break;
             }
             if index != graph && package.graphs.get(index).is_some() {
-                result.materials.insert(index, materialcraft_eval::cook(package, index, options, cache));
+                result.materials.insert(index, add_material_eval::cook(package, index, options, cache));
             }
         }
         result

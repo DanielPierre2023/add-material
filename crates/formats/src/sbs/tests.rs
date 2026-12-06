@@ -1,8 +1,8 @@
 use super::embedded::{base64_engine, decode_embedded, encode_embedded};
 use super::read::{is_sbs, read_sbs};
 use super::write::write_sbs;
+use add_material_core::{Frame, Graph, MAX_SIZE_LOG2, MIN_SIZE_LOG2, Package, Resource, ResourceBytes, SizeMode, Value, missing_ports};
 use base64::Engine as _;
-use materialcraft_core::{Frame, Graph, MAX_SIZE_LOG2, MIN_SIZE_LOG2, Package, Resource, ResourceBytes, SizeMode, Value, missing_ports};
 
 fn no_linked_files(_: &str) -> Option<Vec<u8>> {
     None
@@ -71,7 +71,7 @@ fn sample_package() -> Package {
     let output_node = graph.node_mut(output).unwrap();
     output_node.params.insert("usage".into(), Value::Enum(4));
     output_node.params.insert("identifier".into(), Value::Text("height".into()));
-    graph.node_mut(curve).unwrap().params.insert("curve".into(), Value::Curve(materialcraft_core::Curve::default()));
+    graph.node_mut(curve).unwrap().params.insert("curve".into(), Value::Curve(add_material_core::Curve::default()));
     graph.frames.push(Frame {
         id: 90,
         title: "Frame & <title>".into(),
@@ -403,7 +403,7 @@ fn navigation_pins_round_trip_in_graphs_and_functions() {
 
 #[test]
 fn component_usages_round_trip_without_reassigning_existing_indices() {
-    use materialcraft_core::ComponentUsage;
+    use add_material_core::ComponentUsage;
 
     let original = ["baseColor", "normal", "roughness", "metallic", "height", "ambientOcclusion", "emissive", "opacity", "specular", "any"];
     for (index, id) in original.iter().enumerate() {
@@ -439,7 +439,7 @@ fn component_usages_round_trip_without_reassigning_existing_indices() {
 
 #[test]
 fn input_usage_defaults_and_unknown_metadata_stay_unclassified() {
-    use materialcraft_core::ComponentUsage;
+    use add_material_core::ComponentUsage;
 
     let mut package = Package::new("Input usages");
     let mut graph = Graph::new("Inputs");
@@ -462,7 +462,7 @@ fn input_usage_defaults_and_unknown_metadata_stay_unclassified() {
 #[test]
 fn published_material_preserves_disabled_nodes_and_localized_typed_interfaces() {
     use crate::material::{read_material, write_material};
-    use materialcraft_core::{GraphInstance, GraphPort, ValueType};
+    use add_material_core::{GraphInstance, GraphPort, ValueType};
 
     let mut helper = Graph::new("Helper");
     let input = helper.add_node("input_grayscale", [0.0; 2]);
@@ -517,7 +517,7 @@ fn published_material_preserves_disabled_nodes_and_localized_typed_interfaces() 
 
 #[test]
 fn inferred_instance_inputs_respect_the_typed_interface_limit() {
-    use materialcraft_core::{GraphInstance, GraphPort};
+    use add_material_core::{GraphInstance, GraphPort};
 
     let mut package = Package::new("Package");
     let mut root = Graph::new("Root");

@@ -1,8 +1,8 @@
-use egui::Ui;
-use materialcraft_engine::{
+use add_material_engine::{
     MaterialSource, Session,
     core::{MaterialChannel, NodeId},
 };
+use egui::Ui;
 use serde_json::{Value, json};
 
 use crate::i18n::tr;
@@ -12,9 +12,9 @@ pub(crate) fn show(ui: &mut Ui, session: &Session, graph_index: usize, node_id: 
     let graph = session.pkg.graphs.get(graph_index)?;
     let node = graph.node(node_id).ok()?;
     let ports = if node.def == "output" {
-        vec![("output".to_string(), materialcraft_engine::eval::identifier(node))]
+        vec![("output".to_string(), add_material_engine::eval::identifier(node))]
     } else {
-        materialcraft_engine::eval::ports(&session.pkg, graph, node).1.into_iter().map(|port| (port.id, port.label)).collect()
+        add_material_engine::eval::ports(&session.pkg, graph, node).1.into_iter().map(|port| (port.id, port.label)).collect()
     };
     let ports: Vec<_> =
         ports.into_iter().filter(|(port, _)| MaterialSource { graph: graph_index, node: node_id, port: port.clone() }.is_image(&session.pkg)).collect();

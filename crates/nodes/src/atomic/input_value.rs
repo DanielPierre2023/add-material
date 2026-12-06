@@ -1,6 +1,6 @@
 use super::GRAPH_ITEMS;
 use crate::{NodeDefinition, PortKind, node};
-use materialcraft_core::ComponentUsage;
+use add_material_core::ComponentUsage;
 
 pub(super) fn definition() -> NodeDefinition {
     node("input_value", "Input value", GRAPH_ITEMS)

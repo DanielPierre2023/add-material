@@ -22,7 +22,7 @@ pub fn resolve(owner: &str, reference: &str) -> Result<String, String> {
 /// The native asset root may be configured for installations with a separate data directory.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn root() -> std::path::PathBuf {
-    if let Some(root) = std::env::var_os("MATERIALCRAFT_SBS_DIR") {
+    if let Some(root) = std::env::var_os("ADD_MATERIAL_SBS_DIR") {
         return root.into();
     }
 
@@ -59,7 +59,7 @@ pub fn read(uri: &str) -> Result<Vec<u8>, String> {
     #[cfg(not(target_arch = "wasm32"))]
     {
         let root = root();
-        if root.exists() || std::env::var_os("MATERIALCRAFT_SBS_DIR").is_some() {
+        if root.exists() || std::env::var_os("ADD_MATERIAL_SBS_DIR").is_some() {
             let root = root.canonicalize().map_err(|error| error.to_string())?;
             let file = root.join(relative).canonicalize().map_err(|error| format!("Missing library asset {uri}: {error}"))?;
             if !file.starts_with(&root) {

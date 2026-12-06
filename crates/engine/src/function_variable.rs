@@ -1,4 +1,4 @@
-use materialcraft_core::ValueType;
+use add_material_core::ValueType;
 use serde::Serialize;
 
 #[derive(Clone, Debug, Serialize)]

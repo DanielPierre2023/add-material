@@ -1,5 +1,5 @@
-use crate::MaterialCraftApp;
-use materialcraft_engine::GraphTarget;
+use crate::AddMaterialApp;
+use add_material_engine::GraphTarget;
 use serde_json::json;
 
 /// Text retained until focus leaves the field or the inspector changes target
@@ -12,7 +12,7 @@ pub(crate) struct GraphPropertyDraft {
 }
 
 impl GraphPropertyDraft {
-    pub fn commit(app: &mut MaterialCraftApp) {
+    pub fn commit(app: &mut AddMaterialApp) {
         super::FolderPropertyDraft::commit(app);
         let Some(draft) = app.graph_property_draft.take() else { return };
         if draft.text == draft.original || draft.target.get(&app.session).is_err() {

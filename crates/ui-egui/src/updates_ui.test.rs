@@ -7,17 +7,17 @@ use egui_kittest::kittest::Queryable as _;
 use super::*;
 use crate::menus;
 use crate::state::UiState;
-use materialcraft_engine::sample_session;
+use add_material_engine::sample_session;
 
 const COMMAND: &str = "ui.help.checkForUpdates";
 
 /// A pins file that does not exist: the tests do not read the launcher's real choices
 fn no_pins() -> std::path::PathBuf {
-    std::env::temp_dir().join("materialcraft-updates-test-missing").join("pins.json")
+    std::env::temp_dir().join("add-material-updates-test-missing").join("pins.json")
 }
 
-fn app() -> MaterialCraftApp {
-    let mut app = MaterialCraftApp::headless(sample_session(), UiState::default());
+fn app() -> AddMaterialApp {
+    let mut app = AddMaterialApp::headless(sample_session(), UiState::default());
     app.updates_rt.updater = Some(Updater::new(&crate::UPDATE_APP, "0.1.0").with_pins_path(no_pins()));
 
     app
@@ -25,7 +25,7 @@ fn app() -> MaterialCraftApp {
 
 /// An app whose checks answer "nothing newer" instead of asking GitHub; the receiver hears each
 /// check start, and the counter says how many did
-fn app_with_source() -> (MaterialCraftApp, Receiver<()>, Arc<AtomicUsize>) {
+fn app_with_source() -> (AddMaterialApp, Receiver<()>, Arc<AtomicUsize>) {
     let mut app = app();
     let (tx, rx) = channel();
     let calls = Arc::new(AtomicUsize::new(0));
@@ -43,8 +43,8 @@ fn release() -> craft_update::Release {
     craft_update::Release {
         tag: "v99.0.0".into(),
         version: craft_update::parse_version("99.0.0"),
-        name: "MaterialCraft 99.0.0".into(),
-        html_url: "https://github.com/storytold/materialcraft/releases/tag/v99.0.0".into(),
+        name: "ADD Material 99.0.0".into(),
+        html_url: "https://github.com/DanielPierre2023/add-material/releases/tag/v99.0.0".into(),
         ..Default::default()
     }
 }
@@ -65,7 +65,7 @@ fn offer(updater: &mut Updater) {
     }
 }
 
-pub(super) fn open_prompt(app: &mut MaterialCraftApp) {
+pub(super) fn open_prompt(app: &mut AddMaterialApp) {
     app.updates_rt.updater = Some(Updater::new(&crate::UPDATE_APP, "0.1.0").with_pins_path(no_pins()));
     let Some(updater) = app.updates_rt.updater.as_mut() else { return };
     offer(updater);
@@ -73,10 +73,10 @@ pub(super) fn open_prompt(app: &mut MaterialCraftApp) {
 
 #[test]
 fn the_update_app_names_this_repository() {
-    assert_eq!(crate::UPDATE_APP.id, "materialcraft");
-    assert_eq!(crate::UPDATE_APP.name, "MaterialCraft");
-    assert_eq!(crate::UPDATE_APP.repo, "storytold/materialcraft");
-    assert_eq!(crate::UPDATE_APP.bundle_id(), "ai.storyteller.materialcraft");
+    assert_eq!(crate::UPDATE_APP.id, "add-material");
+    assert_eq!(crate::UPDATE_APP.name, "ADD Material");
+    assert_eq!(crate::UPDATE_APP.repo, "DanielPierre2023/add-material");
+    assert_eq!(crate::UPDATE_APP.bundle_id(), "com.addindividualsolutions.add-material");
     assert!(crate::UPDATE_APP.icon_png.is_some());
 }
 
@@ -100,7 +100,7 @@ fn a_new_app_is_idle_and_does_not_check_at_start() {
 }
 
 /// One whole frame of the app; the first one only installs the fonts
-fn frame(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+fn frame(app: &mut AddMaterialApp, ctx: &egui::Context) {
     let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
         app.step(ui.ctx());
         app.draw(ui);
@@ -170,7 +170,7 @@ fn an_offered_release_opens_the_prompt_over_the_window() {
     assert!(blocks_input(&app));
 
     let mut harness = egui_kittest::Harness::builder().with_context_setup(crate::framework::install_headless).build_ui_state(
-        |ui, app: &mut MaterialCraftApp| {
+        |ui, app: &mut AddMaterialApp| {
             crate::windows::show(app, ui.ctx());
             app.framework_dialogs.run(ui);
         },
@@ -200,7 +200,7 @@ fn a_requested_check_shows_its_progress() {
     tick(&mut app, &egui::Context::default());
 
     let mut harness = egui_kittest::Harness::builder().with_context_setup(crate::framework::install_headless).build_ui_state(
-        |ui, app: &mut MaterialCraftApp| {
+        |ui, app: &mut AddMaterialApp| {
             crate::windows::show(app, ui.ctx());
             app.framework_dialogs.run(ui);
         },
@@ -212,7 +212,7 @@ fn a_requested_check_shows_its_progress() {
 }
 
 /// Ctrl+Shift+E opens the export window when nothing holds the keyboard
-fn press_export(app: &mut MaterialCraftApp) {
+fn press_export(app: &mut AddMaterialApp) {
     let ctx = egui::Context::default();
     let modifiers = egui::Modifiers::COMMAND | egui::Modifiers::SHIFT;
     let input = egui::RawInput {
@@ -252,14 +252,14 @@ fn shortcuts_wait_while_the_prompt_is_open() {
 
 #[test]
 fn a_nightly_build_has_no_updater_and_points_at_the_launcher() {
-    // The Nightly channel never constructs the updater: its installs belong to ArtCraft Launcher.
+    // The Nightly channel never constructs the updater: its installs belong to ADD Launcher.
     let mut app = app();
     app.updates_rt.updater = None;
     assert!(!app.updates_enabled());
     let ctx = egui::Context::default();
     menus::invoke(&mut app, &ctx, COMMAND);
     assert!(!app.updates_rt.check_requested, "no check may start without an updater");
-    assert_eq!(app.status, crate::i18n::tr("Updates are managed by ArtCraft Launcher"));
+    assert_eq!(app.status, crate::i18n::tr("Updates are managed by ADD Launcher"));
     // A frame without an updater must not panic or touch the pins file.
     tick(&mut app, &ctx);
 }

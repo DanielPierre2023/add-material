@@ -1,20 +1,20 @@
 //! File ▸ New ▸ Graph: template cards, the size of the graph and the package it goes in
 
+use add_material_ui_egui::{AddMaterialApp, UiState, menus};
 use egui::accesskit::Role;
 use egui::vec2;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{By, Queryable};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState, menus};
 
-fn harness() -> Harness<'static, MaterialCraftApp> {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+fn harness() -> Harness<'static, AddMaterialApp> {
+    let mut app = AddMaterialApp::headless(add_material_engine::sample_session(), UiState::default());
     app.ui.windows.home = false;
     let mut harness = Harness::builder()
-        .with_context_setup(materialcraft_ui_egui::framework::install_headless)
+        .with_context_setup(add_material_ui_egui::framework::install_headless)
         .with_size(vec2(1600.0, 960.0))
         .with_pixels_per_point(1.0)
         .build_ui_state(
-            |ui, app: &mut MaterialCraftApp| {
+            |ui, app: &mut AddMaterialApp| {
                 app.step(&ui.ctx().clone());
                 app.draw(ui);
             },
@@ -24,7 +24,7 @@ fn harness() -> Harness<'static, MaterialCraftApp> {
     harness
 }
 
-fn open(harness: &mut Harness<'static, MaterialCraftApp>, id: &str) {
+fn open(harness: &mut Harness<'static, AddMaterialApp>, id: &str) {
     let context = harness.ctx.clone();
     menus::invoke(harness.state_mut(), &context, id);
     harness.run_steps(4);
@@ -49,7 +49,7 @@ fn a_card_and_an_unlinked_size_make_the_graph_in_the_active_package() {
     assert!(!harness.state().ui.windows.new_graph);
     assert_eq!(session.open_packages().len(), packages);
     assert_eq!(session.graph().unwrap().size, [9, 11]);
-    let sample = materialcraft_engine::samples::template("atomics", "Fixture", 9).unwrap();
+    let sample = add_material_engine::samples::template("atomics", "Fixture", 9).unwrap();
     assert_eq!(session.graph().unwrap().nodes, sample.nodes);
 }
 

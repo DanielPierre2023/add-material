@@ -1,6 +1,6 @@
 [package]
-name = "materialcraft-automation"
-description = "MaterialCraft automation: MCP server (rmcp), headless JSON-lines RPC and a bridge to the running app"
+name = "add-material-automation"
+description = "ADD Material automation: MCP server (rmcp), headless JSON-lines RPC and a bridge to the running app"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,8 +9,8 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-materialcraft-engine = { workspace = true }
-materialcraft-render = { workspace = true }
+add-material-engine = { workspace = true }
+add-material-render = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }

@@ -3,13 +3,13 @@
 use std::collections::HashMap;
 use std::sync::mpsc::Receiver;
 
+use add_material_engine::core::FunctionGraph;
+use add_material_engine::core::NodeId;
 use egui::{Color32, RichText, TextureHandle, Ui, vec2};
 use egui_phosphor::regular as icon;
-use materialcraft_engine::core::FunctionGraph;
-use materialcraft_engine::core::NodeId;
 use serde_json::{Value, json};
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::theme::Tokens;
 
@@ -24,19 +24,19 @@ pub struct TemplatePreviews {
 const PREVIEW: u32 = 96;
 
 fn render_templates() -> crate::thumbs::Previews {
-    let light = materialcraft_render::Lighting::new("studio");
-    let scene = materialcraft_render::Scene::builtin("sphere");
-    let settings = materialcraft_render::Settings { distance: 2.7, supersample: 2, ..Default::default() };
-    materialcraft_engine::samples::TEMPLATES
+    let light = add_material_render::Lighting::new("studio");
+    let scene = add_material_render::Scene::builtin("sphere");
+    let settings = add_material_render::Settings { distance: 2.7, supersample: 2, ..Default::default() };
+    add_material_engine::samples::TEMPLATES
         .iter()
         .filter_map(|(id, _)| {
-            let mut s = materialcraft_engine::Session::new(materialcraft_engine::core::Package::new("t"));
-            s.pkg.graphs.push(materialcraft_engine::samples::template(id, "t", 8).ok()?);
-            s.material_preview = materialcraft_engine::MaterialPreview::for_graph(&s.pkg, 0);
+            let mut s = add_material_engine::Session::new(add_material_engine::core::Package::new("t"));
+            s.pkg.graphs.push(add_material_engine::samples::template(id, "t", 8).ok()?);
+            s.material_preview = add_material_engine::MaterialPreview::for_graph(&s.pkg, 0);
             s.preview_size = Some(256);
             s.cook();
-            let maps = materialcraft_render::Maps::from_usages(s.material_maps());
-            Some((id.to_string(), materialcraft_render::render(&scene, &maps, &light, &settings, PREVIEW, PREVIEW)))
+            let maps = add_material_render::Maps::from_usages(s.material_maps());
+            Some((id.to_string(), add_material_render::render(&scene, &maps, &light, &settings, PREVIEW, PREVIEW)))
         })
         .collect()
 }
@@ -49,7 +49,7 @@ impl TemplatePreviews {
             #[cfg(not(target_arch = "wasm32"))]
             {
                 let c = ctx.clone();
-                let _ = std::thread::Builder::new().name("materialcraft-templates".into()).spawn(move || {
+                let _ = std::thread::Builder::new().name("add-material-templates".into()).spawn(move || {
                     let _ = tx.send(render_templates());
                     c.request_repaint();
                 });
@@ -78,11 +78,11 @@ impl TemplatePreviews {
 }
 
 /// A template's rendered preview, once the background render has finished
-pub(crate) fn template_preview(app: &mut MaterialCraftApp, ctx: &egui::Context, id: &str) -> Option<egui::TextureId> {
+pub(crate) fn template_preview(app: &mut AddMaterialApp, ctx: &egui::Context, id: &str) -> Option<egui::TextureId> {
     (id != crate::template_card::FUNCTION_TEMPLATE).then(|| app.template_previews.get(ctx, id)).flatten()
 }
 
-pub fn show(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+pub fn show(app: &mut AddMaterialApp, ctx: &egui::Context) {
     if let Some(error) = app.thumbs.tick(ctx, &app.session.library, app.cooker.busy() || app.session.dirty) {
         app.toast(error, true);
     }
@@ -136,12 +136,12 @@ pub(crate) fn dialog_size(ctx: &egui::Context, preferred: egui::Vec2) -> egui::V
     preferred.min((ctx.content_rect().size() - FRAME_SPACE).max(vec2(20.0, 40.0)))
 }
 
-fn about(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+fn about(app: &mut AddMaterialApp, ctx: &egui::Context) {
     let mut open = true;
     let identity = crate::os_window::identity();
     let nightly = identity == crate::os_window::LaunchIdentity::NightlyV1;
     let name = crate::os_window::name_for(identity);
-    modal(ctx, "about", tr("About MaterialCraft"), &mut open, vec2(400.0, 260.0), |ui| {
+    modal(ctx, "about", tr("About ADD Material"), &mut open, vec2(400.0, 260.0), |ui| {
         let tk = Tokens::get(ui.ctx());
         ui.vertical_centered(|ui| {
             ui.label(RichText::new(name).size(22.0).strong().color(tk.accent));
@@ -153,16 +153,15 @@ fn about(app: &mut MaterialCraftApp, ctx: &egui::Context) {
             }
             ui.add_space(6.0);
             ui.label(tr("Node-based procedural materials, built in pure Rust."));
-            ui.label(tr("An open-source Crafting App by the ArtCraft team and community."));
+            ui.label(tr("Free and open source (MIT OR Apache-2.0), written in Rust."));
             ui.add_space(6.0);
-            ui.hyperlink_to("getartcraft.com/apps/materialcraft", "https://getartcraft.com/apps/materialcraft");
-            ui.hyperlink_to("discord.gg/artcraft", "https://discord.gg/artcraft");
+            ui.hyperlink_to("https://github.com/DanielPierre2023/add-material", "https://github.com/DanielPierre2023/add-material");
             if nightly {
                 // Opens only after a click. No diagnostics, paths or documents are sent automatically.
-                ui.hyperlink_to(tr("Report a problem"), "https://github.com/storytold/materialcraft/issues/new");
+                ui.hyperlink_to(tr("Report a problem"), "https://github.com/DanielPierre2023/add-material/issues/new");
             }
             ui.add_space(6.0);
-            ui.label(RichText::new("MIT OR Apache-2.0").size(11.0).color(tk.text_dim));
+            ui.label(RichText::new(tr("ADD Individual Solutions Ltd's version of MaterialCraft by the ArtCraft team.")).size(11.0).color(tk.text_dim));
         });
     });
     if !open {
@@ -170,7 +169,7 @@ fn about(app: &mut MaterialCraftApp, ctx: &egui::Context) {
     }
 }
 
-fn shortcuts(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+fn shortcuts(app: &mut AddMaterialApp, ctx: &egui::Context) {
     let mut open = true;
     modal(ctx, "shortcuts", tr("Shortcuts"), &mut open, vec2(420.0, 420.0), |ui| {
         egui::ScrollArea::vertical().max_height(380.0).show(ui, |ui| {
@@ -202,13 +201,13 @@ fn shortcuts(app: &mut MaterialCraftApp, ctx: &egui::Context) {
     }
 }
 
-pub fn console(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub fn console(app: &mut AddMaterialApp, ui: &mut Ui) {
     let tk = Tokens::get(ui.ctx());
     let console_line = |text: String, color: Color32| RichText::new(text).monospace().size(11.0).color(color);
 
     egui::ScrollArea::vertical().stick_to_bottom(true).auto_shrink([false, false]).show(ui, |ui| {
         for line in &app.session.log {
-            let warning = line.starts_with(materialcraft_engine::WARNING_PREFIX);
+            let warning = line.starts_with(add_material_engine::WARNING_PREFIX);
             ui.label(console_line(line.clone(), if warning { tk.warning } else { tk.text }));
         }
 
@@ -218,13 +217,13 @@ pub fn console(app: &mut MaterialCraftApp, ui: &mut Ui) {
             ui.label(console_line(format!("node {}: {error}", id.0), tk.danger));
         }
         if placeholders > 0 {
-            let text = format!("{placeholders} {}", tr("placeholder node(s) stand in for nodes MaterialCraft doesn't have yet (see the warnings above)"));
+            let text = format!("{placeholders} {}", tr("placeholder node(s) stand in for nodes ADD Material doesn't have yet (see the warnings above)"));
             ui.label(console_line(text, tk.warning));
         }
     });
 }
 
-pub fn history(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub fn history(app: &mut AddMaterialApp, ui: &mut Ui) {
     let tk = Tokens::get(ui.ctx());
     egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
         for (i, h) in app.session.document_history_labels(crate::history::document(app)).iter().enumerate() {
@@ -242,7 +241,7 @@ pub fn history(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// The function parameter of a pixel/value processor: a button opening the function graph editor, and the function as JSON for copy and paste
-pub fn function_summary(app: &mut MaterialCraftApp, ui: &mut Ui, node: NodeId, param: &str, f: &FunctionGraph) {
+pub fn function_summary(app: &mut AddMaterialApp, ui: &mut Ui, node: NodeId, param: &str, f: &FunctionGraph) {
     let tk = Tokens::get(ui.ctx());
     if ui.add(crate::widgets::primary_button(ui, &format!("{}  {}", icon::FLOW_ARROW, tr("Edit function graph...")))).clicked() {
         crate::graph::subgraph_navigation::open_function(app, node, crate::function::FunctionTarget::Parameter(param.to_string()));
@@ -258,7 +257,7 @@ pub fn function_summary(app: &mut MaterialCraftApp, ui: &mut Ui, node: NodeId, p
             if ui.button(tr("Apply")).clicked() {
                 match serde_json::from_str::<FunctionGraph>(&text) {
                     Ok(g) => {
-                        let v = serde_json::to_value(materialcraft_engine::core::Value::Function(Box::new(g))).unwrap_or(Value::Null);
+                        let v = serde_json::to_value(add_material_engine::core::Value::Function(Box::new(g))).unwrap_or(Value::Null);
                         app.run("graph.node.param", json!({"id": node.0, "param": param, "value": v}));
                         ui.data_mut(|d| d.remove::<String>(id));
                     }
@@ -276,12 +275,12 @@ pub fn function_summary(app: &mut MaterialCraftApp, ui: &mut Ui, node: NodeId, p
 pub const OPEN_EXTS: &[&str] = &["sbs", "mcraft", "mcmat"];
 
 pub(crate) fn package_filters(open: bool, archive: bool) -> Vec<(&'static str, &'static [&'static str])> {
-    let mut filters: Vec<(&str, &[&str])> = vec![("SBS XML Package (*.sbs)", &["sbs"]), ("MaterialCraft Project (*.mcraft)", &["mcraft"])];
+    let mut filters: Vec<(&str, &[&str])> = vec![("SBS XML Package (*.sbs)", &["sbs"]), ("ADD Material Project (*.mcraft)", &["mcraft"])];
     if archive {
         filters.reverse();
     }
     if open {
-        filters.push(("MaterialCraft Material (*.mcmat)", &["mcmat"]));
+        filters.push(("ADD Material Material (*.mcmat)", &["mcmat"]));
         filters.insert(0, ("All formats (*.sbs *.mcraft *.mcmat)", OPEN_EXTS));
     }
     filters
@@ -308,7 +307,7 @@ fn resource_dialog(vector: bool) -> craft_dialogs::FileDialog {
 }
 
 pub(crate) fn resource_filters(vector: bool) -> Vec<(String, &'static [&'static str])> {
-    use materialcraft_engine::formats::{BITMAP_FORMATS, VECTOR_FORMATS};
+    use add_material_engine::formats::{BITMAP_FORMATS, VECTOR_FORMATS};
     let formats = if vector { VECTOR_FORMATS } else { BITMAP_FORMATS };
     formats
         .iter()
@@ -320,11 +319,11 @@ pub(crate) fn resource_filters(vector: bool) -> Vec<(String, &'static [&'static 
 }
 
 /// Import an asset into the active package without creating a graph node.
-pub fn import_resource(app: &mut MaterialCraftApp, ctx: &egui::Context, vector: bool) {
+pub fn import_resource(app: &mut AddMaterialApp, ctx: &egui::Context, vector: bool) {
     import_resource_into(app, ctx, vector, "Resources");
 }
 
-pub(crate) fn import_resource_into(app: &mut MaterialCraftApp, ctx: &egui::Context, vector: bool, folder: &str) {
+pub(crate) fn import_resource_into(app: &mut AddMaterialApp, ctx: &egui::Context, vector: bool, folder: &str) {
     if !app.session.has_package() {
         return;
     }
@@ -339,8 +338,8 @@ pub(crate) fn import_resource_into(app: &mut MaterialCraftApp, ctx: &egui::Conte
     crate::web_files::import_resource(ctx, app.session.document_id, vector, folder);
 }
 
-/// After a package opened with warnings (an SBS file using nodes MaterialCraft lacks, say), bring the Console forward
-pub fn after_open(app: &mut MaterialCraftApp) {
+/// After a package opened with warnings (an SBS file using nodes ADD Material lacks, say), bring the Console forward
+pub fn after_open(app: &mut AddMaterialApp) {
     let warning_count = app.session.load_warnings.len();
     if warning_count > 0 {
         app.ui.dock.focus(crate::docking::Panel::Console);
@@ -349,7 +348,7 @@ pub fn after_open(app: &mut MaterialCraftApp) {
 }
 
 /// File menu actions that need a file dialog. Returns true when handled
-pub fn file_action(app: &mut MaterialCraftApp, ctx: &egui::Context, id: &str) -> bool {
+pub fn file_action(app: &mut AddMaterialApp, ctx: &egui::Context, id: &str) -> bool {
     if matches!(id, "file.save" | "file.saveAs" | "file.saveCopyAs" | "file.importBitmap" | "file.importVector") && !app.session.has_package() {
         return true;
     }
@@ -384,9 +383,9 @@ pub fn file_action(app: &mut MaterialCraftApp, ctx: &egui::Context, id: &str) ->
                 save_all(app);
                 true
             }
-            "file.sendToTextureCraft" => {
-                if app.run("file.sendToTextureCraft", json!({})).is_some() {
-                    app.toast(tr("Sent to TextureCraft: find it on the shelf under My smart materials"), false);
+            "file.sendToAddTexture" => {
+                if app.run("file.sendToAddTexture", json!({})).is_some() {
+                    app.toast(tr("Sent to ADD Texture: find it on the shelf under My smart materials"), false);
                 }
                 true
             }
@@ -420,7 +419,7 @@ pub fn file_action(app: &mut MaterialCraftApp, ctx: &egui::Context, id: &str) ->
 
 /// File ▸ Save all: save every modified package with a file and say which still need Save as
 #[cfg(not(target_arch = "wasm32"))]
-fn save_all(app: &mut MaterialCraftApp) {
+fn save_all(app: &mut AddMaterialApp) {
     let Some(reply) = app.run("file.saveAll", json!({})) else { return };
 
     let saved = reply["saved"].as_array().into_iter().flatten();
@@ -450,18 +449,18 @@ fn save_all(app: &mut MaterialCraftApp) {
 
 /// Whether File ▸ Save writes straight to the package's path (a package opened from a URL has none to write to)
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) fn has_local_path(app: &MaterialCraftApp) -> bool {
+pub(crate) fn has_local_path(app: &AddMaterialApp) -> bool {
     app.session.path.as_ref().is_some_and(|path| !path.contains("://"))
 }
 
 /// Open a package from a path (recent list, command line)
 #[cfg(not(target_arch = "wasm32"))]
-pub fn open_path(app: &mut MaterialCraftApp, path: &str) {
+pub fn open_path(app: &mut AddMaterialApp, path: &str) {
     open_path_now(app, path);
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) fn open_path_now(app: &mut MaterialCraftApp, path: &str) {
+pub(crate) fn open_path_now(app: &mut AddMaterialApp, path: &str) {
     if app.run("file.open", json!({"path": path})).is_some() {
         app.ui.add_recent(path);
         app.ui.frame_all = true;

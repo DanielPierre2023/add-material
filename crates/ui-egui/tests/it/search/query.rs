@@ -1,23 +1,23 @@
 //! Resetting the search selection must also reveal it in a previously scrolled list.
+use add_material_ui_egui::AddMaterialApp;
 use egui::{Event, Key, Modifiers};
 use egui_kittest::{Harness, kittest::Queryable};
-use materialcraft_ui_egui::MaterialCraftApp;
 
-fn scroll(h: &mut Harness<'static, MaterialCraftApp>, rows: usize) {
+fn scroll(h: &mut Harness<'static, AddMaterialApp>, rows: usize) {
     for _ in 0..rows {
         h.key_press(Key::ArrowDown);
         h.step();
     }
     h.run_steps(25);
 }
-fn filter_after_scrolling(h: &mut Harness<'static, MaterialCraftApp>) {
+fn filter_after_scrolling(h: &mut Harness<'static, AddMaterialApp>) {
     scroll(h, 45);
     h.event(Event::Text("blur".into()));
     h.step();
     h.run_steps(25);
     assert!(super::label_position(h, "Blur").is_some(), "selected first filtered result is offscreen");
 }
-fn assert_inserted(h: &mut Harness<'static, MaterialCraftApp>, def: &str) {
+fn assert_inserted(h: &mut Harness<'static, AddMaterialApp>, def: &str) {
     h.key_press(Key::Enter);
     h.step();
     let g = h.state().session.graph().unwrap();

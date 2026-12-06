@@ -1,19 +1,19 @@
 use super::GraphCamera;
 use super::canvas::*;
 use super::wire_geometry::{WIRE_HIT, bezier_at, bezier_distance, bezier_points, wire_at};
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
+use add_material_engine::core::NodeId;
 use egui::{Ui, Vec2, pos2, vec2};
-use materialcraft_engine::core::NodeId;
 use serde_json::json;
 
 use super::frames::Frames;
 
 /// Three primitive nodes framed on screen
 fn three_nodes() -> (Frames, [NodeId; 3]) {
-    let mut s = materialcraft_engine::sample_session();
-    materialcraft_engine::execute(&mut s, "file.new", &json!({"template": "empty", "size": 256})).unwrap();
+    let mut s = add_material_engine::sample_session();
+    add_material_engine::execute(&mut s, "file.new", &json!({"template": "empty", "size": 256})).unwrap();
     let ids = ["uniform", "uniform", "channels_shuffle"].iter().enumerate().map(|(i, def)| {
-        let added = materialcraft_engine::execute(&mut s, "graph.node.add", &json!({"def": def, "at": [i as f32 * 300.0, 0.0]})).unwrap();
+        let added = add_material_engine::execute(&mut s, "graph.node.add", &json!({"def": def, "at": [i as f32 * 300.0, 0.0]})).unwrap();
         NodeId(added["id"].as_u64().unwrap())
     });
     let ids: [NodeId; 3] = ids.collect::<Vec<_>>().try_into().unwrap();
@@ -71,7 +71,7 @@ fn dragging_a_node_keeps_the_2d_view() {
     f.run(vec![egui::Event::PointerButton { pos: to, button: egui::PointerButton::Primary, pressed: false, modifiers: none }], none);
     let after = f.app.session.graph().unwrap().node(checker).unwrap().pos;
     let moved = 40.0 / f.app.ui.graph_camera.zoom;
-    assert_eq!(after, materialcraft_engine::graph_grid::snap_position([before[0] + moved, before[1]], true));
+    assert_eq!(after, add_material_engine::graph_grid::snap_position([before[0] + moved, before[1]], true));
     assert_eq!(f.app.session.selection, vec![checker]);
     assert_eq!(f.shown(), Some(noise));
 }
@@ -88,7 +88,7 @@ fn clicking_the_shown_node_keeps_its_port() {
 
 #[test]
 fn clicked_wires_swap_with_x_and_delete_together() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), crate::UiState::default());
+    let mut app = AddMaterialApp::headless(add_material_engine::sample_session(), crate::UiState::default());
     app.run("file.new", json!({"template": "empty"}));
     let id = |v: Option<serde_json::Value>| v.and_then(|v| v["id"].as_u64()).unwrap();
     let a = id(app.run("graph.node.add", json!({"def": "uniform", "at": [0, -150]})));
@@ -98,7 +98,7 @@ fn clicked_wires_swap_with_x_and_delete_together() {
     app.run("graph.connect", json!({"from": b, "to": blend, "toPort": "background"}));
     let ctx = egui::Context::default();
     crate::framework::install_headless(&ctx);
-    let mut frame = |app: &mut MaterialCraftApp, mut events: Vec<egui::Event>, modifiers: egui::Modifiers| {
+    let mut frame = |app: &mut AddMaterialApp, mut events: Vec<egui::Event>, modifiers: egui::Modifiers| {
         events.insert(0, egui::Event::ModifiersChanged(modifiers));
         let input = egui::RawInput { events, ..Default::default() };
         ctx.run_ui(input, |ui| {
@@ -112,21 +112,20 @@ fn clicked_wires_swap_with_x_and_delete_together() {
     for _ in 0..3 {
         frame(&mut app, Vec::new(), egui::Modifiers::NONE);
     }
-    let mid = |app: &MaterialCraftApp, port: &str| app.graph.wires.iter().find(|(w, _)| w.0.0 == blend && w.1 == port).map(|(_, c)| bezier_at(c, 0.5)).unwrap();
-    let click =
-        |app: &mut MaterialCraftApp, frame: &mut dyn FnMut(&mut MaterialCraftApp, Vec<egui::Event>, egui::Modifiers), port: &str, m: egui::Modifiers| {
-            let p = mid(app, port);
-            let button = |pressed| egui::Event::PointerButton { pos: p, button: egui::PointerButton::Primary, pressed, modifiers: m };
-            frame(app, vec![egui::Event::PointerMoved(p)], m);
-            frame(app, vec![button(true)], m);
-            frame(app, vec![button(false)], m);
-        };
+    let mid = |app: &AddMaterialApp, port: &str| app.graph.wires.iter().find(|(w, _)| w.0.0 == blend && w.1 == port).map(|(_, c)| bezier_at(c, 0.5)).unwrap();
+    let click = |app: &mut AddMaterialApp, frame: &mut dyn FnMut(&mut AddMaterialApp, Vec<egui::Event>, egui::Modifiers), port: &str, m: egui::Modifiers| {
+        let p = mid(app, port);
+        let button = |pressed| egui::Event::PointerButton { pos: p, button: egui::PointerButton::Primary, pressed, modifiers: m };
+        frame(app, vec![egui::Event::PointerMoved(p)], m);
+        frame(app, vec![button(true)], m);
+        frame(app, vec![button(false)], m);
+    };
 
     click(&mut app, &mut frame, "foreground", egui::Modifiers::NONE);
     click(&mut app, &mut frame, "background", egui::Modifiers::SHIFT);
     assert_eq!(app.graph.selected_wires.len(), 2, "{:?}", app.graph.selected_wires);
     let key = |k| egui::Event::Key { key: k, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE };
-    let src = |app: &MaterialCraftApp, port: &str| app.session.graph().unwrap().input_of(NodeId(blend), port).unwrap().from.0;
+    let src = |app: &AddMaterialApp, port: &str| app.session.graph().unwrap().input_of(NodeId(blend), port).unwrap().from.0;
     frame(&mut app, vec![key(egui::Key::X)], egui::Modifiers::NONE);
     assert_eq!((src(&app, "foreground"), src(&app, "background")), (b, a));
     // Still selected: X again swaps back
@@ -152,7 +151,7 @@ fn clicked_wires_swap_with_x_and_delete_together() {
 fn node_search_shortcuts_wait_for_the_update_prompt() {
     for key in [egui::Key::Space, egui::Key::Tab] {
         let ctx = egui::Context::default();
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), crate::UiState::default());
+        let mut app = AddMaterialApp::headless(add_material_engine::sample_session(), crate::UiState::default());
         crate::updates_ui::open_prompt_for_test(&mut app);
         let mut draw = |ui: &mut Ui| show(&mut app, ui);
         ctx.run_ui(egui::RawInput::default(), &mut draw).textures_delta.clear();
@@ -173,7 +172,7 @@ fn node_search_shortcuts_respect_hover_and_keyboard_focus() {
     for key in [egui::Key::Space, egui::Key::Tab] {
         for (hovered, editing) in [(true, false), (false, false), (true, true)] {
             let ctx = egui::Context::default();
-            let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), crate::UiState::default());
+            let mut app = AddMaterialApp::headless(add_material_engine::sample_session(), crate::UiState::default());
             let mut text = String::new();
             let mut draw = |ui: &mut Ui| {
                 if editing {

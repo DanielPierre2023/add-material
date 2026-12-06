@@ -1,5 +1,5 @@
 use crate::{Cache, MAX_DEPTH, NodeOutput, Options, Port, cook, identifier};
-use materialcraft_core::{Graph, Node, Package, Value};
+use add_material_core::{Graph, Node, Package, Value};
 use std::{collections::BTreeMap, sync::Mutex};
 
 pub(crate) fn resolve<'a>(registry: &'a Package, current: &'a Package, node: &Node) -> Option<(&'a Package, usize, &'a Graph)> {

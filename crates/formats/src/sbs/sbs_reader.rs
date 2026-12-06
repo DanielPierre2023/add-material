@@ -15,11 +15,11 @@ use super::sbs_value::{SbsValue, exposed_default, sbs_constant, to_natural_value
 use super::type_code;
 use super::warnings::Warnings;
 use super::xml::{child_element, child_value, children_named, parse_floats};
-use materialcraft_core::{
+use add_material_core::{
     BaseParameter, ComponentUsage, Connection, ExposedParameter, Graph, MAX_SIZE_LOG2, MIN_SIZE_LOG2, MISSING_NODE, Node, NodeId, OutputFormat, Package,
     ParameterInheritance, Resource, ResourceBytes, Value,
 };
-use materialcraft_nodes::find;
+use add_material_nodes::find;
 use roxmltree::Node as XmlNode;
 use std::collections::{HashMap, HashSet};
 
@@ -252,7 +252,7 @@ impl<'text> SbsReader<'text, '_> {
                 }
                 Err(error) => {
                     self.warnings.add(format!("function graph `{name}`: {error}"));
-                    materialcraft_core::FunctionGraph::default()
+                    add_material_core::FunctionGraph::default()
                 }
             });
             if let Some(dynamic) = dynamic {
@@ -287,7 +287,7 @@ impl<'text> SbsReader<'text, '_> {
             }
             for input in child_element(*comp_node, "inputValues").into_iter().flat_map(|inputs| children_named(inputs, "compInputValue")).take(64) {
                 let identifier = child_value(input, "identifier").unwrap_or("");
-                let value_type = child_value(input, "type").and_then(|code| code.parse().ok()).and_then(materialcraft_core::ValueType::from_code);
+                let value_type = child_value(input, "type").and_then(|code| code.parse().ok()).and_then(add_material_core::ValueType::from_code);
                 if let Some(value_type) = value_type {
                     if let Some(document_node) = graph.nodes.get_mut(node.index) {
                         document_node.input_values.insert(identifier.to_string(), value_type);
@@ -410,7 +410,7 @@ impl<'text> SbsReader<'text, '_> {
                                         continue;
                                     }
 
-                                    instance.inputs.push(materialcraft_core::GraphPort { identifier: sbs_input.into(), type_code: 1 });
+                                    instance.inputs.push(add_material_core::GraphPort { identifier: sbs_input.into(), type_code: 1 });
                                 }
                             } else {
                                 add_placeholder_input(node, sbs_input);
@@ -614,7 +614,7 @@ impl<'text> SbsReader<'text, '_> {
                             (child_value(output, "uid").unwrap_or(""), child_value(output, "comptype").and_then(|code| code.parse().ok()).unwrap_or(1))
                         })
                         .collect();
-                    node.instance = Some(materialcraft_core::GraphInstance {
+                    node.instance = Some(add_material_core::GraphInstance {
                         label: String::new(),
                         defaults: Default::default(),
                         package: external.unwrap_or("").into(),
@@ -622,7 +622,7 @@ impl<'text> SbsReader<'text, '_> {
                         inputs,
                         outputs: bridgings
                             .iter()
-                            .map(|(uid, identifier)| materialcraft_core::GraphPort {
+                            .map(|(uid, identifier)| add_material_core::GraphPort {
                                 identifier: identifier.clone(),
                                 type_code: types.get(uid.as_str()).copied().unwrap_or(1),
                             })
@@ -666,7 +666,7 @@ impl<'text> SbsReader<'text, '_> {
                 Some(value) => {
                     node.params.insert(id.to_string(), value);
                 }
-                None => self.warnings.add(format!("`{}`: parameter `{id}` has a value type MaterialCraft can't read yet; kept the default", node.def)),
+                None => self.warnings.add(format!("`{}`: parameter `{id}` has a value type ADD Material can't read yet; kept the default", node.def)),
             }
             return;
         }

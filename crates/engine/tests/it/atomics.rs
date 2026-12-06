@@ -1,4 +1,4 @@
-use materialcraft_engine::{
+use add_material_engine::{
     Session, atomic_sample,
     core::{FunctionGraph, Graph, Package, Resource, ResourceBytes, Value, ValueType},
     execute,
@@ -8,10 +8,10 @@ use serde_json::json;
 
 #[test]
 fn new_processors_start_with_empty_functions_and_preserve_them_in_sbs() {
-    use materialcraft_engine::{FunctionGraphTarget, core::NodeId};
+    use add_material_engine::{FunctionGraphTarget, core::NodeId};
 
     for definition in ["pixel_processor", "value_processor"] {
-        let mut session = materialcraft_engine::new_session();
+        let mut session = add_material_engine::new_session();
         let node = NodeId(execute(&mut session, "graph.node.add", &json!({"def": definition})).unwrap()["id"].as_u64().unwrap());
         let target = FunctionGraphTarget::Parameter { node, parameter: "function".into() };
 
@@ -31,9 +31,9 @@ fn new_processors_start_with_empty_functions_and_preserve_them_in_sbs() {
 
 #[test]
 fn new_fx_map_starts_with_a_quadrant_output() {
-    use materialcraft_engine::core::{NodeId, PatternGraph, PatternNodeKind};
+    use add_material_engine::core::{NodeId, PatternGraph, PatternNodeKind};
 
-    let mut session = materialcraft_engine::new_session();
+    let mut session = add_material_engine::new_session();
     let node = NodeId(execute(&mut session, "graph.node.add", &json!({"def": "fx_map"})).unwrap()["id"].as_u64().unwrap());
 
     assert_eq!(
@@ -93,7 +93,7 @@ fn atomic_sample_round_trips_through_native_fields_and_cooks_identically() {
 fn every_catalog_entry_has_a_native_sbs_representation() {
     let mut package = Package::new("Primitives");
     let mut graph = Graph::new("Primitives");
-    for definition in materialcraft_engine::nodes::catalog() {
+    for definition in add_material_engine::nodes::catalog() {
         graph.add_node(definition.id, [0.0, graph.nodes.len() as f32 * 180.0]);
     }
     package.graphs.push(graph);
@@ -214,7 +214,7 @@ fn levels_preserve_independent_rgba_parameters_in_sbs() {
     let mut session = Session::new(loaded.pkg);
     session.preview_size = Some(16);
     session.cook();
-    let pixel = session.cooked.image(materialcraft_engine::core::NodeId(levels), 0).unwrap().get(0, 0, false);
+    let pixel = session.cooked.image(add_material_engine::core::NodeId(levels), 0).unwrap().get(0, 0, false);
     for (actual, expected) in pixel.into_iter().zip([0.5, 0.4, 0.3, 0.2]) {
         assert!((actual - expected).abs() < 1e-5, "{pixel:?}");
     }
@@ -222,7 +222,7 @@ fn levels_preserve_independent_rgba_parameters_in_sbs() {
 
 #[test]
 fn selected_node_graph_is_resolved_without_changing_the_document() {
-    let mut session = materialcraft_engine::new_session();
+    let mut session = add_material_engine::new_session();
     assert!(execute(&mut session, "graph.node.edit", &json!({})).is_err());
     for (definition, kind, parameter) in
         [("fx_map", "pattern", "pattern"), ("pixel_processor", "function", "function"), ("value_processor", "function", "function")]
@@ -241,7 +241,7 @@ fn selected_node_graph_is_resolved_without_changing_the_document() {
     session.graph_mut().unwrap().node_mut(node).unwrap().params.insert("graph".into(), Value::Text("Child".into()));
     session.selection = vec![node];
     assert!(execute(&mut session, "graph.node.edit", &json!({})).is_err());
-    session.pkg.graphs.push(materialcraft_engine::core::Graph::new("Child"));
+    session.pkg.graphs.push(add_material_engine::core::Graph::new("Child"));
     let original = session.pkg.clone();
     let history = session.history();
     assert_eq!(execute(&mut session, "graph.node.edit", &json!({})).unwrap(), json!({"kind": "graph", "node": node, "graph": 1, "document": 0, "path": null}));

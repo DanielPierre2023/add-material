@@ -1,4 +1,4 @@
-use materialcraft_engine::{
+use add_material_engine::{
     FunctionGraphTarget, Session,
     core::{FunctionGraph, NodeId, Value},
     execute,
@@ -126,7 +126,7 @@ fn snapping_is_explicit_in_engine_commands_and_preserves_saved_positions() {
 
 #[test]
 fn fx_map_starts_with_a_quadrant_and_grows_image_inputs_as_connected() {
-    use materialcraft_engine::core::PatternNodeKind;
+    use add_material_engine::core::PatternNodeKind;
 
     let mut session = new_session();
     session.preview_size = Some(16);
@@ -236,11 +236,11 @@ fn terminal_outputs_cook_and_round_trip_without_source_pins() {
 
 #[test]
 fn processors_sample_dynamic_image_inputs_after_sbs_round_trip() {
-    use materialcraft_engine::core::FunctionGraph;
+    use add_material_engine::core::FunctionGraph;
 
     for definition in ["pixel_processor", "value_processor"] {
         let mut session = new_session();
-        session.graph_mut().unwrap().format = materialcraft_engine::core::OutputFormat::F32;
+        session.graph_mut().unwrap().format = add_material_engine::core::OutputFormat::F32;
         session.preview_size = Some(16);
         let source = add(&mut session, "uniform");
         execute(&mut session, "graph.node.param", &json!({"id": source.0, "param": "color", "value": [0.5, 0.5, 0.5, 1.0]})).unwrap();

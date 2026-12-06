@@ -1,4 +1,4 @@
-use materialcraft_core::CanvasAnnotations;
+use add_material_core::CanvasAnnotations;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

@@ -1,13 +1,13 @@
 use crate::{i18n::tr, theme::Tokens};
-use egui::Ui;
-use materialcraft_engine::{
+use add_material_engine::{
     FunctionGraphTarget,
     core::{FunctionGraph, Graph},
 };
+use egui::Ui;
 
 pub(super) fn show(ui: &mut Ui, document: &Graph, target: &FunctionGraphTarget, graph: &FunctionGraph) {
-    let messages = materialcraft_engine::function_inspection::warnings_for(document, target, graph);
-    let expected = materialcraft_engine::function_output::expected_type(document, target);
+    let messages = add_material_engine::function_inspection::warnings_for(document, target, graph);
+    let expected = add_material_engine::function_output::expected_type(document, target);
     if messages.is_empty() && expected.is_none() {
         return;
     }

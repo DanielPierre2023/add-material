@@ -6,13 +6,13 @@ use serde_json::json;
 
 use super::output_choice::OutputChoice;
 use super::shown::Shown;
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::theme::Tokens;
 
 const BUTTON_SIDE: f32 = 22.0;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, shown: Option<&Shown>) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui, shown: Option<&Shown>) {
     let tokens = Tokens::get(ui.ctx());
     egui::Frame::NONE.fill(tokens.panel).inner_margin(egui::Margin::symmetric(6, 3)).show(ui, |ui| {
         ui.horizontal(|ui| {
@@ -50,7 +50,7 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, shown: Option<&Shown
 
 /// Choose an image file to draw behind transparent pixels, or remove the one in use
 #[cfg(not(target_arch = "wasm32"))]
-fn background_image(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn background_image(app: &mut AddMaterialApp, ui: &mut Ui) {
     let in_use = app.session.view2d.background.is_some();
     let tooltip = if in_use { tr("Remove the background image") } else { tr("Background image...") };
     if !crate::widgets::icon_button(ui, icon::IMAGE, tooltip, in_use, BUTTON_SIDE).clicked() {
@@ -66,9 +66,9 @@ fn background_image(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// Put the image on the clipboard as the view draws it
-pub(crate) fn copy_image(app: &mut MaterialCraftApp, context: &egui::Context) -> Option<serde_json::Value> {
+pub(crate) fn copy_image(app: &mut AddMaterialApp, context: &egui::Context) -> Option<serde_json::Value> {
     let Some((width, height, pixels)) = &app.view2d.shown else { return None };
-    let snapshot = materialcraft_engine::DisplaySnapshot::image(*width, *height, pixels.clone(), app.view2d.shown_premultiplied);
+    let snapshot = add_material_engine::DisplaySnapshot::image(*width, *height, pixels.clone(), app.view2d.shown_premultiplied);
     let (result, output) = app.run_with_display_snapshot("view.2d.copyImage", json!({}), snapshot);
     let (width, height, pixels, premultiplied) = output?.into_image()?;
 
@@ -80,7 +80,7 @@ pub(crate) fn copy_image(app: &mut MaterialCraftApp, context: &egui::Context) ->
 }
 
 /// Choose what the view shows: another output of the graph when an output node is shown, else another output of the shown node
-fn output_menu(app: &mut MaterialCraftApp, ui: &mut Ui, shown: Option<&Shown>) {
+fn output_menu(app: &mut AddMaterialApp, ui: &mut Ui, shown: Option<&Shown>) {
     let choices = shown.map(|shown| OutputChoice::all(app, shown)).unwrap_or_default();
     let mut chosen = None;
 

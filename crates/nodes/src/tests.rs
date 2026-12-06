@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
+use add_material_core::Value;
 use craft_texture::{Image, Kind};
-use materialcraft_core::Value;
 
 use super::*;
 
@@ -10,7 +10,7 @@ fn cook(def: &NodeDefinition, inputs: &[Option<Image>], size: u32) -> CookResult
     let no_res = |_: &str| None;
     let vars = BTreeMap::new();
     let ctx = CookContext {
-        format: materialcraft_core::OutputFormat::F32,
+        format: add_material_core::OutputFormat::F32,
         w: size,
         h: size,
         seed: 7,
@@ -33,7 +33,7 @@ fn nearest_transform_mip_keeps_the_last_column_of_an_odd_width_input() {
     let vars = BTreeMap::new();
     let resource = |_: &str| None;
     let context = CookContext {
-        format: materialcraft_core::OutputFormat::F32,
+        format: add_material_core::OutputFormat::F32,
         w: 2,
         h: 2,
         seed: 0,
@@ -115,7 +115,7 @@ fn every_node_survives_hostile_params() {
                 let no_res = |_: &str| None;
                 let vars = BTreeMap::new();
                 let ctx = CookContext {
-                    format: materialcraft_core::OutputFormat::F32,
+                    format: add_material_core::OutputFormat::F32,
                     w: 16,
                     h: 16,
                     seed: 7,
@@ -153,12 +153,12 @@ fn blend_and_levels_math() {
     let bg = Image::filled(4, 4, Kind::Gray, [0.5; 4]);
     let def = find("blend").unwrap();
     let mut params = resolve_params(def, &BTreeMap::new());
-    params.insert("mode".into(), materialcraft_core::Value::Enum(3));
+    params.insert("mode".into(), add_material_core::Value::Enum(3));
     let no_res = |_: &str| None;
     let vars = BTreeMap::new();
     let inputs = [Some(fg), Some(bg), None];
     let ctx = CookContext {
-        format: materialcraft_core::OutputFormat::F32,
+        format: add_material_core::OutputFormat::F32,
         w: 4,
         h: 4,
         seed: 0,
@@ -193,7 +193,7 @@ fn dynamic_gradient_preserves_the_gradient_image_type() {
 fn cook_sized(def: &NodeDefinition, inputs: &[Option<Image>], w: u32, h: u32, resource: &(dyn Fn(&str) -> Option<Image> + Sync)) -> CookResult {
     let params = resolve_params(def, &BTreeMap::new());
     let vars = BTreeMap::new();
-    let ctx = CookContext { format: materialcraft_core::OutputFormat::F32, w, h, seed: 7, tile: false, inputs, params: &params, resource, vars: &vars };
+    let ctx = CookContext { format: add_material_core::OutputFormat::F32, w, h, seed: 7, tile: false, inputs, params: &params, resource, vars: &vars };
     (def.cook)(&ctx)
 }
 
@@ -230,7 +230,7 @@ fn nearest_transformation_mips_preserve_finite_hdr_constants() {
     for kind in [Kind::Gray, Kind::Color] {
         let inputs = [Some(Image::filled(16, 16, kind, [value; 4]))];
         let context = CookContext {
-            format: materialcraft_core::OutputFormat::F32,
+            format: add_material_core::OutputFormat::F32,
             w: 4,
             h: 4,
             seed: 7,

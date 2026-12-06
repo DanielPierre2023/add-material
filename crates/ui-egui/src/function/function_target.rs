@@ -3,7 +3,7 @@ pub enum FunctionTarget {
     Graph,
     Parameter(String),
     Dynamic(String),
-    Base(materialcraft_engine::core::BaseParameter),
+    Base(add_material_engine::core::BaseParameter),
     Pattern { node: u32, parameter: String },
 }
 

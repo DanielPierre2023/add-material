@@ -5,14 +5,14 @@ use super::{
     search::{open_search, open_search_to},
     wire_actions::wire_menu,
 };
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
+use add_material_engine::core::NodeId;
 use egui::{Rect, Ui, Vec2};
-use materialcraft_engine::core::NodeId;
 use serde_json::json;
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn handle(
-    app: &mut MaterialCraftApp,
+    app: &mut AddMaterialApp,
     ui: &mut Ui,
     canvas: &egui::Response,
     rect: Rect,

@@ -11,8 +11,8 @@ use super::sbs_value::{constant_xml, exposed_type_code};
 use super::type_code;
 use super::xml::{format_float, is_parameters_element, xml_escape};
 use crate::{FormatError, Result};
-use materialcraft_core::{ComponentUsage, Connection, Graph, MAX_SIZE_LOG2, MIN_SIZE_LOG2, MISSING_NODE, Node, NodeId, Package, Value, missing_ports};
-use materialcraft_nodes::find;
+use add_material_core::{ComponentUsage, Connection, Graph, MAX_SIZE_LOG2, MIN_SIZE_LOG2, MISSING_NODE, Node, NodeId, Package, Value, missing_ports};
+use add_material_nodes::find;
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 
@@ -151,9 +151,9 @@ impl SbsWriter {
 
         out.push_str("</compNodes><baseParameters>");
         out.push_str(&param_xml("randomseed", &Value::Int(graph.seed)).unwrap_or_default());
-        let base = materialcraft_core::BaseParameters {
+        let base = add_material_core::BaseParameters {
             format: graph.format,
-            format_mode: materialcraft_core::ParameterInheritance::Absolute,
+            format_mode: add_material_core::ParameterInheritance::Absolute,
             pixel_ratio: graph.pixel_ratio,
             pixel_ratio_mode: graph.pixel_ratio_mode,
             tiling: graph.tiling,

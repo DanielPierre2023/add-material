@@ -1,13 +1,13 @@
 //! Preferences ▸ Projects: the 3D view a new package and a reset start from
 
+use add_material_engine::view_cmds::ENVIRONMENTS;
 use egui::Ui;
-use materialcraft_engine::view_cmds::ENVIRONMENTS;
 
 use super::heading;
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     let tokens = crate::theme::Tokens::get(ui.ctx());
     let prefs = &mut app.ui.prefs;
     let mut view = prefs.default_view3d.clone().unwrap_or_default();

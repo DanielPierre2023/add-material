@@ -1,6 +1,6 @@
 [package]
-name = "materialcraft-nodes"
-description = "MaterialCraft node library: definitions and CPU implementations of every node"
+name = "add-material-nodes"
+description = "ADD Material node library: definitions and CPU implementations of every node"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,6 +9,6 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-materialcraft-core = { workspace = true }
+add-material-core = { workspace = true }
 craft-texture = { workspace = true }
 rayon = { workspace = true }

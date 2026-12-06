@@ -1,15 +1,15 @@
 //! The 2D view's toolbars, panels, keys and pointer input change what the view shows.
+use add_material_ui_egui::state::ImageCamera;
+use add_material_ui_egui::{AddMaterialApp, UiState, view2d};
 use egui::{Event, Key, Modifiers, PointerButton, Pos2, Rect, vec2};
 use egui_kittest::{Harness, kittest::Queryable};
-use materialcraft_ui_egui::state::ImageCamera;
-use materialcraft_ui_egui::{MaterialCraftApp, UiState, view2d};
 use serde_json::json;
 
 const GRAPH_SIZE: u32 = 256;
 
 /// An app whose 2D view shows a uniform node, gray or color, with two graph outputs behind it
-fn app(color: bool) -> MaterialCraftApp {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+fn app(color: bool) -> AddMaterialApp {
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
     app.run("file.new", json!({"template": "empty", "size": GRAPH_SIZE})).unwrap();
     let node = add(&mut app, json!({"def": "uniform", "params": {"color_mode": color}}));
     add(&mut app, json!({"def": "output", "params": {"identifier": "basecolor"}, "connectFrom": {"node": node}}));
@@ -19,15 +19,15 @@ fn app(color: bool) -> MaterialCraftApp {
     app
 }
 
-fn add(app: &mut MaterialCraftApp, node: serde_json::Value) -> u64 {
+fn add(app: &mut AddMaterialApp, node: serde_json::Value) -> u64 {
     app.run("graph.node.add", node).unwrap()["id"].as_u64().unwrap()
 }
 
-fn harness(app: MaterialCraftApp) -> Harness<'static, MaterialCraftApp> {
+fn harness(app: AddMaterialApp) -> Harness<'static, AddMaterialApp> {
     let mut harness = Harness::builder()
-        .with_context_setup(materialcraft_ui_egui::theme::install)
+        .with_context_setup(add_material_ui_egui::theme::install)
         .with_size(vec2(900.0, 640.0))
-        .build_ui_state(|ui, app: &mut MaterialCraftApp| view2d::show(app, ui), app);
+        .build_ui_state(|ui, app: &mut AddMaterialApp| view2d::show(app, ui), app);
     harness.run();
     harness
 }
@@ -41,9 +41,9 @@ fn fit_can_show_an_image_wider_than_the_manual_zoom_limit() {
     app.session.pkg.graphs[graph].physical_size = [100.0, 1.0, 0.0];
     app.session.view2d.physical_size = true;
     let mut harness = Harness::builder()
-        .with_context_setup(materialcraft_ui_egui::theme::install)
+        .with_context_setup(add_material_ui_egui::theme::install)
         .with_size(vec2(300.0, 640.0))
-        .build_ui_state(|ui, app: &mut MaterialCraftApp| view2d::show(app, ui), app);
+        .build_ui_state(|ui, app: &mut AddMaterialApp| view2d::show(app, ui), app);
     harness.run_steps(2);
 
     assert!(harness.state().ui.image_camera.fit);
@@ -88,22 +88,22 @@ fn copy_button_rejects_an_invalid_display_buffer_before_the_clipboard_write() {
     assert!(harness.state().toasts.iter().any(|toast| toast.error && toast.text.contains("displayed RGBA")));
 }
 
-fn click(harness: &mut Harness<'static, MaterialCraftApp>, label: &str) {
+fn click(harness: &mut Harness<'static, AddMaterialApp>, label: &str) {
     harness.get_by_role_and_label(egui::accesskit::Role::Button, label).click();
     harness.run();
 }
 
-fn image_area(harness: &Harness<'static, MaterialCraftApp>) -> Rect {
+fn image_area(harness: &Harness<'static, AddMaterialApp>) -> Rect {
     harness.get_by_label("2D view").rect()
 }
 
-fn press(harness: &mut Harness<'static, MaterialCraftApp>, button: PointerButton, position: Pos2, pressed: bool) {
+fn press(harness: &mut Harness<'static, AddMaterialApp>, button: PointerButton, position: Pos2, pressed: bool) {
     harness.event(Event::PointerButton { pos: position, button, pressed, modifiers: Modifiers::NONE });
     harness.run();
 }
 
 /// Press `button` at `from`, move to `to` and release there
-fn drag(harness: &mut Harness<'static, MaterialCraftApp>, button: PointerButton, from: Pos2, to: Pos2) {
+fn drag(harness: &mut Harness<'static, AddMaterialApp>, button: PointerButton, from: Pos2, to: Pos2) {
     harness.hover_at(from);
     harness.run();
     press(harness, button, from, true);

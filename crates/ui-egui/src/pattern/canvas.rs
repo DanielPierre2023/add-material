@@ -1,12 +1,12 @@
 use crate::graph::canvas_geometry::CanvasGeometry;
+use add_material_engine::core::NodeId;
+use add_material_engine::nodes::PortKind;
 use egui::{Color32, Rect, Sense, Stroke, Ui, vec2};
-use materialcraft_engine::core::NodeId;
-use materialcraft_engine::nodes::PortKind;
 use std::collections::BTreeMap;
 
 use super::{PatternDrag, PatternEditor, geometry, pattern_canvas::PatternCanvas};
 use crate::{
-    MaterialCraftApp,
+    AddMaterialApp,
     graph::{GraphCamera, PortHit},
     i18n::tr,
     theme::Tokens,
@@ -14,7 +14,7 @@ use crate::{
 
 const PORT_COLOR: Color32 = Color32::from_rgb(165, 157, 215);
 
-pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(crate) fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     let Some(mut editor) = app.pattern_editor.take() else { return };
 
     if let Some(graph) = editor.current(app) {
@@ -56,7 +56,7 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
     app.pattern_editor = Some(editor);
 }
 
-fn paint(app: &mut MaterialCraftApp, editor: &mut PatternEditor, ui: &mut Ui) -> Option<PatternCanvas> {
+fn paint(app: &mut AddMaterialApp, editor: &mut PatternEditor, ui: &mut Ui) -> Option<PatternCanvas> {
     let size = ui.available_size().max(vec2(100.0, 100.0));
     let (bounds, response) = crate::graph::canvas_focus::allocate(app, ui, size);
     app.graph.view = bounds;

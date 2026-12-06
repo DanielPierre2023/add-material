@@ -12,7 +12,7 @@
 | M3 Node breadth | In progress | 227 of ~400 library nodes |
 | M4 Function graphs | In progress | Evaluator, visual editor and dynamic parameters done; loops and reusable functions next |
 | M5 Graph features | In progress | Exposed inputs, instances, presets and groups done; visibility conditions next |
-| M6 Files | In progress | Packages, bitmaps, export, mesh import, browser I/O and `.mcmat` portable materials (TextureCraft interop) done; package dependencies next |
+| M6 Files | In progress | Packages, bitmaps, export, mesh import, browser I/O and `.mcmat` portable materials (ADD Texture interop) done; package dependencies next |
 | M7 Automation | Done | CLI, control channel with synthetic input, MCP server |
 | M8 3D view depth | In progress | Mesh import done; GPU renderer, tessellation, lights next |
 | M9 Web + packaging | In progress | WASM builds and browser file I/O done; the first release run next |

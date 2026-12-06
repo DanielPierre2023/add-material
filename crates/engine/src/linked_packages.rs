@@ -1,5 +1,5 @@
 use crate::Session;
-use materialcraft_core::{GraphInstance, Package};
+use add_material_core::{GraphInstance, Package};
 use std::{
     collections::{BTreeMap, BTreeSet},
     sync::Arc,
@@ -41,7 +41,7 @@ fn interfaces(package: &mut Package, sources: &BTreeMap<String, Arc<Package>>) -
                     return None;
                 }
 
-                let materialcraft_core::Value::Text(name) = node.params.get("graph")? else { return None };
+                let add_material_core::Value::Text(name) = node.params.get("graph")? else { return None };
                 Some(GraphInstance {
                     label: String::new(),
                     defaults: Default::default(),
@@ -57,7 +57,7 @@ fn interfaces(package: &mut Package, sources: &BTreeMap<String, Arc<Package>>) -
                 return None;
             }
 
-            let (mut inputs, mut outputs) = materialcraft_nodes::graph_interface::graph_ports(graph);
+            let (mut inputs, mut outputs) = add_material_nodes::graph_interface::graph_ports(graph);
 
             // Keep connected missing ports so saving cannot silently discard the user's wires
             for port in &instance.inputs {
@@ -95,7 +95,7 @@ fn interfaces(package: &mut Package, sources: &BTreeMap<String, Arc<Package>>) -
     for function in package.graphs.iter_mut().flat_map(|graph| graph.functions_mut()) {
         if function.nodes.iter().any(|node| node.instance.is_some()) {
             let previous = function.clone();
-            materialcraft_nodes::function::resolve_instances(function, &local, sources);
+            add_material_nodes::function::resolve_instances(function, &local, sources);
             changed |= *function != previous;
         }
     }

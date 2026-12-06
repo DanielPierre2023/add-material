@@ -1,7 +1,7 @@
 use super::{double_click, harness, save, settle};
+use add_material_engine::core::NodeId;
+use add_material_ui_egui::{AddMaterialApp, UiState};
 use egui_kittest::kittest::{By, Queryable};
-use materialcraft_engine::core::NodeId;
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
 use serde_json::json;
 
 #[test]
@@ -11,7 +11,7 @@ fn fresh_embedded_graphs_open_only_after_explicit_editing() {
     std::fs::create_dir_all(&directory).unwrap();
 
     for (definition, label) in [("fx_map", "FX-Map"), ("pixel_processor", "Pixel processor"), ("value_processor", "Value processor")] {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+        let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
         let owner = NodeId(app.run("graph.node.add", json!({"def": definition})).unwrap()["id"].as_u64().unwrap());
         app.ui.frame_all = true;
         let original = app.session.pkg.clone();

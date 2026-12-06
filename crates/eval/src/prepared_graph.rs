@@ -1,5 +1,5 @@
 use crate::{Port, ports_with_connections};
-use materialcraft_core::{Graph, GraphIndex, NodeId, Package};
+use add_material_core::{Graph, GraphIndex, NodeId, Package};
 use std::collections::BTreeMap;
 
 /// Port definitions resolved once for a cook, alongside borrowed graph lookups
@@ -29,13 +29,13 @@ impl<'a> PreparedGraph<'a> {
 
     pub fn input_base(&self, id: NodeId, cooked: &crate::Cooked) -> Option<crate::ResolvedBaseParameters> {
         let node = self.index.node(id)?;
-        let definition = materialcraft_nodes::find(&node.def);
+        let definition = add_material_nodes::find(&node.def);
         let primary = definition.and_then(|definition| definition.primary_input);
         let mut base = self
             .ports(id)
             .0
             .iter()
-            .filter(|port| port.kind != materialcraft_nodes::PortKind::Value && primary.is_none_or(|primary| port.id == primary))
+            .filter(|port| port.kind != add_material_nodes::PortKind::Value && primary.is_none_or(|primary| port.id == primary))
             .find_map(|port| {
                 let connection = self.index.input_of(id, &port.id)?;
                 cooked.nodes.get(&connection.from).map(|result| result.base)

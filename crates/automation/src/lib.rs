@@ -17,7 +17,7 @@ pub use filesystem::Filesystem;
 pub use headless::Headless;
 pub use render_options::RenderOptions;
 pub use rendered::Rendered;
-pub use server::{Backend, MaterialCraftMcp};
+pub use server::{AddMaterialMcp, Backend};
 pub use workspace::AuthorizedWorkspace;
 
 mod automation_error;

@@ -1,10 +1,10 @@
 use super::{FunctionEditor, FunctionTarget};
-use crate::{MaterialCraftApp, graph::GraphCamera};
+use crate::{AddMaterialApp, graph::GraphCamera};
+use add_material_engine::FunctionEdit;
 use egui::Ui;
-use materialcraft_engine::FunctionEdit;
 use serde_json::json;
 
-pub(super) fn canvas(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui: &mut Ui) {
+pub(super) fn canvas(app: &mut AddMaterialApp, editor: &mut FunctionEditor, ui: &mut Ui) {
     let Some(frame) = super::render::paint(app, editor, ui) else { return };
 
     let standalone = matches!(editor.target, FunctionTarget::Graph);
@@ -52,7 +52,7 @@ pub(super) fn canvas(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui
     }
     if standalone {
         app.ui.graph_camera = editor.camera();
-        app.session.selection = editor.selection.iter().map(|id| materialcraft_engine::core::NodeId(u64::from(*id))).collect();
+        app.session.selection = editor.selection.iter().map(|id| add_material_engine::core::NodeId(u64::from(*id))).collect();
     }
     editor.inspected_node = crate::graph::node_selection::inspected(&editor.selection, editor.inspected_node);
 }

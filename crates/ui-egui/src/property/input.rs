@@ -1,9 +1,9 @@
+use add_material_engine::core::{ExposedParameter, ParameterEditor, Value};
 use egui::Ui;
-use materialcraft_engine::core::{ExposedParameter, ParameterEditor, Value};
 use serde_json::{Value as JsonValue, json};
 
 /// The editor for one exposed input's value; returns the new value as JSON when it changed
-pub(super) fn input_editor(ui: &mut Ui, exposed: &materialcraft_engine::core::ExposedParameter, current: &Value) -> Option<JsonValue> {
+pub(super) fn input_editor(ui: &mut Ui, exposed: &add_material_engine::core::ExposedParameter, current: &Value) -> Option<JsonValue> {
     let label = if exposed.label.is_empty() { exposed.id.as_str() } else { exposed.label.as_str() };
     let response = ui.vertical(|ui| edit(ui, exposed, current, label));
     if !exposed.description.is_empty() {

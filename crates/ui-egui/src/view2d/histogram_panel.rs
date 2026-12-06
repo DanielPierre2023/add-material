@@ -1,13 +1,13 @@
 //! The Histogram panel: the plot with its selectable range, and what the image and the selection hold
 
+use add_material_engine::HistogramChannel;
 use egui::{Color32, Painter, Rect, RichText, Sense, Stroke, Ui, pos2, vec2};
 use egui_phosphor::regular as icon;
-use materialcraft_engine::HistogramChannel;
 use serde_json::{Value, json};
 
 use super::histogram::{BINS, Histogram, level};
 use super::shown::Shown;
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::theme::Tokens;
 
@@ -18,7 +18,7 @@ const MIN_PLOT_WIDTH: f32 = 48.0;
 const HATCH_SPACING: f32 = 6.0;
 const TEXT_SIZE: f32 = 10.5;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, shown: &Shown) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui, shown: &Shown) {
     let mut close = false;
     crate::widgets::panel_header(ui, tr("Histogram"), |ui| {
         close = crate::widgets::icon_button(ui, icon::X, tr("Close the Histogram panel"), false, 18.0).clicked();
@@ -42,7 +42,7 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, shown: &Shown) {
 }
 
 /// The histogram of the shown image, counted once per image and channel
-fn counted(app: &mut MaterialCraftApp, shown: &Shown, channel: HistogramChannel) -> Histogram {
+fn counted(app: &mut AddMaterialApp, shown: &Shown, channel: HistogramChannel) -> Histogram {
     let key = shown.key ^ (channel as u64 + 1).wrapping_mul(0x5851_f42d_4c95_7f2d);
     match &app.view2d.histogram {
         Some((cached, histogram)) if *cached == key => histogram.clone(),
@@ -55,7 +55,7 @@ fn counted(app: &mut MaterialCraftApp, shown: &Shown, channel: HistogramChannel)
 }
 
 /// The columns, the hatched unused range and the selection; a drag selects a range and a click clears it
-fn plot(app: &mut MaterialCraftApp, ui: &mut Ui, histogram: &Histogram, size: egui::Vec2) {
+fn plot(app: &mut AddMaterialApp, ui: &mut Ui, histogram: &Histogram, size: egui::Vec2) {
     let tokens = Tokens::get(ui.ctx());
     let (rect, response) = ui.allocate_exact_size(size, Sense::click_and_drag());
     crate::widgets::name(&response, egui::Role::Image, "Histogram plot");
@@ -126,7 +126,7 @@ fn hatch(painter: &Painter, area: Rect, color: Color32) {
 }
 
 /// The channel choice, what the image and the selection hold, the bit depth and the scale
-fn statistics(app: &mut MaterialCraftApp, ui: &mut Ui, shown: &Shown, histogram: &Histogram, channel: HistogramChannel) {
+fn statistics(app: &mut AddMaterialApp, ui: &mut Ui, shown: &Shown, histogram: &Histogram, channel: HistogramChannel) {
     let tokens = Tokens::get(ui.ctx());
     ui.spacing_mut().item_spacing.y = 2.0;
 

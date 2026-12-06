@@ -1,9 +1,9 @@
 //! The template cards of the New graph dialog and the home screen: a rendered preview, a name,
 //! the kind of graph, and an information button that says what the template holds
 
+use add_material_engine::core::GraphKind;
 use egui::{Color32, Sense, Ui, vec2};
 use egui_phosphor::regular as icon;
-use materialcraft_engine::core::GraphKind;
 
 use crate::i18n::tr;
 use crate::theme::Tokens;
@@ -27,7 +27,7 @@ pub(crate) const FUNCTION_TEMPLATE: &str = "function";
 /// Every card: the material templates the engine has, then the function graph
 pub(crate) fn cards() -> Vec<TemplateCard> {
     let material =
-        materialcraft_engine::samples::TEMPLATES.iter().map(|(id, label)| TemplateCard { id, label, kind: GraphKind::Material, description: description(id) });
+        add_material_engine::samples::TEMPLATES.iter().map(|(id, label)| TemplateCard { id, label, kind: GraphKind::Material, description: description(id) });
     let function = TemplateCard { id: FUNCTION_TEMPLATE, label: "Function graph", kind: GraphKind::Function, description: description(FUNCTION_TEMPLATE) };
     material.chain(std::iter::once(function)).collect()
 }

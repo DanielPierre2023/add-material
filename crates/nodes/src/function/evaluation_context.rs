@@ -1,5 +1,5 @@
+use add_material_core::Value;
 use craft_texture::Image;
-use materialcraft_core::Value;
 use std::collections::BTreeMap;
 
 /// Inputs shared by one function evaluation

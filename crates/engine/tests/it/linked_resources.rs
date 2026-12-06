@@ -1,4 +1,4 @@
-use materialcraft_engine::{
+use add_material_engine::{
     Session,
     core::{FunctionGraph, Graph, Package, Resource, ResourceBytes, Value},
     execute, file_cmds,
@@ -78,7 +78,7 @@ fn library_resources_resolve_next_to_their_package() {
     }
 
     // A child process isolates the library root without mutating the test runner's environment
-    let root = std::env::temp_dir().join(format!("materialcraft-linked-resources-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("add-material-linked-resources-{}", std::process::id()));
     std::fs::create_dir_all(root.join("assets/sbs/resources")).unwrap();
     std::fs::create_dir_all(root.join("assets/sbs/nested/resources")).unwrap();
     std::fs::write(root.join("assets/sbs/resources/tile.svg"), TILE).unwrap();
@@ -100,7 +100,7 @@ fn library_resources_resolve_next_to_their_package() {
     let status = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "linked_resources::library_resources_resolve_next_to_their_package", "--nocapture"])
         .env(CHILD_ROOT, &root)
-        .env("MATERIALCRAFT_SBS_DIR", root.join("assets/sbs"))
+        .env("ADD_MATERIAL_SBS_DIR", root.join("assets/sbs"))
         .status()
         .unwrap();
     std::fs::remove_dir_all(root).unwrap();
@@ -110,7 +110,7 @@ fn library_resources_resolve_next_to_their_package() {
 
 fn verify_library_resources(root: &std::path::Path) {
     let library =
-        materialcraft_engine::NodeLibrary::load(&["sbs://nested/caller.sbs".into(), "sbs://nested/source.sbs".into(), "sbs://nested/source.sbs".into()]);
+        add_material_engine::NodeLibrary::load(&["sbs://nested/caller.sbs".into(), "sbs://nested/source.sbs".into(), "sbs://nested/source.sbs".into()]);
     assert!(library.warnings.is_empty(), "{:?}", library.warnings);
     assert_eq!(library.packages.len(), 2);
     assert!(library.packages.values().all(|package| package.dependencies.is_empty()), "shared sources must not be retained again inside each package");

@@ -3,10 +3,10 @@
 #
 # Exports:
 #   ROOT                      workspace root
-#   VERSION                   [workspace.package] version from Cargo.toml (override: MATERIALCRAFT_VERSION)
+#   VERSION                   [workspace.package] version from Cargo.toml (override: ADD_MATERIAL_VERSION)
 #   DIST                      output directory for release artifacts (default: $ROOT/dist/release)
-#   MATERIALCRAFT_BUILD_SHA    git commit baked into the binaries (apps/materialcraft/build.rs)
-#   MATERIALCRAFT_BUILD_DATE   UTC build date, YYYY-MM-DD
+#   ADD_MATERIAL_BUILD_SHA    git commit baked into the binaries (apps/add-material/build.rs)
+#   ADD_MATERIAL_BUILD_DATE   UTC build date, YYYY-MM-DD
 #   CARGO_TARGET_DIR          cargo's target dir (default: $ROOT/target)
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -21,7 +21,7 @@ workspace_version() {
   ' "$ROOT/Cargo.toml"
 }
 
-VERSION="${MATERIALCRAFT_VERSION:-${RELEASE_VERSION:-$(workspace_version)}}"
+VERSION="${ADD_MATERIAL_VERSION:-${RELEASE_VERSION:-$(workspace_version)}}"
 if [ -z "$VERSION" ]; then
   echo "error: could not read [workspace.package] version from $ROOT/Cargo.toml" >&2
   exit 1
@@ -32,11 +32,11 @@ DIST="${DIST:-$ROOT/dist/release}"
 mkdir -p "$DIST"
 export DIST
 
-if [ -z "${MATERIALCRAFT_BUILD_SHA:-}" ]; then
-  MATERIALCRAFT_BUILD_SHA="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || true)"
+if [ -z "${ADD_MATERIAL_BUILD_SHA:-}" ]; then
+  ADD_MATERIAL_BUILD_SHA="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || true)"
 fi
-export MATERIALCRAFT_BUILD_SHA
-export MATERIALCRAFT_BUILD_DATE="${MATERIALCRAFT_BUILD_DATE:-$(date -u +%Y-%m-%d)}"
+export ADD_MATERIAL_BUILD_SHA
+export ADD_MATERIAL_BUILD_DATE="${ADD_MATERIAL_BUILD_DATE:-$(date -u +%Y-%m-%d)}"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT/target}"
 
 # Emit a GitHub Actions warning (plain stderr outside Actions).

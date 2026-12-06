@@ -1,14 +1,14 @@
 //! The strip of buttons under the 3D view's menus: the scene browser, the tools, what lights and
 //! raises the mesh, and the helpers drawn over it
 
+use add_material_engine::View3d;
+use add_material_engine::geom::view::Background;
 use egui::Ui;
 use egui_phosphor::regular as icon;
-use materialcraft_engine::View3d;
-use materialcraft_engine::geom::view::Background;
 use serde_json::json;
 
 use super::{Subject, Tool};
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::theme::Tokens;
 
@@ -16,7 +16,7 @@ const BUTTON_SIDE: f32 = 22.0;
 /// Width of the pop-up with the displacement sliders
 const DISPLACEMENT_WIDTH: f32 = 220.0;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     let tokens = Tokens::get(ui.ctx());
     egui::Frame::NONE.fill(tokens.panel).inner_margin(egui::Margin::symmetric(6, 2)).show(ui, |ui| {
         // A narrow view wraps the strip onto a second row instead of growing past its panel
@@ -64,14 +64,14 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// A button that makes `tool` the one dragging uses
-fn tool(app: &mut MaterialCraftApp, ui: &mut Ui, icon: &str, tooltip: &str, tool: Tool) {
+fn tool(app: &mut AddMaterialApp, ui: &mut Ui, icon: &str, tooltip: &str, tool: Tool) {
     if crate::widgets::icon_button(ui, icon, tr(tooltip), app.view3d.tool == tool, BUTTON_SIDE).clicked() {
         app.view3d.tool = tool;
     }
 }
 
 /// A toggle button for one boolean `view.3d` setting
-fn setting(app: &mut MaterialCraftApp, ui: &mut Ui, icon: &str, tooltip: &str, parameter: &str, on: bool) {
+fn setting(app: &mut AddMaterialApp, ui: &mut Ui, icon: &str, tooltip: &str, parameter: &str, on: bool) {
     if crate::widgets::icon_button(ui, icon, tr(tooltip), on, BUTTON_SIDE).clicked() {
         app.run("view.3d", json!({parameter: !on}));
     }
@@ -79,7 +79,7 @@ fn setting(app: &mut MaterialCraftApp, ui: &mut Ui, icon: &str, tooltip: &str, p
 
 /// The button that opens the displacement sliders: how far the height output raises the mesh,
 /// which height stays on the surface and how finely the mesh is subdivided
-fn displacement(app: &mut MaterialCraftApp, ui: &mut Ui, view: &View3d) {
+fn displacement(app: &mut AddMaterialApp, ui: &mut Ui, view: &View3d) {
     let response = crate::widgets::icon_button(ui, icon::MOUNTAINS, tr("Displacement"), view.displacement, BUTTON_SIDE);
     egui::Popup::menu(&response).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
         ui.set_width(DISPLACEMENT_WIDTH);

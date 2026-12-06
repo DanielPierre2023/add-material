@@ -1,8 +1,8 @@
-use materialcraft_formats::sbs::{read_sbs, write_sbs};
+use add_material_formats::sbs::{read_sbs, write_sbs};
 
 #[test]
 fn fx_map_render_and_tiling_regions_keep_native_names_and_functions() {
-    use materialcraft_core::Value;
+    use add_material_core::Value;
     let xml = br#"<package><content><graph><identifier v="Regions"/><compNodes><compNode><uid v="1"/>
         <compImplementation><compFilter><filter v="fxmaps"/><parameters>
         <parameter><name v="renderroi"/><paramValue><dynamicValue><rootnode v="2"/><paramNodes>
@@ -43,8 +43,8 @@ fn native_dynamic_gradient_coordinates_and_orientation_survive_saving() {
 
         let node = &read.pkg.graphs[0].nodes[0];
 
-        assert_eq!(node.params["orientation"], materialcraft_core::Value::Enum(1));
-        assert_eq!(node.functions["position"].nodes[0].value, Some(materialcraft_core::Value::Float(0.25)));
+        assert_eq!(node.params["orientation"], add_material_core::Value::Enum(1));
+        assert_eq!(node.functions["position"].nodes[0].value, Some(add_material_core::Value::Float(0.25)));
 
         let bytes = write_sbs(&read.pkg).unwrap();
         let saved = std::str::from_utf8(&bytes).unwrap();
@@ -102,7 +102,7 @@ fn native_pattern_inputs_and_hsl_luminosity_round_trip() {
 
     assert_eq!(graph.connections.len(), 1);
     assert_eq!(graph.connections[0].to_port, "pattern2");
-    assert_eq!(graph.nodes.iter().find(|node| node.def == "hsl").unwrap().params["lightness"], materialcraft_core::Value::Float(0.75));
+    assert_eq!(graph.nodes.iter().find(|node| node.def == "hsl").unwrap().params["lightness"], add_material_core::Value::Float(0.75));
 
     let saved = write_sbs(&read.pkg).unwrap();
 
@@ -120,5 +120,5 @@ fn native_pattern_inputs_and_hsl_luminosity_round_trip() {
 
     assert!(legacy.warnings.is_empty(), "{:?}", legacy.warnings);
     assert_eq!(legacy.pkg.graphs[0].connections.len(), 1);
-    assert_eq!(legacy.pkg.graphs[0].nodes.iter().find(|node| node.def == "hsl").unwrap().params["lightness"], materialcraft_core::Value::Float(0.75));
+    assert_eq!(legacy.pkg.graphs[0].nodes.iter().find(|node| node.def == "hsl").unwrap().params["lightness"], add_material_core::Value::Float(0.75));
 }

@@ -1,9 +1,9 @@
+use add_material_engine::core::{FunctionGraph, Value};
 use egui::Ui;
-use materialcraft_engine::core::{FunctionGraph, Value};
 
-use crate::{MaterialCraftApp, function::FunctionTarget, i18n::tr};
+use crate::{AddMaterialApp, function::FunctionTarget, i18n::tr};
 
-pub(crate) fn title(app: &MaterialCraftApp) -> String {
+pub(crate) fn title(app: &AddMaterialApp) -> String {
     let kind = app.pattern_editor.as_ref().and_then(|editor| {
         let graph = editor.current(app)?;
         let inspected = crate::graph::node_selection::inspected(&editor.selection, editor.inspected_node);
@@ -12,7 +12,7 @@ pub(crate) fn title(app: &MaterialCraftApp) -> String {
     format!("{} - {}", kind.map_or("FX-Map", |kind| kind.label()), tr("Properties"))
 }
 
-pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(crate) fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     let Some(mut editor) = app.pattern_editor.take() else { return };
 
     let Some(graph) = editor.current(app) else { return };
@@ -26,7 +26,7 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
         if graph.root == Some(node.id) {
             ui.label(tr("Root node"));
         }
-        if let Some(definition) = materialcraft_engine::nodes::pattern::definition(node.kind) {
+        if let Some(definition) = add_material_engine::nodes::pattern::definition(node.kind) {
             for parameter in &definition.params {
                 ui.push_id(parameter.id, |ui| {
                     ui.label(tr(parameter.label));
@@ -37,19 +37,19 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
                                 function_target = Some(FunctionTarget::Pattern { node: node.id, parameter: parameter.id.to_string() });
                             }
                             if ui.small_button(tr("Reset")).clicked() {
-                                edits.push((materialcraft_engine::PatternEdit::Value { id: node.id, parameter: parameter.id.into(), value: None }, false));
+                                edits.push((add_material_engine::PatternEdit::Value { id: node.id, parameter: parameter.id.into(), value: None }, false));
                             }
                         } else {
                             let mut value = value.clone();
                             if super::parameter_value::show(ui, parameter.id, &mut value) {
                                 edits.push((
-                                    materialcraft_engine::PatternEdit::Value { id: node.id, parameter: parameter.id.into(), value: Some(value.clone()) },
+                                    add_material_engine::PatternEdit::Value { id: node.id, parameter: parameter.id.into(), value: Some(value.clone()) },
                                     true,
                                 ));
                             }
                             if ui.small_button(tr("Function")).clicked() {
                                 edits.push((
-                                    materialcraft_engine::PatternEdit::Value {
+                                    add_material_engine::PatternEdit::Value {
                                         id: node.id,
                                         parameter: parameter.id.into(),
                                         value: Some(Value::Function(Box::new(FunctionGraph::constant(value)))),

@@ -1,22 +1,22 @@
 //! Node cards distinguish editing previews from configured graph resolution.
+use add_material_engine::core::NodeId;
+use add_material_ui_egui::{AddMaterialApp, UiState};
 use egui::{Event, epaint::Shape, vec2};
 use egui_kittest::Harness;
-use materialcraft_engine::core::NodeId;
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
 use serde_json::json;
 
-fn harness(preview: u32, render: bool) -> (Harness<'static, MaterialCraftApp>, NodeId) {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+fn harness(preview: u32, render: bool) -> (Harness<'static, AddMaterialApp>, NodeId) {
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
     app.ui.prefs.preview_size = preview;
     app.ui.graph_camera.zoom = 1.0;
     let id = NodeId(app.run("graph.node.add", json!({"def":"uniform"})).unwrap()["id"].as_u64().unwrap());
     app.apply_prefs();
     app.session.cook();
     let builder =
-        Harness::builder().with_context_setup(materialcraft_ui_egui::framework::install_headless).with_size(vec2(1600.0, 960.0)).with_step_dt(1.0 / 60.0);
+        Harness::builder().with_context_setup(add_material_ui_egui::framework::install_headless).with_size(vec2(1600.0, 960.0)).with_step_dt(1.0 / 60.0);
     let builder = if render { builder.wgpu() } else { builder };
     let mut h = builder.build_ui_state(
-        |ui, app: &mut MaterialCraftApp| {
+        |ui, app: &mut AddMaterialApp| {
             app.step(&ui.ctx().clone());
             app.draw(ui);
         },
@@ -37,7 +37,7 @@ fn texts(shape: &Shape, out: &mut Vec<String>) {
         _ => {}
     }
 }
-fn painted(h: &Harness<'static, MaterialCraftApp>) -> Vec<String> {
+fn painted(h: &Harness<'static, AddMaterialApp>) -> Vec<String> {
     let mut out = Vec::new();
     for s in &h.output().shapes {
         texts(&s.shape, &mut out);

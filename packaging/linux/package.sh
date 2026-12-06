@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Build and package MaterialCraft for Linux (x86_64, aarch64 or cross-compiled riscv64):
+# Build and package ADD Material for Linux (x86_64, aarch64 or cross-compiled riscv64):
 #
-#   $DIST/materialcraft-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
-#   $DIST/materialcraft-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
-#   $DIST/materialcraft-<version>-linux-<arch>.deb       Debian, Ubuntu, Mint, Pop!_OS, ...
-#   $DIST/materialcraft-<version>-linux-<arch>.rpm       Fedora, openSUSE, RHEL, ...
-#   $DIST/materialcraft-<version>-linux-<arch>.tar.gz    plain FHS-style tree (bin/, share/)
+#   $DIST/add-material-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
+#   $DIST/add-material-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
+#   $DIST/add-material-<version>-linux-<arch>.deb       Debian, Ubuntu, Mint, Pop!_OS, ...
+#   $DIST/add-material-<version>-linux-<arch>.rpm       Fedora, openSUSE, RHEL, ...
+#   $DIST/add-material-<version>-linux-<arch>.tar.gz    plain FHS-style tree (bin/, share/)
 #
 # Usage: packaging/linux/package.sh [--skip-build] [--formats "appimage deb rpm tar"] [--arch-tar-dir DIRECTORY]
 #
@@ -17,7 +17,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.materialcraft
+APP_ID=com.addindividualsolutions.add-material
 
 SKIP_BUILD=0
 FORMATS="appimage deb rpm tar"
@@ -43,30 +43,30 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export MATERIALCRAFT_MAINTAINER="${MATERIALCRAFT_MAINTAINER:-MaterialCraft maintainers <materialcraft@storyteller.ai>}"
+export ADD_MATERIAL_MAINTAINER="${ADD_MATERIAL_MAINTAINER:-ADD Individual Solutions Ltd}"
 IS_NIGHTLY=0
-if [[ "${MATERIALCRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
+if [[ "${ADD_MATERIAL_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
   IS_NIGHTLY=1
-  export MATERIALCRAFT_BUILD_CHANNEL=nightly-v1
-  # build.rs compiles the nightly channel of `MATERIALCRAFT_BUILD_CHANNEL` and embeds
-  # `MATERIALCRAFT_VERSION`; there is no `_OVERRIDE_VERSION` on this app.
-  export MATERIALCRAFT_VERSION="$VERSION"
+  export ADD_MATERIAL_BUILD_CHANNEL=nightly-v1
+  # build.rs compiles the nightly channel of `ADD_MATERIAL_BUILD_CHANNEL` and embeds
+  # `ADD_MATERIAL_VERSION`; there is no `_OVERRIDE_VERSION` on this app.
+  export ADD_MATERIAL_VERSION="$VERSION"
 fi
 ARTIFACT_VERSION="$VERSION"
 if [[ "$IS_NIGHTLY" = 1 && "$ARTIFACT_VERSION" != *-nightly* ]]; then
   ARTIFACT_VERSION="${ARTIFACT_VERSION}-nightly"
 fi
-BASENAME="materialcraft-$ARTIFACT_VERSION-linux-$ARCH"
+BASENAME="add-material-$ARTIFACT_VERSION-linux-$ARCH"
 
 if [[ -n "$ARCH_TAR_DIR" && "$IS_NIGHTLY" != 1 ]]; then
   echo "error: --arch-tar-dir is only for Nightly builds" >&2
   exit 2
 fi
 
-echo "==> MaterialCraft $VERSION for Linux $ARCH ($FORMATS, channel=${MATERIALCRAFT_BUILD_CHANNEL:-stable})"
+echo "==> ADD Material $VERSION for Linux $ARCH ($FORMATS, channel=${ADD_MATERIAL_BUILD_CHANNEL:-stable})"
 
 if [[ "$SKIP_BUILD" = 0 ]]; then
-  (cd "$ROOT" && cargo build --release --locked -p materialcraft -p materialcraft-cli ${CROSS_TARGET:+--target "$CROSS_TARGET"})
+  (cd "$ROOT" && cargo build --release --locked -p add-material -p add-material-cli ${CROSS_TARGET:+--target "$CROSS_TARGET"})
 fi
 BIN="$CARGO_TARGET_DIR/${CROSS_TARGET:+$CROSS_TARGET/}release"
 WORK="$CARGO_TARGET_DIR/linux-package"
@@ -74,23 +74,23 @@ STAGE="$WORK/root"
 rm -rf "$WORK"
 
 # ---- stage an FHS tree (shared by every format) -------------------------------------------------
-install -Dm755 "$BIN/materialcraft" "$STAGE/usr/bin/materialcraft"
-install -Dm755 "$BIN/materialcraft-cli" "$STAGE/usr/bin/materialcraft-cli"
-"${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/materialcraft" "$STAGE/usr/bin/materialcraft-cli" 2>/dev/null || true
+install -Dm755 "$BIN/add-material" "$STAGE/usr/bin/add-material"
+install -Dm755 "$BIN/add-material-cli" "$STAGE/usr/bin/add-material-cli"
+"${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/add-material" "$STAGE/usr/bin/add-material-cli" 2>/dev/null || true
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 if [[ "$IS_NIGHTLY" = 1 ]]; then
-  sed -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.materialcraft.nightly-v1|' \
+  sed -e 's|^StartupWMClass=.*|StartupWMClass=com.addindividualsolutions.add-material.nightly-v1|' \
       "$STAGE/usr/share/applications/$APP_ID.desktop" >"$STAGE/usr/share/applications/$APP_ID.desktop.tmp"
   mv "$STAGE/usr/share/applications/$APP_ID.desktop.tmp" "$STAGE/usr/share/applications/$APP_ID.desktop"
 fi
 install -Dm644 "$HERE/$APP_ID.mime.xml" "$STAGE/usr/share/mime/packages/$APP_ID.xml"
 mkdir -p "$STAGE/usr/share/metainfo"
-sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$MATERIALCRAFT_BUILD_DATE/g" \
+sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$ADD_MATERIAL_BUILD_DATE/g" \
   "$HERE/$APP_ID.metainfo.xml.in" >"$STAGE/usr/share/metainfo/$APP_ID.metainfo.xml"
 mkdir -p "$STAGE/usr/share/icons"
 cp -R "$ROOT/assets/app-icon/hicolor" "$STAGE/usr/share/icons/"
-mkdir -p "$STAGE/usr/share/doc/materialcraft"
-copy_docs "$STAGE/usr/share/doc/materialcraft"
+mkdir -p "$STAGE/usr/share/doc/add-material"
+copy_docs "$STAGE/usr/share/doc/add-material"
 
 if command -v desktop-file-validate >/dev/null; then
   desktop-file-validate "$STAGE/usr/share/applications/$APP_ID.desktop"
@@ -126,20 +126,20 @@ if has deb || has rpm; then
   export VERSION
   export NFPM_ARCH="$DEB_ARCH"
   NFPM_STAGE="$STAGE"
-  export NFPM_NAME="materialcraft"
-  export NFPM_BIN="materialcraft"
-  export NFPM_CLI="materialcraft-cli"
+  export NFPM_NAME="add-material"
+  export NFPM_BIN="add-material"
+  export NFPM_CLI="add-material-cli"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     NIGHTLY_DESK_ID="$APP_ID.nightly-v1"
-    NIGHTLY_ICON="$ROOT/assets/app-icon/materialcraft-nightly.png"
+    NIGHTLY_ICON="$ROOT/assets/app-icon/add-material-nightly.png"
     [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
-    export NFPM_NAME="materialcraft-nightly"
-    export NFPM_BIN="materialcraft-nightly"
-    export NFPM_CLI="materialcraft-nightly-cli"
+    export NFPM_NAME="add-material-nightly"
+    export NFPM_BIN="add-material-nightly"
+    export NFPM_CLI="add-material-nightly-cli"
     NFPM_STAGE="$WORK/nfpm-root"
     rm -rf "$NFPM_STAGE"
     cp -R "$STAGE" "$NFPM_STAGE"
-    install -Dm755 "$NFPM_STAGE/usr/bin/materialcraft" "$NFPM_STAGE/usr/lib/materialcraft-nightly/materialcraft"
+    install -Dm755 "$NFPM_STAGE/usr/bin/add-material" "$NFPM_STAGE/usr/lib/add-material-nightly/add-material"
     cat >"$NFPM_STAGE/usr/bin/$NFPM_BIN" <<'WRAPPER'
 #!/bin/sh
 # Start the Nightly GUI the flavor's way: this channel's own launch profile, so an installed
@@ -148,31 +148,31 @@ set -eu
 case "${1-}" in
   # The Launcher already named the profile (its version query does too), in either accepted order;
   # never pass it a second pair. A plain version or help query is answered without any profile.
-  --launch-profile | --profile-root | --version | -V | --help | -h) exec /usr/lib/materialcraft-nightly/materialcraft "$@" ;;
+  --launch-profile | --profile-root | --version | -V | --help | -h) exec /usr/lib/add-material-nightly/add-material "$@" ;;
 esac
 # A caller-written `--` is ours to strip: the app receives exactly one, from here.
 if [ "${1-}" = "--" ]; then shift; fi
 profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.local/share}"
-exec /usr/lib/materialcraft-nightly/materialcraft \
-  --launch-profile nightly-v1 --profile-root "$profile_base/materialcraft-nightly" -- "$@"
+exec /usr/lib/add-material-nightly/add-material \
+  --launch-profile nightly-v1 --profile-root "$profile_base/add-material-nightly" -- "$@"
 WRAPPER
     chmod 755 "$NFPM_STAGE/usr/bin/$NFPM_BIN"
-    rm -f "$NFPM_STAGE/usr/bin/materialcraft"
-    mv "$NFPM_STAGE/usr/bin/materialcraft-cli" "$NFPM_STAGE/usr/bin/$NFPM_CLI"
-    mv "$NFPM_STAGE/usr/share/doc/materialcraft" "$NFPM_STAGE/usr/share/doc/$NFPM_NAME"
-    sed -e "s#^Exec=materialcraft\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
-        -e "s|^TryExec=materialcraft$|TryExec=$NFPM_BIN|" \
+    rm -f "$NFPM_STAGE/usr/bin/add-material"
+    mv "$NFPM_STAGE/usr/bin/add-material-cli" "$NFPM_STAGE/usr/bin/$NFPM_CLI"
+    mv "$NFPM_STAGE/usr/share/doc/add-material" "$NFPM_STAGE/usr/share/doc/$NFPM_NAME"
+    sed -e "s#^Exec=add-material\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
+        -e "s|^TryExec=add-material$|TryExec=$NFPM_BIN|" \
         -e "s|^Icon=$APP_ID$|Icon=$NIGHTLY_DESK_ID|" \
-        -e "s|^Name=MaterialCraft$|Name=MaterialCraft Nightly|" \
+        -e "s|^Name=ADD Material$|Name=ADD Material Nightly|" \
         -e '/^MimeType=/d' \
         "$NFPM_STAGE/usr/share/applications/$APP_ID.desktop" >"$NFPM_STAGE/usr/share/applications/$NIGHTLY_DESK_ID.desktop"
     rm -f "$NFPM_STAGE/usr/share/applications/$APP_ID.desktop"
     sed -e "s|<id>$APP_ID</id>|<id>$NIGHTLY_DESK_ID</id>|g" \
-        -e "s|<name>MaterialCraft</name>|<name>MaterialCraft Nightly</name>|g" \
+        -e "s|<name>ADD Material</name>|<name>ADD Material Nightly</name>|g" \
         -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$NIGHTLY_DESK_ID.desktop</launchable>|g" \
         -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$NIGHTLY_DESK_ID</icon>|g" \
-        -e "s|<binary>materialcraft</binary>|<binary>$NFPM_BIN</binary>|g" \
-        -e '/<mediatype>application\/x-materialcraft<\/mediatype>/d' \
+        -e "s|<binary>add-material</binary>|<binary>$NFPM_BIN</binary>|g" \
+        -e '/<mediatype>application\/x-add-material<\/mediatype>/d' \
         "$NFPM_STAGE/usr/share/metainfo/$APP_ID.metainfo.xml" >"$NFPM_STAGE/usr/share/metainfo/$NIGHTLY_DESK_ID.metainfo.xml"
     rm -f "$NFPM_STAGE/usr/share/metainfo/$APP_ID.metainfo.xml"
     rm -rf "$NFPM_STAGE/usr/share/mime"
@@ -195,7 +195,7 @@ fi
 
 # ---- AppImage -----------------------------------------------------------------------------------
 if has appimage; then
-  APPDIR="$WORK/MaterialCraft.AppDir"
+  APPDIR="$WORK/AddMaterial.AppDir"
   cp -R "$STAGE" "$APPDIR"
   mv "$APPDIR/usr/share/doc" "$WORK/doc-unused"
   # AppRun is a script, not a symlink: it installs the .desktop entry and icons into
@@ -205,7 +205,7 @@ if has appimage; then
   install -Dm755 "$HERE/AppRun" "$APPDIR/AppRun"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     APPIMAGE_ID="$APP_ID.nightly-v1"
-    NIGHTLY_ICON="$ROOT/assets/app-icon/materialcraft-nightly.png"
+    NIGHTLY_ICON="$ROOT/assets/app-icon/add-material-nightly.png"
     [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
     # shellcheck disable=SC2016
     awk -v old_id="$APP_ID" -v new_id="$APPIMAGE_ID" '
@@ -215,7 +215,7 @@ if has appimage; then
     mv "$APPDIR/AppRun.tmp" "$APPDIR/AppRun"
     chmod 755 "$APPDIR/AppRun"
     sed -e "s|^Icon=$APP_ID$|Icon=$APPIMAGE_ID|" \
-        -e "s|^Name=MaterialCraft$|Name=MaterialCraft Nightly|" \
+        -e "s|^Name=ADD Material$|Name=ADD Material Nightly|" \
         -e '/^MimeType=/d' \
         "$APPDIR/usr/share/applications/$APP_ID.desktop" >"$APPDIR/usr/share/applications/$APPIMAGE_ID.desktop"
     rm -f "$APPDIR/usr/share/applications/$APP_ID.desktop"
@@ -250,15 +250,15 @@ if has appimage; then
   # file and fetch only the blocks that changed in a newer release, through the .zsync published
   # next to each AppImage on GitHub Releases. `latest` is the newest published release that is
   # not a pre-release. A fork's builds point at its own releases through GITHUB_REPOSITORY.
-  REPO="${GITHUB_REPOSITORY:-storytold/materialcraft}"
+  REPO="${GITHUB_REPOSITORY:-DanielPierre2023/add-material}"
   UPDATE_ARGS=()
   if [[ "$IS_NIGHTLY" = 0 ]]; then
-    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|materialcraft-*-linux-$ARCH.AppImage.zsync"
+    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|add-material-*-linux-$ARCH.AppImage.zsync"
     UPDATE_ARGS=(-u "$UPDATE_INFO")
   else
     # Nightly releases are GitHub pre-releases (`latest` only selects stable releases), so point
     # zsync update metadata at pre-release tags matching `-nightly` rather than stable `latest`.
-    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest-pre|materialcraft-*-nightly*-linux-$ARCH.AppImage.zsync"
+    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest-pre|add-material-*-nightly*-linux-$ARCH.AppImage.zsync"
     UPDATE_ARGS=(-u "$UPDATE_INFO")
   fi
   # Extract-and-run: works without FUSE (containers, CI). The output embeds the static runtime,
@@ -274,9 +274,9 @@ if has appimage; then
 fi
 
 if [[ -n "${CROSS_TARGET:-}" ]]; then
-  if [[ -n "${EMULATOR:-}" ]]; then "$EMULATOR" "$STAGE/usr/bin/materialcraft-cli" --version; fi
+  if [[ -n "${EMULATOR:-}" ]]; then "$EMULATOR" "$STAGE/usr/bin/add-material-cli" --version; fi
 else
-  "$STAGE/usr/bin/materialcraft-cli" --version
+  "$STAGE/usr/bin/add-material-cli" --version
 fi
 echo "==> done"
 ls -lh "$DIST"

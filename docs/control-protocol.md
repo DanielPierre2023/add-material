@@ -2,28 +2,28 @@
 
 > **Last reviewed:** 2026-11-02 · **Last updated:** 2026-11-03 · **Change:** minor (`material_export` MCP tool) · **Target:** the professional node-based material workflow
 
-Agents drive MaterialCraft three ways, all dispatching the same engine commands:
+Agents drive ADD Material three ways, all dispatching the same engine commands:
 
-1. **MCP** (`materialcraft-cli mcp`): headless (an in-process session, files only below
+1. **MCP** (`add-material-cli mcp`): headless (an in-process session, files only below
    `--read-root` / `--write-root`, also spelled `--automation-read-root` /
    `--automation-write-root` as in the other crafting apps; `serve` takes them too) or bridged to the running app (`--bridge <port>`).
-2. **JSON lines** (`materialcraft-cli serve`): the same methods on stdio, or on `127.0.0.1:<port>`
+2. **JSON lines** (`add-material-cli serve`): the same methods on stdio, or on `127.0.0.1:<port>`
    behind a token.
-3. **The app's control channel** (`materialcraft --control <port>`): one JSON request per line,
+3. **The app's control channel** (`add-material --control <port>`): one JSON request per line,
    `{"id", "method", "params"}` → `{"id", "ok": true, "result"}` or `{"id", "ok": false, "error"}`.
    The first request must be `{"method":"auth","params":{"token":"…"}}` with the token from
-   `MATERIALCRAFT_CONTROL_TOKEN` (16 to 1024 printable ASCII characters) or the file
-   `<temp>/materialcraft-control-<port>.token`, a fresh random 256-bit token written after the port
+   `ADD_MATERIAL_CONTROL_TOKEN` (16 to 1024 printable ASCII characters) or the file
+   `<temp>/add-material-control-<port>.token`, a fresh random 256-bit token written after the port
    is bound. On Unix the file is created new with mode 0600 (owner only); if an existing file there
-   cannot be replaced, the control server stays off and `MATERIALCRAFT_CONTROL_TOKEN` is the
-   alternative. Clients (`materialcraft-cli mcp --bridge`) refuse a token file that is a symlink,
+   cannot be replaced, the control server stays off and `ADD_MATERIAL_CONTROL_TOKEN` is the
+   alternative. Clients (`add-material-cli mcp --bridge`) refuse a token file that is a symlink,
    not a regular file, not owned by them, or accessible to group or others. A connection gets one
    authentication attempt, within 10 s; a wrong token, any other first request or malformed JSON
    closes it. At most 16 connections are served at once. Whoever holds the token has full
    engine-command authority, including host file access.
-   Set `MATERIALCRAFT_NO_PREFS=1` for scripted runs so the user's layout is left alone.
+   Set `ADD_MATERIAL_NO_PREFS=1` for scripted runs so the user's layout is left alone.
 
-The first SBS save sets `formatVersion` and `updaterVersion` to MaterialCraft's workspace release
+The first SBS save sets `formatVersion` and `updaterVersion` to ADD Material's workspace release
 version. Later saves preserve the document's original `formatVersion` and refresh `updaterVersion`
 to the saving application's release version. Save As and archive packaging retain that baseline too.
 
@@ -128,14 +128,14 @@ Types: `move`, `down`, `up`, `click`, `doubleClick`, `drag`, `scroll`, `key` (eg
 | `view.3d.reset` | `{}` back to the saved default view, or the built-in one |
 | `view.3d.loadMesh` | `{path}` shows an OBJ, glTF or GLB mesh (scene `custom`) |
 | `library.list` | `{filter?, category?}`: every node with ports and parameters |
-| `library.tree` | `{filter?, category? (Top or Top/Sub), canvas? (material\|function\|pattern)}`: the Library panel's category tree and its entries. Each entry has `id`, `label`, `category`, `type` (`node`, `comment`, `frame`, `pin`, `instance`, `operation`, `functionInstance`, `pattern`, `bitmap`), the `canvas` that takes it (`any` for shared graph items), `missing` when MaterialCraft lacks the library package it needs, and `warning` when it can be added but is incomplete |
+| `library.tree` | `{filter?, category? (Top or Top/Sub), canvas? (material\|function\|pattern)}`: the Library panel's category tree and its entries. Each entry has `id`, `label`, `category`, `type` (`node`, `comment`, `frame`, `pin`, `instance`, `operation`, `functionInstance`, `pattern`, `bitmap`), the `canvas` that takes it (`any` for shared graph items), `missing` when ADD Material lacks the library package it needs, and `warning` when it can be added but is incomplete |
 | `library.add` | `{entry, at?, snapToGrid?, function?: FunctionGraphTarget, pattern?: owner node id}`: add a `library.tree` entry to the open graph (function entries to a Function canvas; FX-Map nodes use `graph.pattern.edit`). Entries with `missing` refuse with the reason |
 | `library.reload` | `{}`: read the SBS library folder again |
 | `graph.cook` | `{full?, graph?: index}`: cook now and return per-node timings and errors; another material graph of the package cooks at full size into the cache |
 
 ## Node library
 
-Every `.sbs` file in the library folder (`assets/sbs`, or `MATERIALCRAFT_SBS_DIR`; installed and
+Every `.sbs` file in the library folder (`assets/sbs`, or `ADD_MATERIAL_SBS_DIR`; installed and
 browser builds embed all library packages and shared resources) loads once per process, and its graphs join every
 session's dependencies. Function graphs are listed under Functions using recognized Tags, then
 Category or package-path fallbacks (`Functions/colorValues` → Color, `Functions/easings` → Easings).
@@ -348,17 +348,17 @@ comments, nested frames and pins together. `graph.comment.edit` accepts `text`, 
 `session.inspect` includes annotation selection and the standalone function; `ui.inspect`
 includes frame, comment and pin rectangles for synthetic input.
 
-## Portable materials (TextureCraft)
+## Portable materials (ADD Texture)
 
 A v3 `.mcmat` publishes a single material graph for procedural cooking. Choose **Export material… → MCMAT → Root graph** or give the graph's full SBS path to the CLI.
 
 The commands below assume `surfaces.sbs` has a connected material graph at `Materials/Oak`, a scalar control named `wear`, a preset named `Worn`, and an image input named `curvature`. Supply a mesh map at `mesh/curvature.exr`.
 
 ```sh
-materialcraft-cli publish surfaces.sbs Oak.mcmat --graph Materials/Oak
-materialcraft-cli info Oak.mcmat
-materialcraft-cli cook Oak.mcmat --size 1024 --set wear=0.2
-materialcraft-cli export Oak.mcmat build/oak --profile materialx --size 2048 \
+add-material-cli publish surfaces.sbs Oak.mcmat --graph Materials/Oak
+add-material-cli info Oak.mcmat
+add-material-cli cook Oak.mcmat --size 1024 --set wear=0.2
+add-material-cli export Oak.mcmat build/oak --profile materialx --size 2048 \
   --preset Worn --set wear=0.7 --input curvature=mesh/curvature.exr
 ```
 
@@ -366,7 +366,7 @@ The ZIP contains a version marker (`material.json` with `{"version":3}`), a DEFL
 
 `info` reads the entry's path, dimensions, supported resolutions, typed defaults, saved values, presets, image inputs and output usages. A cook starts from the saved values, applies the named preset, then applies each explicit override. `--set` accepts numbers, booleans, JSON vectors, colors and typed values such as `{"t":"float","v":0.7}`. The size is the longer side in pixels. The graph retains its aspect ratio within the supported powers of two from 16 to 8192. Use `--size 1024x512` to choose both sides. An omitted size uses the authored dimensions. An explicit size also sets the final dimensions of outputs fed by fixed-size nodes.
 
-TextureCraft requests `--profile maps` at its texture set's resolution and supplies mesh maps through repeated `--input identifier=path`. Common identifiers include `ambientOcclusion`, `curvature`, `thickness`, `position`, `worldNormal`, `normal`, `height`, `id`, `bentNormal`, `opacity`, `colorMap` and `worldDirection`. An image override uses the published preview binding’s color space when present. Otherwise the input’s declared usage determines the transfer, with the identifier as a fallback for untagged inputs. The JSON report lists each map's identifier, usage, filename, color space and actual dimensions.
+ADD Texture requests `--profile maps` at its texture set's resolution and supplies mesh maps through repeated `--input identifier=path`. Common identifiers include `ambientOcclusion`, `curvature`, `thickness`, `position`, `worldNormal`, `normal`, `height`, `id`, `bentNormal`, `opacity`, `colorMap` and `worldDirection`. An image override uses the published preview binding’s color space when present. Otherwise the input’s declared usage determines the transfer, with the identifier as a fallback for untagged inputs. The JSON report lists each map's identifier, usage, filename, color space and actual dimensions.
 
 The CLI's `--graph-path` selects a literal SBS path, including a numeric name, while `--graph` retains numeric-index shorthand.
 
@@ -380,8 +380,8 @@ The named profiles choose their own file names and formats. Use `--format` and `
 | `material.info` | `{graph?}` reads the material interface. |
 | `material.cook` | `{graph?, size?, preset?, values?, inputs?}` returns output dimensions and mean values. |
 | `file.export` | `{dir, graph?, profile?, size?, preset?, values?, inputs?, normalFormat?, displacementScale?}` bakes images using the selected profile. |
-| `file.sendToTextureCraft` | `{graph?}`: export into TextureCraft's library folder (`Documents/TextureCraft/library`), where its shelf lists it |
-| `graph.input.bind` / `graph.input.unbind` | `{identifier, resource? \| path?, linear?}` / `{identifier}`: a preview image for an input node (a mesh map exported from TextureCraft), saved in the package |
+| `file.sendToAddTexture` | `{graph?}`: export into ADD Texture's library folder (`Documents/ADD Texture/library`), where its shelf lists it |
+| `graph.input.bind` / `graph.input.unbind` | `{identifier, resource? \| path?, linear?}` / `{identifier}`: a preview image for an input node (a mesh map exported from ADD Texture), saved in the package |
 | `file.open` | `{path}` opens `.sbs` XML or an independent `.mcraft` ZIP. Also opens a `.mcmat`'s source without a save path. Returns `warnings` for unsupported content; also in `session.inspect` as `package.warnings` |
 | `file.save` / `file.saveAs` / `file.saveCopyAs` | `{path?}` / `{path}` / `{path}`: `.sbs` writes XML and adjacent `resources/`; `.mcraft` writes a ZIP containing `package.sbs` and `resources/`. Unrecognized extensions get `.sbs` appended. Save Copy preserves the active path and modified state |
 | `file.saveAll` | Native only. `{}` saves every modified package that has a local file and returns `{saved, withoutFile, failed}`. `saved` lists paths, `withoutFile` lists packages that need `file.saveAs`, and `failed` lists `{package, error}` entries. The original package stays active |
@@ -416,7 +416,7 @@ expose unrestricted engine file paths.
 Bitmap Color space selects sRGB or Linear. `graph.input.bind` accepts `linear: true` for normal,
 height and other data maps. Input preview bindings persist in native SBS graph options with the
 `materialcraft.previewImage.` and `materialcraft.previewLinear.` prefixes; these options describe
-MaterialCraft editor previews and do not establish external application interoperability.
+ADD Material editor previews and do not establish external application interoperability.
 
 ### Shared graph items and classification metadata
 

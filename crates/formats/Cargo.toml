@@ -1,6 +1,6 @@
 [package]
-name = "materialcraft-formats"
-description = "MaterialCraft file formats: native SBS packages, bitmap import, texture export"
+name = "add-material-formats"
+description = "ADD Material file formats: native SBS packages, bitmap import, texture export"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -13,10 +13,10 @@ craft-xml = { workspace = true }
 craft-sbs = { workspace = true }
 craft-zip = { workspace = true }
 craft-mcmat = { workspace = true }
-materialcraft-core = { workspace = true }
+add-material-core = { workspace = true }
 craft-texture = { workspace = true, features = ["dds"] }
-materialcraft-geom = { workspace = true }
-materialcraft-nodes = { workspace = true }
+add-material-geom = { workspace = true }
+add-material-nodes = { workspace = true }
 craft-mesh = { workspace = true }
 craft-image-codecs = { workspace = true }
 serde = { workspace = true }

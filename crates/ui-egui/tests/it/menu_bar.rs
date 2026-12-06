@@ -1,23 +1,23 @@
 //! The menu bar's own items: suspending and resuming the engine, the toolbar switch and the Plugin Manager
 
+use add_material_ui_egui::{AddMaterialApp, UiState, menus};
 use egui::accesskit::Role;
 use egui::vec2;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{By, Queryable};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState, menus};
 
-fn harness() -> Harness<'static, MaterialCraftApp> {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+fn harness() -> Harness<'static, AddMaterialApp> {
+    let mut app = AddMaterialApp::headless(add_material_engine::sample_session(), UiState::default());
     // Menu behavior needs a real cook, but not a large material preview on a busy CI runner.
     app.ui.prefs.preview_size = 16;
     app.apply_prefs();
     app.ui.windows.home = false;
     let mut harness = Harness::builder()
-        .with_context_setup(materialcraft_ui_egui::framework::install_headless)
+        .with_context_setup(add_material_ui_egui::framework::install_headless)
         .with_size(vec2(1600.0, 960.0))
         .with_pixels_per_point(1.0)
         .build_ui_state(
-            |ui, app: &mut MaterialCraftApp| {
+            |ui, app: &mut AddMaterialApp| {
                 app.step(&ui.ctx().clone());
                 app.draw(ui);
             },
@@ -27,7 +27,7 @@ fn harness() -> Harness<'static, MaterialCraftApp> {
     harness
 }
 
-fn choose(harness: &mut Harness<'static, MaterialCraftApp>, menu: &str, item: &str) {
+fn choose(harness: &mut Harness<'static, AddMaterialApp>, menu: &str, item: &str) {
     harness.get(By::new().role(Role::Button).label(menu)).click();
     harness.run_steps(3);
     harness.get(By::new().role(Role::Button).label_contains(item)).click();
@@ -79,5 +79,5 @@ fn the_main_toolbar_and_the_plugin_manager_open_from_the_menus() {
 
     choose(&mut harness, "Tools", "Plugin Manager...");
     assert!(harness.state().ui.windows.plugin_manager);
-    assert!(harness.query_by_label_contains("MaterialCraft does not load plugins yet").is_some());
+    assert!(harness.query_by_label_contains("ADD Material does not load plugins yet").is_some());
 }

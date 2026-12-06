@@ -5,15 +5,15 @@
 use super::library::FunctionLibraryDrag;
 use super::{FunctionEditor, function_search_candidate::FunctionSearchCandidate};
 pub(crate) use super::{function_search::FunctionSearch, search_wire::SearchWire};
-use crate::{MaterialCraftApp, graph::GraphCamera, i18n::tr, theme::Tokens};
+use crate::{AddMaterialApp, graph::GraphCamera, i18n::tr, theme::Tokens};
+use add_material_engine::{FunctionEdit, LibraryItem};
 use egui::Ui;
 use egui_phosphor::regular as icon;
-use materialcraft_engine::{FunctionEdit, LibraryItem};
 use std::collections::BTreeSet;
 
 /// Every operation the canvas takes, then the library's functions, matching all words of `text`
 /// (label, id or group), names that start with the first word first
-pub(crate) fn candidates(app: &MaterialCraftApp, editor: &FunctionEditor, text: &str) -> Vec<FunctionSearchCandidate> {
+pub(crate) fn candidates(app: &AddMaterialApp, editor: &FunctionEditor, text: &str) -> Vec<FunctionSearchCandidate> {
     let Some(target) = editor.command_target() else { return Vec::new() };
     let mut all: Vec<(String, FunctionSearchCandidate)> = target
         .available_operations(&app.session)
@@ -64,7 +64,7 @@ pub(crate) fn candidates(app: &MaterialCraftApp, editor: &FunctionEditor, text: 
 }
 
 /// Add `candidate` at the search position and connect it to the wire the search came from
-pub(crate) fn pick(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, search: &FunctionSearch, candidate: &FunctionSearchCandidate) {
+pub(crate) fn pick(app: &mut AddMaterialApp, editor: &mut FunctionEditor, search: &FunctionSearch, candidate: &FunctionSearchCandidate) {
     let before = editor.selection.clone();
     let at = [search.at.x - crate::graph::NODE_W * 0.5, search.at.y - 20.0];
     super::library::insert(app, editor, &candidate.entry, at);
@@ -90,7 +90,7 @@ pub(super) fn area() -> egui::Id {
     egui::Id::unique("function-node-search")
 }
 
-pub(super) fn show(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui: &mut Ui, camera: &GraphCamera) {
+pub(super) fn show(app: &mut AddMaterialApp, editor: &mut FunctionEditor, ui: &mut Ui, camera: &GraphCamera) {
     let blocked = crate::shell::modality::Modality::capture(app, ui.ctx()).is_blocked();
     let Some(mut search) = editor.search.take() else { return };
 

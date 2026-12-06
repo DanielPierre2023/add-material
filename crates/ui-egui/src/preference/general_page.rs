@@ -3,7 +3,7 @@
 use egui::Ui;
 
 use super::{heading, number_row};
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::state::Prefs;
 use crate::theme::{Accent, Brightness};
@@ -14,7 +14,7 @@ const MAX_UNDO_STEPS: f32 = 10_000.0;
 /// The longest autosave interval the slider reaches, in minutes
 const MAX_AUTOSAVE_MINUTES: f32 = 60.0;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     let prefs = &mut app.ui.prefs;
 
     heading(ui, "Recent documents");

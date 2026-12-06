@@ -1,5 +1,5 @@
+use add_material_engine::FunctionVariable;
 use egui::{TextEdit, Ui};
-use materialcraft_engine::FunctionVariable;
 
 use crate::i18n::tr;
 

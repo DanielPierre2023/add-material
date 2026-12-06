@@ -15,11 +15,11 @@ pub use explorer_state::ExplorerState;
 pub use explorer_target::ExplorerTarget;
 use serde_json::json;
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 
 /// Draw open packages and dispatch selection, resource and context-menu actions.
-pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 2.0;
         if crate::widgets::icon_button(ui, icon::FILE_PLUS, tr("New graph..."), false, 22.0).clicked() {
@@ -117,7 +117,7 @@ pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
 
 /// Enter opens, F2 renames and Delete removes the selected graph or folder while the pointer is
 /// over the Explorer; elsewhere those keys keep their graph shortcuts. True when a key was used
-pub(crate) fn shortcuts(app: &mut MaterialCraftApp, ctx: &egui::Context) -> bool {
+pub(crate) fn shortcuts(app: &mut AddMaterialApp, ctx: &egui::Context) -> bool {
     if !app.ui.dock.is_visible(crate::docking::Panel::Explorer) || !app.ui.explorer.hovered || app.ui.explorer.rename.is_some() {
         return false;
     }
@@ -144,6 +144,6 @@ fn pressed(ctx: &egui::Context, key: egui::Key) -> bool {
 }
 
 /// Draw the pending Explorer rename dialog.
-pub(crate) fn dialogs(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+pub(crate) fn dialogs(app: &mut AddMaterialApp, ctx: &egui::Context) {
     actions::rename_dialog(app, ctx);
 }

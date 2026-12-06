@@ -45,22 +45,22 @@ mod view3d;
 
 use std::{sync::Arc, time::Duration};
 
+use add_material_ui_egui::{AddMaterialApp, UiState};
 use egui::vec2;
 use egui_kittest::{
     Harness,
     kittest::{By, NodeT, Queryable},
 };
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
 use serde_json::json;
 
-fn harness(app: MaterialCraftApp, w: f32, h: f32) -> Harness<'static, MaterialCraftApp> {
+fn harness(app: AddMaterialApp, w: f32, h: f32) -> Harness<'static, AddMaterialApp> {
     Harness::builder()
-        .with_context_setup(materialcraft_ui_egui::framework::install_headless)
+        .with_context_setup(add_material_ui_egui::framework::install_headless)
         .with_size(vec2(w, h))
         .with_pixels_per_point(1.0)
         .wgpu()
         .build_ui_state(
-            |ui, app: &mut MaterialCraftApp| {
+            |ui, app: &mut AddMaterialApp| {
                 app.step(&ui.ctx().clone());
                 app.draw(ui);
             },
@@ -69,14 +69,14 @@ fn harness(app: MaterialCraftApp, w: f32, h: f32) -> Harness<'static, MaterialCr
 }
 
 /// Run frames until background work (cooks, previews) settles
-fn settle(h: &mut Harness<'static, MaterialCraftApp>, frames: usize) {
+fn settle(h: &mut Harness<'static, AddMaterialApp>, frames: usize) {
     for _ in 0..frames {
         h.step();
         std::thread::sleep(Duration::from_millis(25));
     }
 }
 
-fn wait_for_3d_frame(h: &mut Harness<'static, MaterialCraftApp>, previous: Option<&[u8]>) -> (u32, u32, Arc<Vec<u8>>) {
+fn wait_for_3d_frame(h: &mut Harness<'static, AddMaterialApp>, previous: Option<&[u8]>) -> (u32, u32, Arc<Vec<u8>>) {
     for _ in 0..120 {
         if let Some(frame) = h.state().view3d.shown.as_ref()
             && previous.is_none_or(|pixels| frame.2.as_slice() != pixels)
@@ -90,13 +90,13 @@ fn wait_for_3d_frame(h: &mut Harness<'static, MaterialCraftApp>, previous: Optio
     panic!("3D view did not render an updated frame");
 }
 
-fn save(h: &mut Harness<'static, MaterialCraftApp>, dir: &std::path::Path, name: &str) {
+fn save(h: &mut Harness<'static, AddMaterialApp>, dir: &std::path::Path, name: &str) {
     let img = h.render().expect("render");
     img.save(dir.join(format!("{name}.png"))).expect("save");
     println!("wrote {}", dir.join(format!("{name}.png")).display());
 }
 
-fn assert_node_menu_order(harness: &Harness<'static, MaterialCraftApp>, labels: &[&str]) {
+fn assert_node_menu_order(harness: &Harness<'static, AddMaterialApp>, labels: &[&str]) {
     let button = |label| By::new().role(egui::accesskit::Role::Button).label(label);
 
     // Canvas cards share these labels; compare the buttons within the submenu's own parent
@@ -113,7 +113,7 @@ fn assert_node_menu_order(harness: &Harness<'static, MaterialCraftApp>, labels: 
     assert_eq!(actual, labels, "native node menu order must match the catalog");
 }
 
-fn double_click(harness: &mut Harness<'static, MaterialCraftApp>, position: egui::Pos2) {
+fn double_click(harness: &mut Harness<'static, AddMaterialApp>, position: egui::Pos2) {
     harness.event(egui::Event::PointerMoved(position));
     harness.step();
     let start = harness.ctx.input(|input| input.time) + 1.0;
@@ -128,7 +128,7 @@ fn double_click(harness: &mut Harness<'static, MaterialCraftApp>, position: egui
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn explorer_drags_a_linked_graph_between_open_packages() {
-    use materialcraft_engine::{
+    use add_material_engine::{
         Session,
         core::{Graph, Package, Value},
         file_cmds, formats,
@@ -150,8 +150,8 @@ fn explorer_drags_a_linked_graph_between_open_packages() {
     file_cmds::open_bytes(&mut session, &formats::sbs::write_sbs(&target).unwrap(), Some(directory.join("target.sbs").to_string_lossy().into_owned())).unwrap();
     session.preview_size = Some(16);
     let target_document = session.document_id;
-    let mut app = MaterialCraftApp::headless(session, UiState::default());
-    app.ui.dock.close(materialcraft_ui_egui::docking::Panel::Library);
+    let mut app = AddMaterialApp::headless(session, UiState::default());
+    app.ui.dock.close(add_material_ui_egui::docking::Panel::Library);
     let mut harness = harness(app, 1600.0, 960.0);
     settle(&mut harness, 6);
     let start = harness.get(By::new().role(egui::accesskit::Role::TreeItem).label("Reusable tint")).rect().center();
@@ -188,7 +188,7 @@ fn explorer_drags_a_linked_graph_between_open_packages() {
 
     // Wait for the linked graph to be recooked after switching back to its document
     let expected_pixel = [0.9, 0.3, 0.1, 1.0];
-    let linked_color_updated = |harness: &Harness<'static, MaterialCraftApp>| {
+    let linked_color_updated = |harness: &Harness<'static, AddMaterialApp>| {
         harness
             .state()
             .session
@@ -238,10 +238,10 @@ fn explorer_drags_a_linked_graph_between_open_packages() {
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn function_output_highlight_follows_context_menu_and_undo() {
-    use materialcraft_engine::core::{FunctionGraph, Value};
+    use add_material_engine::core::{FunctionGraph, Value};
 
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
-    app.ui.dock.close(materialcraft_ui_egui::docking::Panel::Library);
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
+    app.ui.dock.close(add_material_ui_egui::docking::Panel::Library);
     app.run("file.new", json!({"kind": "function", "name": "Output selection"})).unwrap();
     let mut function = FunctionGraph::default();
     let input = function.add_constant(Value::Float(0.5));
@@ -260,7 +260,7 @@ fn function_output_highlight_follows_context_menu_and_undo() {
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").expect("set MC_SNAPSHOT_DIR"));
     std::fs::create_dir_all(&directory).unwrap();
     let query = |label| By::new().role(egui::accesskit::Role::Button).label(label);
-    let assert_highlight = |harness: &mut Harness<'static, MaterialCraftApp>, label, output| {
+    let assert_highlight = |harness: &mut Harness<'static, AddMaterialApp>, label, output| {
         let bounds = harness.get(query(label)).rect();
         let sample = if label == "Dot" { bounds.center() } else { bounds.min + bounds.size() * egui::vec2(0.2, 0.4) };
         let image = harness.render().unwrap();
@@ -394,10 +394,10 @@ fn function_output_highlight_follows_context_menu_and_undo() {
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn selected_function_links_expose_swap_in_the_context_menu() {
-    use materialcraft_engine::core::{FunctionGraph, NodeId, Value};
+    use add_material_engine::core::{FunctionGraph, NodeId, Value};
 
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
-    app.ui.dock.close(materialcraft_ui_egui::docking::Panel::Library);
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
+    app.ui.dock.close(add_material_ui_egui::docking::Panel::Library);
     app.run("file.new", json!({"kind": "function", "name": "Swap links"})).unwrap();
     let mut graph = FunctionGraph::default();
     let a = graph.add_constant(Value::Float(1.0));
@@ -414,7 +414,7 @@ fn selected_function_links_expose_swap_in_the_context_menu() {
     settle(&mut harness, 4);
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").unwrap());
     std::fs::create_dir_all(&directory).unwrap();
-    let click = |harness: &mut Harness<'static, MaterialCraftApp>, node, input: &str, button, modifiers| {
+    let click = |harness: &mut Harness<'static, AddMaterialApp>, node, input: &str, button, modifiers| {
         let curve = harness.state().graph.wires.iter().find(|(wire, _)| wire.0 == NodeId(u64::from(node)) && wire.1 == input).unwrap().1;
         let position = curve[0].lerp(curve[3], 0.5);
         harness.event(egui::Event::ModifiersChanged(modifiers));
@@ -448,7 +448,7 @@ fn selected_function_links_expose_swap_in_the_context_menu() {
     click(&mut harness, subtract, "0", egui::PointerButton::Primary, egui::Modifiers::CTRL);
     click(&mut harness, interpolation, "0", egui::PointerButton::Primary, egui::Modifiers::SHIFT);
     click(&mut harness, interpolation, "0", egui::PointerButton::Secondary, egui::Modifiers::NONE);
-    let inspection = materialcraft_ui_egui::control::handle(harness.state_mut(), &egui::Context::default(), "ui.inspect", &json!({}));
+    let inspection = add_material_ui_egui::control::handle(harness.state_mut(), &egui::Context::default(), "ui.inspect", &json!({}));
     assert_eq!(inspection["result"]["subgraph"]["selectedWires"], json!([[subtract, "1"], [interpolation, "0"]]));
     assert!(harness.query(query()).is_none());
     save(&mut harness, &directory, "function-same-output-links-context-menu");
@@ -488,7 +488,7 @@ fn selected_function_links_expose_swap_in_the_context_menu() {
     settle(&mut harness, 3);
     click(&mut harness, subtract, "2", egui::PointerButton::Primary, egui::Modifiers::SHIFT);
     click(&mut harness, subtract, "0", egui::PointerButton::Secondary, egui::Modifiers::NONE);
-    let inspection = materialcraft_ui_egui::control::handle(harness.state_mut(), &egui::Context::default(), "ui.inspect", &json!({}));
+    let inspection = add_material_ui_egui::control::handle(harness.state_mut(), &egui::Context::default(), "ui.inspect", &json!({}));
     assert_eq!(inspection["result"]["subgraph"]["selectedWires"].as_array().unwrap().len(), 3);
     assert!(harness.query(query()).is_none());
     save(&mut harness, &directory, "function-three-selected-links-context-menu");
@@ -504,10 +504,10 @@ fn selected_function_links_expose_swap_in_the_context_menu() {
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn pattern_links_share_the_pair_context_menu() {
-    use materialcraft_engine::core::{NodeId, PatternGraph, PatternNodeKind, Value};
+    use add_material_engine::core::{NodeId, PatternGraph, PatternNodeKind, Value};
 
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
-    app.ui.dock.close(materialcraft_ui_egui::docking::Panel::Library);
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
+    app.ui.dock.close(add_material_ui_egui::docking::Panel::Library);
     let owner = NodeId(app.run("graph.node.add", json!({"def": "fx_map"})).unwrap()["id"].as_u64().unwrap());
     let mut graph = PatternGraph::with_root(PatternNodeKind::Switch);
     let a = graph.add(PatternNodeKind::Quadrant).unwrap();
@@ -520,7 +520,7 @@ fn pattern_links_share_the_pair_context_menu() {
     let mut harness = harness(app, 1600.0, 960.0);
     settle(&mut harness, 4);
     let context = harness.ctx.clone();
-    materialcraft_ui_egui::menus::invoke(harness.state_mut(), &context, "graph.node.edit");
+    add_material_ui_egui::menus::invoke(harness.state_mut(), &context, "graph.node.edit");
     settle(&mut harness, 3);
     for (port, button, modifiers) in [
         ("output0", egui::PointerButton::Primary, egui::Modifiers::NONE),
@@ -553,14 +553,14 @@ fn pattern_links_share_the_pair_context_menu() {
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn incomplete_functions_warn_in_standalone_and_processor_canvases() {
-    use materialcraft_engine::{
+    use add_material_engine::{
         FunctionGraphTarget,
         core::{FunctionGraph, NodeId, Value},
     };
 
     for definition in ["function", "pixel_processor", "value_processor"] {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
-        app.ui.dock.close(materialcraft_ui_egui::docking::Panel::Library);
+        let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
+        app.ui.dock.close(add_material_ui_egui::docking::Panel::Library);
         let target = if definition == "function" {
             app.run("file.new", json!({"kind": "function", "name": "Incomplete function"})).unwrap();
             FunctionGraphTarget::Graph
@@ -580,7 +580,7 @@ fn incomplete_functions_warn_in_standalone_and_processor_canvases() {
         settle(&mut harness, 4);
         if definition != "function" {
             let context = harness.ctx.clone();
-            materialcraft_ui_egui::menus::invoke(harness.state_mut(), &context, "graph.node.edit");
+            add_material_ui_egui::menus::invoke(harness.state_mut(), &context, "graph.node.edit");
             settle(&mut harness, 3);
         }
         let missing_output = || By::new().label_contains("No output node defined");
@@ -622,13 +622,13 @@ fn incomplete_functions_warn_in_standalone_and_processor_canvases() {
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn output_menu_and_package_warnings_follow_parameter_types() {
-    use materialcraft_engine::{
+    use add_material_engine::{
         FunctionGraphTarget,
         core::{FunctionGraph, NodeId, Value},
     };
 
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
-    app.ui.dock.close(materialcraft_ui_egui::docking::Panel::Library);
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
+    app.ui.dock.close(add_material_ui_egui::docking::Panel::Library);
     let owner = NodeId(app.run("graph.node.add", json!({"def": "pixel_processor", "params": {"color_mode": false}})).unwrap()["id"].as_u64().unwrap());
     let target = FunctionGraphTarget::Parameter { node: owner, parameter: "function".into() };
     let mut function = FunctionGraph::default();
@@ -640,7 +640,7 @@ fn output_menu_and_package_warnings_follow_parameter_types() {
     let mut harness = harness(app, 1600.0, 960.0);
     settle(&mut harness, 4);
     let context = harness.ctx.clone();
-    materialcraft_ui_egui::menus::invoke(harness.state_mut(), &context, "graph.node.edit");
+    add_material_ui_egui::menus::invoke(harness.state_mut(), &context, "graph.node.edit");
     settle(&mut harness, 3);
 
     assert!(harness.query(By::new().label("Expected output: Float")).is_some());
@@ -685,15 +685,15 @@ fn output_menu_and_package_warnings_follow_parameter_types() {
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn explorer_disclosure_tracks_input_and_output_entries() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
     app.session.pkg.graphs[0].name = "Graph entries".into();
-    app.ui.dock.close(materialcraft_ui_egui::docking::Panel::Library);
+    app.ui.dock.close(add_material_ui_egui::docking::Panel::Library);
     app.run("graph.node.add", json!({"def": "uniform"})).unwrap();
     let mut harness = harness(app, 1600.0, 960.0);
     settle(&mut harness, 4);
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").unwrap());
     std::fs::create_dir_all(&directory).unwrap();
-    let arrow_visible = |harness: &mut Harness<'static, MaterialCraftApp>| {
+    let arrow_visible = |harness: &mut Harness<'static, AddMaterialApp>| {
         let name = &harness.state().session.graph().unwrap().name;
         let row = harness.get(By::new().role(egui::accesskit::Role::TreeItem).label(name)).rect();
         let image = harness.render().unwrap();
@@ -734,7 +734,7 @@ fn explorer_disclosure_tracks_input_and_output_entries() {
     }
 
     harness.state_mut().run("file.new", json!({"kind": "function", "name": "Function leaf"})).unwrap();
-    let function = materialcraft_engine::core::FunctionGraph::constant(materialcraft_engine::core::Value::Float(0.5));
+    let function = add_material_engine::core::FunctionGraph::constant(add_material_engine::core::Value::Float(0.5));
     harness.state_mut().run("graph.function.set", json!({"function": function})).unwrap();
     settle(&mut harness, 3);
 
@@ -746,7 +746,7 @@ fn explorer_disclosure_tracks_input_and_output_entries() {
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn explorer_open_targets_the_clicked_graph() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+    let mut app = AddMaterialApp::headless(add_material_engine::sample_session(), UiState::default());
     app.run("graph.duplicate", json!({"graph": 0}));
     app.session.pkg.graphs[1].name = "Export target".into();
     app.run("graph.open", json!({"graph": 0}));
@@ -756,7 +756,7 @@ fn explorer_open_targets_the_clicked_graph() {
     settle(&mut h, 3);
 
     // Explorer menu items name their shortcut after the label
-    let open = format!("Open {}", materialcraft_ui_egui::menus::shortcut_label(&h.ctx, "Enter"));
+    let open = format!("Open {}", add_material_ui_egui::menus::shortcut_label(&h.ctx, "Enter"));
     h.get(By::new().role(egui::accesskit::Role::Button).label(&open)).click();
     settle(&mut h, 3);
 
@@ -773,7 +773,7 @@ fn explorer_open_targets_the_clicked_graph() {
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn empty_startup_can_create_a_template() {
-    let app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
     let mut harness = harness(app, 1600.0, 960.0);
     settle(&mut harness, 40);
     assert_eq!(harness.state().session.pkg.graphs.len(), 1);
@@ -806,7 +806,7 @@ fn snapshots() {
     };
 
     std::fs::create_dir_all(&dir).unwrap();
-    let app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+    let app = AddMaterialApp::headless(add_material_engine::sample_session(), UiState::default());
     let mut h = harness(app, 1600.0, 960.0);
     settle(&mut h, 40);
 
@@ -861,10 +861,10 @@ fn snapshots() {
     let _ = out;
     h.state_mut().run("graph.select", json!({"ids": [id]}));
     h.state_mut().run("view.2d", json!({"node": id}));
-    h.state_mut().function_editor = Some(materialcraft_ui_egui::function::FunctionEditor::new(
+    h.state_mut().function_editor = Some(add_material_ui_egui::function::FunctionEditor::new(
         h.state().session.graph,
-        materialcraft_engine::core::NodeId(id),
-        materialcraft_ui_egui::function::FunctionTarget::Parameter("function".into()),
+        add_material_engine::core::NodeId(id),
+        add_material_ui_egui::function::FunctionTarget::Parameter("function".into()),
     ));
     h.state_mut().ui.frame_all = true;
     settle(&mut h, 40);
@@ -888,20 +888,20 @@ fn snapshots() {
     settle(&mut h, 60);
     save(&mut h, &dir, "atomic-sample");
     let pattern = h.state().session.graph().unwrap().nodes.iter().find(|node| node.def == "fx_map").unwrap().id;
-    h.state_mut().pattern_editor = Some(materialcraft_ui_egui::pattern::PatternEditor::new(h.state().session.graph, pattern));
+    h.state_mut().pattern_editor = Some(add_material_ui_egui::pattern::PatternEditor::new(h.state().session.graph, pattern));
     settle(&mut h, 20);
     save(&mut h, &dir, "pattern-editor");
 }
 
-/// Steady-state UI build time per frame with each panel closed in turn (release): `cargo test -p materialcraft-ui-egui --release --test snapshot perf -- --ignored --nocapture`
+/// Steady-state UI build time per frame with each panel closed in turn (release): `cargo test -p add-material-ui-egui --release --test snapshot perf -- --ignored --nocapture`
 #[test]
 #[ignore]
 fn perf() {
-    use materialcraft_ui_egui::docking::Panel;
-    let app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+    use add_material_ui_egui::docking::Panel;
+    let app = AddMaterialApp::headless(add_material_engine::sample_session(), UiState::default());
     let mut h = harness(app, 1600.0, 960.0);
     settle(&mut h, 60);
-    let measure = |h: &mut Harness<'static, MaterialCraftApp>| {
+    let measure = |h: &mut Harness<'static, AddMaterialApp>| {
         let t = std::time::Instant::now();
         for _ in 0..30 {
             h.step();
@@ -921,7 +921,7 @@ fn perf() {
 #[test]
 #[ignore = "requires an offscreen GPU"]
 fn graph_context_menu_has_flat_node_list() {
-    let app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+    let app = AddMaterialApp::headless(add_material_engine::sample_session(), UiState::default());
     let mut harness = harness(app, 1600.0, 960.0);
     settle(&mut harness, 8);
     harness.get(By::new().role(egui::accesskit::Role::Button).label("Brightness")).click_secondary();
@@ -992,7 +992,7 @@ fn graph_context_menu_has_flat_node_list() {
     }
     assert_node_menu_order(&harness, &primitive_labels);
     assert_eq!(
-        materialcraft_engine::nodes::catalog().iter().filter(|definition| definition.id != "dot").map(|definition| definition.label).collect::<Vec<_>>(),
+        add_material_engine::nodes::catalog().iter().filter(|definition| definition.id != "dot").map(|definition| definition.label).collect::<Vec<_>>(),
         primitive_labels
     );
     harness.key_press(egui::Key::S);
@@ -1047,10 +1047,10 @@ fn graph_context_menu_has_flat_node_list() {
     assert!(harness.query_all(By::new().role(egui::accesskit::Role::Canvas).label("FX-Map graph")).next().is_some());
     assert_eq!(harness.state().graph.rects.len(), 3);
     let mut graph = match &harness.state().session.graph().unwrap().node(selected).unwrap().params["pattern"] {
-        materialcraft_engine::core::Value::PatternGraph(graph) => (**graph).clone(),
+        add_material_engine::core::Value::PatternGraph(graph) => (**graph).clone(),
         _ => panic!("missing pattern"),
     };
-    let dot = graph.add(materialcraft_engine::core::PatternNodeKind::Dot).unwrap();
+    let dot = graph.add(add_material_engine::core::PatternNodeKind::Dot).unwrap();
     graph.nodes[0].children[1] = Some(dot);
     graph.nodes[3].position = [288.0, 240.0];
     graph.nodes[3].children[0] = Some(graph.nodes[2].id);
@@ -1089,7 +1089,7 @@ fn graph_context_menu_has_flat_node_list() {
         save(&mut harness, directory, "hovered-pattern-inputs");
     }
 
-    harness.state_mut().ui.dock.focus(materialcraft_ui_egui::docking::Panel::Graph);
+    harness.state_mut().ui.dock.focus(add_material_ui_egui::docking::Panel::Graph);
     harness.key_press_modifiers(egui::Modifiers::CTRL | egui::Modifiers::COMMAND, egui::Key::E);
     settle(&mut harness, 3);
     assert_eq!(harness.state().graph.rects.len(), 1);
@@ -1131,22 +1131,22 @@ fn graph_context_menu_has_flat_node_list() {
     harness.key_press(egui::Key::Enter);
     settle(&mut harness, 3);
     let owner = harness.state().pattern_editor.as_ref().unwrap().node;
-    let materialcraft_engine::core::Value::PatternGraph(pattern) = &harness.state().session.graph().unwrap().node(owner).unwrap().params["pattern"] else {
+    let add_material_engine::core::Value::PatternGraph(pattern) = &harness.state().session.graph().unwrap().node(owner).unwrap().params["pattern"] else {
         panic!("missing pattern");
     };
 
     assert_eq!(pattern.nodes.len(), 2);
-    assert_eq!(pattern.nodes[1].kind, materialcraft_engine::core::PatternNodeKind::Switch);
+    assert_eq!(pattern.nodes[1].kind, add_material_engine::core::PatternNodeKind::Switch);
 }
 
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn annotations_and_function_graph_creation() {
-    use materialcraft_engine::core::{FunctionGraph, GraphKind, Value};
+    use add_material_engine::core::{FunctionGraph, GraphKind, Value};
 
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").unwrap());
     std::fs::create_dir_all(&directory).unwrap();
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
     app.run("graph.node.add", json!({"def": "uniform", "at": [64, 64]})).unwrap();
     let frame =
         app.run("graph.frame.add", json!({"rect": [0, -64, 500, 404], "title": "Frame", "description": "Frame descriptions appear inside the frame and wrap as the frame is resized. Nodes and comments move together with this frame."})).unwrap()["id"].as_u64().unwrap();
@@ -1176,7 +1176,7 @@ fn annotations_and_function_graph_creation() {
     assert!(harness.query_all(By::new().label("Roughness Scale")).next().is_some());
     save(&mut harness, &directory, "processor-port-labels");
 
-    let inspection = materialcraft_ui_egui::control::handle(harness.state_mut(), &egui::Context::default(), "ui.inspect", &json!({}));
+    let inspection = add_material_ui_egui::control::handle(harness.state_mut(), &egui::Context::default(), "ui.inspect", &json!({}));
     let ports = inspection["result"]["ports"].as_array().unwrap();
     assert!(ports.iter().any(|port| port["node"] == processor && port["port"] == "value1" && port["label"] == "Value 1 (Float)"));
     assert!(ports.iter().any(|port| port["node"] == processor && port["port"] == "roughness_scale" && port["label"] == "Roughness Scale (Float)"));
@@ -1206,7 +1206,7 @@ fn annotations_and_function_graph_creation() {
     harness.state_mut().ui.frame_all = true;
     settle(&mut harness, 5);
     save(&mut harness, &directory, "standalone-function-graph");
-    let inspection = materialcraft_ui_egui::control::handle(harness.state_mut(), &egui::Context::default(), "ui.inspect", &json!({}));
+    let inspection = add_material_ui_egui::control::handle(harness.state_mut(), &egui::Context::default(), "ui.inspect", &json!({}));
     let ports = inspection["result"]["ports"].as_array().unwrap();
     assert!(ports.iter().any(|port| port["node"] == branch && port["port"] == "1" && port["label"] == "If"));
     assert!(ports.iter().any(|port| port["node"] == branch && port["port"] == "output" && port["label"] == "Output"));
@@ -1225,11 +1225,8 @@ fn annotations_and_function_graph_creation() {
     for label in ["Float", "Float2", "Multiplication", "Division", "Ceil", "Vector Float2", "Swizzle Integer1", "To Float", "If...Else", "While loop"] {
         assert!(harness.query_all(By::new().label(label)).next().is_some(), "missing {label}");
     }
-    let labels: Vec<_> = materialcraft_engine::nodes::function::FUNCTIONS
-        .iter()
-        .filter(|definition| definition.id != "passthrough")
-        .map(|definition| definition.label)
-        .collect();
+    let labels: Vec<_> =
+        add_material_engine::nodes::function::FUNCTIONS.iter().filter(|definition| definition.id != "passthrough").map(|definition| definition.label).collect();
     assert_eq!(labels.len(), 84);
     assert!(harness.query(By::new().role(egui::accesskit::Role::Button).label("Dot")).is_none());
     save(&mut harness, &directory, "flat-function-node-menu");
@@ -1239,9 +1236,9 @@ fn annotations_and_function_graph_creation() {
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn function_cards_and_dot_share_the_regular_graph_style() {
-    use materialcraft_engine::core::{FunctionGraph, Value};
+    use add_material_engine::core::{FunctionGraph, Value};
 
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
     app.run("file.new", json!({"kind": "function", "name": "Function_cards"})).unwrap();
     let mut function = FunctionGraph::default();
     let value = function.add_constant(Value::Float4([1.0, 0.5, 0.25, 1.0]));
@@ -1284,10 +1281,10 @@ fn function_cards_and_dot_share_the_regular_graph_style() {
     let function = harness.state().session.graph().unwrap().function.as_ref().unwrap();
     assert_eq!(function.nodes.len(), 4);
     let added = function.nodes.last().unwrap();
-    assert!(materialcraft_engine::nodes::function::definition(&added.op).unwrap().label.starts_with('M'));
+    assert!(add_material_engine::nodes::function::definition(&added.op).unwrap().label.starts_with('M'));
 }
 
-fn click_canvas(harness: &mut Harness<'static, MaterialCraftApp>, position: egui::Pos2) {
+fn click_canvas(harness: &mut Harness<'static, AddMaterialApp>, position: egui::Pos2) {
     harness.event(egui::Event::PointerMoved(position));
     harness.step();
     for pressed in [true, false] {
@@ -1300,7 +1297,7 @@ fn click_canvas(harness: &mut Harness<'static, MaterialCraftApp>, position: egui
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn named_outputs_select_without_loading_and_open_on_double_click() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
     let source = app.run("graph.node.add", json!({"def": "uniform", "at": [0, 0]})).unwrap()["id"].as_u64().unwrap();
     let output = app
         .run(
@@ -1323,8 +1320,8 @@ fn named_outputs_select_without_loading_and_open_on_double_click() {
     let position = harness.get(query.clone()).rect().center();
     click_canvas(&mut harness, position);
 
-    assert_eq!(harness.state().session.selection, vec![materialcraft_engine::core::NodeId(source)]);
-    assert_eq!(harness.state().session.view2d.node, Some(materialcraft_engine::core::NodeId(source)));
+    assert_eq!(harness.state().session.selection, vec![add_material_engine::core::NodeId(source)]);
+    assert_eq!(harness.state().session.view2d.node, Some(add_material_engine::core::NodeId(source)));
     assert!(!harness.state().graph.ports.iter().any(|port| port.node.0 == output && port.output));
 
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").unwrap());
@@ -1338,8 +1335,8 @@ fn named_outputs_select_without_loading_and_open_on_double_click() {
     }
     settle(&mut harness, 3);
 
-    assert_eq!(harness.state().session.view2d.node, Some(materialcraft_engine::core::NodeId(output)));
-    assert_eq!(harness.state().session.selection, vec![materialcraft_engine::core::NodeId(output)]);
+    assert_eq!(harness.state().session.view2d.node, Some(add_material_engine::core::NodeId(output)));
+    assert_eq!(harness.state().session.selection, vec![add_material_engine::core::NodeId(output)]);
     assert!(harness.query_all(By::new().label("Identifier")).next().is_some());
     assert_eq!(serde_json::to_value(&harness.state().session.view3d).unwrap(), view3d);
 
@@ -1353,13 +1350,13 @@ fn named_outputs_select_without_loading_and_open_on_double_click() {
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn shared_toolbar_targets_each_graph_and_preserves_undo() {
-    use materialcraft_engine::core::{FunctionGraph, NodeId, PatternGraph, PatternNodeKind, Value};
+    use add_material_engine::core::{FunctionGraph, NodeId, PatternGraph, PatternNodeKind, Value};
 
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").unwrap());
     std::fs::create_dir_all(&directory).unwrap();
     let mut common_controls = None;
     for kind in ["material", "function", "pattern"] {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+        let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
         let mut owner = 0;
         match kind {
             "function" => {
@@ -1380,7 +1377,7 @@ fn shared_toolbar_targets_each_graph_and_preserves_undo() {
                     graph.nodes.last_mut().unwrap().position = position;
                 }
                 app.run("graph.pattern.set", json!({"id": owner, "pattern": graph})).unwrap();
-                app.pattern_editor = Some(materialcraft_ui_egui::pattern::PatternEditor::new(app.session.graph, NodeId(owner)));
+                app.pattern_editor = Some(add_material_ui_egui::pattern::PatternEditor::new(app.session.graph, NodeId(owner)));
             }
             _ => {
                 for position in [[0, 0], [256, 160]] {
@@ -1397,7 +1394,7 @@ fn shared_toolbar_targets_each_graph_and_preserves_undo() {
         }
         common_controls = Some(controls);
         let context = harness.ctx.clone();
-        materialcraft_ui_egui::menus::invoke(harness.state_mut(), &context, "edit.selectAll");
+        add_material_ui_egui::menus::invoke(harness.state_mut(), &context, "edit.selectAll");
         settle(&mut harness, 2);
         let original = harness.state().session.pkg.clone();
         harness.get(query("Align left")).click();
@@ -1424,7 +1421,7 @@ fn shared_toolbar_targets_each_graph_and_preserves_undo() {
         settle(&mut harness, 2);
         save(&mut harness, &directory, &format!("shared-toolbar-{kind}"));
         if kind == "pattern" {
-            materialcraft_ui_egui::menus::invoke(harness.state_mut(), &context, "edit.delete");
+            add_material_ui_egui::menus::invoke(harness.state_mut(), &context, "edit.delete");
             settle(&mut harness, 2);
             assert!(harness.query_all(By::new().label("Set a node as the root")).next().is_some());
             harness.state_mut().session.undo().unwrap();
@@ -1445,12 +1442,12 @@ fn shared_toolbar_targets_each_graph_and_preserves_undo() {
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn embedded_function_toolbar_and_panels_share_the_active_target() {
-    use materialcraft_engine::{
+    use add_material_engine::{
         FunctionGraphTarget,
         core::{FunctionGraph, NodeId, Value},
     };
     for definition in ["pixel_processor", "value_processor"] {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+        let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
         let owner = NodeId(app.run("graph.node.add", json!({"def": definition, "at": [700, 800]})).unwrap()["id"].as_u64().unwrap());
         let target = FunctionGraphTarget::Parameter { node: owner, parameter: "function".into() };
         let mut graph = FunctionGraph::default();
@@ -1462,8 +1459,8 @@ fn embedded_function_toolbar_and_panels_share_the_active_target() {
         let mut harness = harness(app, 1600.0, 960.0);
         settle(&mut harness, 4);
         let context = harness.ctx.clone();
-        materialcraft_ui_egui::menus::invoke(harness.state_mut(), &context, "graph.node.edit");
-        materialcraft_ui_egui::menus::invoke(harness.state_mut(), &context, "edit.selectAll");
+        add_material_ui_egui::menus::invoke(harness.state_mut(), &context, "graph.node.edit");
+        add_material_ui_egui::menus::invoke(harness.state_mut(), &context, "edit.selectAll");
         settle(&mut harness, 2);
         assert!(harness.query_all(By::new().role(egui::accesskit::Role::Window)).next().is_none());
         assert_eq!(harness.query_all(By::new().role(egui::accesskit::Role::Canvas).label("Function Graph")).count(), 1);
@@ -1477,7 +1474,7 @@ fn embedded_function_toolbar_and_panels_share_the_active_target() {
         let function = target.current(&harness.state().session).unwrap();
         assert_eq!(function.nodes.iter().map(|node| node.pos).collect::<Vec<_>>(), vec![[0.0, 0.0], [0.0, 160.0]]);
         assert_eq!(harness.state().session.graph().unwrap().node(owner).unwrap().pos, [704.0, 800.0]);
-        materialcraft_ui_egui::menus::invoke(harness.state_mut(), &context, "edit.undo");
+        add_material_ui_egui::menus::invoke(harness.state_mut(), &context, "edit.undo");
         settle(&mut harness, 2);
         assert_eq!(harness.state().session.pkg, original);
         let snap = harness.state().ui.prefs.snap_to_grid;
@@ -1485,7 +1482,7 @@ fn embedded_function_toolbar_and_panels_share_the_active_target() {
         settle(&mut harness, 2);
         assert_eq!(harness.state().ui.prefs.snap_to_grid, !snap);
         assert!(harness.query_all(By::new().label("Get Float")).next().is_some());
-        assert!(materialcraft_ui_egui::properties::title(harness.state()).starts_with("Float"));
+        assert!(add_material_ui_egui::properties::title(harness.state()).starts_with("Float"));
         let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").unwrap());
         std::fs::create_dir_all(&directory).unwrap();
         save(&mut harness, &directory, &format!("{definition}-inline-function"));
@@ -1498,7 +1495,7 @@ fn embedded_function_toolbar_and_panels_share_the_active_target() {
             double_click(&mut harness, position);
 
             assert!(target.current(&harness.state().session).unwrap().nodes.iter().any(|node| node.op == operation));
-            materialcraft_ui_egui::menus::invoke(harness.state_mut(), &context, "edit.undo");
+            add_material_ui_egui::menus::invoke(harness.state_mut(), &context, "edit.undo");
             settle(&mut harness, 2);
             assert_eq!(harness.state().session.pkg, original);
         }
@@ -1513,7 +1510,7 @@ fn embedded_function_toolbar_and_panels_share_the_active_target() {
         }
         let labels: Vec<_> =
             target.available_operations(&harness.state().session).filter(|operation| operation.id != "passthrough").map(|operation| operation.label).collect();
-        assert_eq!(labels.len(), materialcraft_engine::nodes::function::FUNCTIONS.iter().filter(|operation| operation.id != "passthrough").count());
+        assert_eq!(labels.len(), add_material_engine::nodes::function::FUNCTIONS.iter().filter(|operation| operation.id != "passthrough").count());
         assert!(harness.query(query("Dot")).is_none());
         save(&mut harness, &directory, &format!("{definition}-node-menu"));
         assert_node_menu_order(&harness, &labels);
@@ -1531,9 +1528,9 @@ fn embedded_function_toolbar_and_panels_share_the_active_target() {
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn material_assignment_previews_outputs_and_survives_function_editing() {
-    use materialcraft_engine::core::NodeId;
+    use add_material_engine::core::NodeId;
 
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
     app.session.preview_size = Some(64);
     app.ui.prefs.preview_size = 64;
     let source =
@@ -1587,7 +1584,7 @@ fn material_assignment_previews_outputs_and_survives_function_editing() {
     let color = maps[0].1.get(0, 0, false);
 
     assert!(color.into_iter().zip([0.02, 0.04, 0.8, 1.0]).all(|(actual, expected)| (actual - expected).abs() <= 1.0 / 255.0));
-    assert_eq!(harness.state().session.material_preview.channels[&materialcraft_engine::core::MaterialChannel::BaseColor].node, NodeId(output));
+    assert_eq!(harness.state().session.material_preview.channels[&add_material_engine::core::MaterialChannel::BaseColor].node, NodeId(output));
 
     save(&mut harness, &directory, "material-retained-in-function");
 }
@@ -1595,9 +1592,9 @@ fn material_assignment_previews_outputs_and_survives_function_editing() {
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn explorer_inputs_and_graph_drop_share_labels_and_material_assignment() {
-    use materialcraft_engine::core::{ComponentUsage, MaterialChannel, NodeId};
+    use add_material_engine::core::{ComponentUsage, MaterialChannel, NodeId};
 
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
     app.session.pkg.graphs[0].name = "Atomic_sample".into();
     app.ui.prefs.preview_size = 64;
     let mut inputs = Vec::new();
@@ -1634,9 +1631,9 @@ fn explorer_inputs_and_graph_drop_share_labels_and_material_assignment() {
         assert!(harness.query_all(By::new().label("Identifier")).next().is_some());
 
         let before = harness.state().session.graph().unwrap().node(id).unwrap().clone();
-        let default = &materialcraft_engine::nodes::find(&before.def).unwrap().param("usage").unwrap().default;
+        let default = &add_material_engine::nodes::find(&before.def).unwrap().param("usage").unwrap().default;
 
-        assert_eq!(before.params.get("usage").unwrap_or(default), &materialcraft_engine::core::Value::Enum(ComponentUsage::ANY_INDEX));
+        assert_eq!(before.params.get("usage").unwrap_or(default), &add_material_engine::core::Value::Enum(ComponentUsage::ANY_INDEX));
 
         harness.get(By::new().role(egui::accesskit::Role::ComboBox).label("Component Usage")).click();
         settle(&mut harness, 2);
@@ -1645,7 +1642,7 @@ fn explorer_inputs_and_graph_drop_share_labels_and_material_assignment() {
         harness.get_by_label("Base color").click();
         settle(&mut harness, 2);
 
-        assert_eq!(harness.state().session.graph().unwrap().node(id).unwrap().params.get("usage"), Some(&materialcraft_engine::core::Value::Enum(0)));
+        assert_eq!(harness.state().session.graph().unwrap().node(id).unwrap().params.get("usage"), Some(&add_material_engine::core::Value::Enum(0)));
 
         save(&mut harness, &directory, &format!("component-usage-{}", before.def));
         harness.state_mut().run("edit.undo", json!({})).unwrap();
@@ -1663,7 +1660,7 @@ fn explorer_inputs_and_graph_drop_share_labels_and_material_assignment() {
     settle(&mut harness, 3);
     let node = harness.state().session.graph().unwrap().node(NodeId(output)).unwrap();
 
-    assert_eq!(materialcraft_engine::eval::output_usage(node), "glossiness");
+    assert_eq!(add_material_engine::eval::output_usage(node), "glossiness");
 
     harness.state_mut().run("graph.node.param", json!({"id": output, "param": "usage", "value": ComponentUsage::index("diffuse")})).unwrap();
 
@@ -1692,7 +1689,7 @@ fn explorer_inputs_and_graph_drop_share_labels_and_material_assignment() {
     // Process the queued release before testing a frame that may already show the hover preview
     harness.step();
 
-    let has_expected_material = |harness: &Harness<'static, MaterialCraftApp>| {
+    let has_expected_material = |harness: &Harness<'static, AddMaterialApp>| {
         harness
             .state()
             .view3d
@@ -1721,14 +1718,14 @@ fn explorer_inputs_and_graph_drop_share_labels_and_material_assignment() {
 #[test]
 #[ignore = "requires an offscreen GPU"]
 fn library_cache_preferences() {
-    let app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+    let app = AddMaterialApp::headless(add_material_engine::sample_session(), UiState::default());
     let mut h = harness(app, 1100.0, 850.0);
     settle(&mut h, 4);
     h.state_mut().ui.windows.preferences = true;
     settle(&mut h, 4);
 
     // The dock has a Library tab too, so the page is chosen directly
-    h.state_mut().ui.preferences.page = materialcraft_ui_egui::preferences::PreferencesPage::Library;
+    h.state_mut().ui.preferences.page = add_material_ui_egui::preferences::PreferencesPage::Library;
     settle(&mut h, 4);
 
     assert!(h.query_all(By::new().label("Disk limit (MiB, 0 = off)")).next().is_some());

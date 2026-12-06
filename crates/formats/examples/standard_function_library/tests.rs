@@ -1,5 +1,5 @@
-use materialcraft_core::{FunctionGraph, Graph, Package, Value};
-use materialcraft_formats::sbs::{read_sbs, write_sbs};
+use add_material_core::{FunctionGraph, Graph, Package, Value};
+use add_material_formats::sbs::{read_sbs, write_sbs};
 
 #[test]
 fn conversion_preserves_function_bodies_and_replaces_presentation_metadata() {

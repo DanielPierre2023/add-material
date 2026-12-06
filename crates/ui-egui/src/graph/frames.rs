@@ -1,21 +1,21 @@
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
+use add_material_engine::core::NodeId;
 use egui::{Pos2, Rect, vec2};
-use materialcraft_engine::core::NodeId;
 
 /// The whole app in an offscreen egui context, driven one frame at a time
 pub(super) struct Frames {
     pub(super) ctx: egui::Context,
-    pub(super) app: MaterialCraftApp,
+    pub(super) app: AddMaterialApp,
     pub(super) time: f64,
     pub(super) canvas_text: Vec<String>,
 }
 
 impl Frames {
     /// `session` after a few frames, so the canvas is laid out
-    pub(super) fn new(session: materialcraft_engine::Session) -> Frames {
+    pub(super) fn new(session: add_material_engine::Session) -> Frames {
         let ctx = egui::Context::default();
         crate::framework::install_headless(&ctx);
-        let mut f = Frames { ctx, app: MaterialCraftApp::headless(session, crate::UiState::default()), time: 0.0, canvas_text: Vec::new() };
+        let mut f = Frames { ctx, app: AddMaterialApp::headless(session, crate::UiState::default()), time: 0.0, canvas_text: Vec::new() };
         for _ in 0..3 {
             f.run(Vec::new(), egui::Modifiers::NONE);
         }

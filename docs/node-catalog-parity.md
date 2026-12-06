@@ -1,6 +1,6 @@
 # Node catalog status
 
-MaterialCraft is a clean-room implementation. This page summarizes available catalogs,
+ADD Material is a clean-room implementation. This page summarizes available catalogs,
 implemented corrections and remaining compatibility work.
 
 ## Inventory
@@ -33,7 +33,7 @@ require separate verification; the 954 loaded package function bodies remain unt
   Text/SVG backgrounds are covered in [atomic node corrections](atomic-parity-improvements.md).
 
 Regression coverage lives in the nodes, formats and eval test suites. These tests execute
-MaterialCraft code and use original procedural fixtures.
+ADD Material code and use original procedural fixtures.
 
 ## Remaining work
 

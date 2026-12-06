@@ -1,14 +1,14 @@
 //! The Nightly profile's private data root, selected once by the desktop app after the Launcher
 //! protocol validated it. Stable leaves it unset, so every path below keeps its old resolution.
 //!
-//! The app crate owns the launch profile (`apps/materialcraft/src/launch_profile.rs`); this module
+//! The app crate owns the launch profile (`apps/add-material/src/launch_profile.rs`); this module
 //! only remembers the validated folder for the libraries that write beside the user's settings.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 /// The folder inside the root that holds crash-recovery copies (the stable app uses
-/// `Documents/MaterialCraft/autosave` for the same files).
+/// `Documents/ADD Material/autosave` for the same files).
 pub const RECOVERY: &str = "Recovery";
 
 static ROOT: OnceLock<PathBuf> = OnceLock::new();

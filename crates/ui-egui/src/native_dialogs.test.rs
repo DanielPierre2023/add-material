@@ -3,8 +3,8 @@ use crate::UiState;
 use crate::unsaved::Guarded;
 use craft_dialogs::Request;
 
-fn app() -> MaterialCraftApp {
-    MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default())
+fn app() -> AddMaterialApp {
+    AddMaterialApp::headless(add_material_engine::sample_session(), UiState::default())
 }
 
 #[test]
@@ -23,7 +23,7 @@ fn exported_log_keeps_events_and_strips_raw_document_details() {
 }
 
 /// Answer every queued dialog with `answer` and collect what was asked
-fn answer_all(app: &mut MaterialCraftApp, answer: impl Fn() -> Answer + 'static) -> Vec<Request> {
+fn answer_all(app: &mut AddMaterialApp, answer: impl Fn() -> Answer + 'static) -> Vec<Request> {
     let asked = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
     let log = asked.clone();
     app.dialogs.set_override(Some(Box::new(move |request: &Request| {
@@ -65,7 +65,7 @@ fn archive_save_dialog_keeps_the_mcraft_default() {
 
         let Some(Request::File(dialog)) = asked.first() else { panic!("{asked:?}") };
         assert_eq!(dialog.file_name.as_deref(), Some(format!("{}.mcraft", app.session.pkg.name).as_str()));
-        assert_eq!(dialog.filters.first(), Some(&craft_dialogs::Filter::new("MaterialCraft Project (*.mcraft)", &["mcraft"])));
+        assert_eq!(dialog.filters.first(), Some(&craft_dialogs::Filter::new("ADD Material Project (*.mcraft)", &["mcraft"])));
     }
 }
 
@@ -218,7 +218,7 @@ fn save_goes_straight_to_a_path_the_package_has() {
     std::fs::remove_file(path).ok();
 }
 
-fn modified_app_asking_to_quit() -> MaterialCraftApp {
+fn modified_app_asking_to_quit() -> AddMaterialApp {
     let mut app = app();
     app.session.modified = true;
     app.session.path = None;
@@ -227,7 +227,7 @@ fn modified_app_asking_to_quit() -> MaterialCraftApp {
     app
 }
 
-fn answer_prompt_with_save(app: &mut MaterialCraftApp) {
+fn answer_prompt_with_save(app: &mut AddMaterialApp) {
     let step = crate::unsaved::answer(&mut app.ui.windows.unsaved, crate::unsaved::Choice::Save);
     let crate::unsaved::Step::Save(action) = step else { panic!("{step:?}") };
     crate::unsaved::save_then(app, &egui::Context::default(), action);
@@ -294,8 +294,8 @@ fn export_material_opens_the_export_window_on_the_mcmat_tab() {
 }
 
 fn png(name: &str) -> std::path::PathBuf {
-    use materialcraft_engine::formats::{Depth, encode};
-    let image = Image::filled(4, 4, materialcraft_engine::image::Kind::Gray, [0.7; 4]);
+    use add_material_engine::formats::{Depth, encode};
+    let image = Image::filled(4, 4, add_material_engine::image::Kind::Gray, [0.7; 4]);
     let path = temp(name);
     std::fs::write(&path, encode(&image, "png", Depth::U16, false).unwrap()).unwrap();
     path
@@ -347,15 +347,15 @@ fn render_dialog_exports_the_frame_captured_before_a_scene_change() {
 #[test]
 fn geometry_dialog_exports_the_mesh_captured_before_a_scene_change() {
     let mut app = app();
-    let mesh = std::sync::Arc::new(materialcraft_engine::geom::primitives::cube(1.0));
+    let mesh = std::sync::Arc::new(add_material_engine::geom::primitives::cube(1.0));
     let path = temp("captured-mesh.obj");
     ask(&mut app, FileDialog::save(), Then::ExportGeometry(mesh.clone()));
-    app.session.custom_mesh = Some(("newer".into(), std::sync::Arc::new(materialcraft_engine::geom::primitives::sphere(1.0, 8, 4))));
+    app.session.custom_mesh = Some(("newer".into(), std::sync::Arc::new(add_material_engine::geom::primitives::sphere(1.0, 8, 4))));
 
     let target = path.clone();
     answer_all(&mut app, move || Answer::Paths(vec![target.clone()]));
 
-    assert_eq!(std::fs::read_to_string(&path).unwrap(), materialcraft_engine::formats::mesh::obj_text(&mesh).unwrap());
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), add_material_engine::formats::mesh::obj_text(&mesh).unwrap());
     assert_eq!(std::sync::Arc::strong_count(&mesh), 1, "the answered dialog retained the mesh");
     assert!(app.session.finish_display_handoff().is_none());
     std::fs::remove_file(path).unwrap();
@@ -371,11 +371,11 @@ fn export_dialogs_keep_native_non_utf8_destinations() {
         let filename: Vec<u8> = format!("mc-export-{}-{geometry}-", std::process::id()).into_bytes().into_iter().chain([0xff]).collect();
         let path = std::env::temp_dir().join(std::ffi::OsString::from_vec(filename));
         if geometry {
-            let mesh = std::sync::Arc::new(materialcraft_engine::geom::primitives::cube(1.0));
+            let mesh = std::sync::Arc::new(add_material_engine::geom::primitives::cube(1.0));
             ask(&mut app, FileDialog::save(), Then::ExportGeometry(mesh.clone()));
             let target = path.clone();
             answer_all(&mut app, move || Answer::Paths(vec![target.clone()]));
-            assert_eq!(std::fs::read_to_string(&path).unwrap(), materialcraft_engine::formats::mesh::obj_text(&mesh).unwrap());
+            assert_eq!(std::fs::read_to_string(&path).unwrap(), add_material_engine::formats::mesh::obj_text(&mesh).unwrap());
         } else {
             ask(&mut app, FileDialog::save(), Then::SaveRender(Box::new((1, 1, std::sync::Arc::new(vec![5, 19, 77, 255])))));
             let target = path.clone();
@@ -397,7 +397,7 @@ fn the_2d_views_image_is_written_to_the_picked_file() {
         let asked = answer_all(&mut app, move || Answer::Paths(vec![target.clone()]));
         let Some(Request::File(dialog)) = asked.first() else { panic!("{asked:?}") };
         assert!(dialog.file_name.as_deref().is_some_and(|name| name.ends_with(".png")));
-        assert!(materialcraft_engine::formats::decode(&std::fs::read(&path).unwrap(), false).is_ok(), "{ext}");
+        assert!(add_material_engine::formats::decode(&std::fs::read(&path).unwrap(), false).is_ok(), "{ext}");
         std::fs::remove_file(path).ok();
     }
 }

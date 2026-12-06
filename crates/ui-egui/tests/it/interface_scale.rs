@@ -1,23 +1,23 @@
 //! Changing interface scale must not move its slider under a held pointer.
+use add_material_ui_egui::{AddMaterialApp, UiState};
 use egui::{Event, Modifiers, PointerButton, Pos2, Rect, pos2, vec2};
 use egui_kittest::{
     Harness,
     kittest::{By, Queryable},
 };
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
 
-fn harness(scale: f32, render: bool) -> Harness<'static, MaterialCraftApp> {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+fn harness(scale: f32, render: bool) -> Harness<'static, AddMaterialApp> {
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
     app.ui.windows.preferences = true;
     app.ui.prefs.ui_scale = scale;
     let builder = Harness::builder()
-        .with_context_setup(materialcraft_ui_egui::framework::install_headless)
+        .with_context_setup(add_material_ui_egui::framework::install_headless)
         .with_size(vec2(1600.0, 960.0))
         .with_pixels_per_point(1.0)
         .with_step_dt(1.0 / 60.0);
     let builder = if render { builder.wgpu() } else { builder };
     let mut h = builder.build_ui_state(
-        |ui, app: &mut MaterialCraftApp| {
+        |ui, app: &mut AddMaterialApp| {
             app.step(&ui.ctx().clone());
             app.draw(ui);
         },
@@ -28,7 +28,7 @@ fn harness(scale: f32, render: bool) -> Harness<'static, MaterialCraftApp> {
 }
 
 // Keep the physical window and pointer fixed, just as a native window does when zoom changes.
-fn point(h: &mut Harness<'static, MaterialCraftApp>, physical: Pos2, pressed: Option<bool>) {
+fn point(h: &mut Harness<'static, AddMaterialApp>, physical: Pos2, pressed: Option<bool>) {
     let zoom = h.ctx.zoom_factor();
     let pos = physical / zoom;
     h.input_mut().screen_rect = Some(Rect::from_min_size(Pos2::ZERO, vec2(1600.0, 960.0) / zoom));
@@ -39,7 +39,7 @@ fn point(h: &mut Harness<'static, MaterialCraftApp>, physical: Pos2, pressed: Op
     h.step();
 }
 
-fn drag_scale(h: &mut Harness<'static, MaterialCraftApp>, fraction: f32) {
+fn drag_scale(h: &mut Harness<'static, AddMaterialApp>, fraction: f32) {
     let initial = h.ctx.zoom_factor();
     let track = h.get(By::new().role(egui::accesskit::Role::Slider).label("Interface scale")).rect();
     let start = track.center() * initial;

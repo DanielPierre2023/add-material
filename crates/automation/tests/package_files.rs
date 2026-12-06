@@ -1,5 +1,5 @@
-use materialcraft_automation::{AuthorizedWorkspace, Filesystem, Headless};
-use materialcraft_engine::{Session, core::Package};
+use add_material_automation::{AuthorizedWorkspace, Filesystem, Headless};
+use add_material_engine::{Session, core::Package};
 use serde_json::json;
 
 #[test]
@@ -87,8 +87,8 @@ fn both_formats_save_and_reopen_using_separate_workspace_capabilities() {
 
 #[test]
 fn scoped_publication_resolves_linked_graphs_and_images_using_the_granted_read_root() {
-    use materialcraft_engine::core::{Graph, GraphInstance, GraphPort, Resource, ResourceBytes, Value};
-    use materialcraft_engine::{formats, image};
+    use add_material_engine::core::{Graph, GraphInstance, GraphPort, Resource, ResourceBytes, Value};
+    use add_material_engine::{formats, image};
 
     let directory = tempfile::tempdir().unwrap();
     let dir = directory.path();

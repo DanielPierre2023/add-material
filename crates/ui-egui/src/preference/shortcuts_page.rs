@@ -1,12 +1,12 @@
 //! Preferences ▸ Shortcuts: keys that add an atomic node or a graph item under the pointer
 
+use add_material_engine::node_library::LibraryItem;
 use craft_keymap::Key;
 use egui::{RichText, Ui};
 use egui_phosphor::regular as icon;
-use materialcraft_engine::node_library::LibraryItem;
 
 use super::heading;
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::theme::Tokens;
 
@@ -15,7 +15,7 @@ const ICON_SIDE: f32 = 22.0;
 const LABEL_WIDTH: f32 = 260.0;
 const FIELD_WIDTH: f32 = 220.0;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     let tokens = Tokens::get(ui.ctx());
     ui.horizontal(|ui| {
         heading(ui, "Node creation shortcuts");
@@ -85,7 +85,7 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// The button that shows an entry's shortcut and, clicked, waits for new keys
-fn field(app: &mut MaterialCraftApp, ui: &mut Ui, entry: &str, label: &str) {
+fn field(app: &mut AddMaterialApp, ui: &mut Ui, entry: &str, label: &str) {
     let waiting = app.ui.preferences.capturing.as_deref() == Some(entry);
     let text = if waiting {
         tr("Press keys, Backspace to clear, Esc to cancel").to_string()
@@ -105,10 +105,10 @@ fn field(app: &mut MaterialCraftApp, ui: &mut Ui, entry: &str, label: &str) {
 }
 
 /// While a field waits, the next key press with its modifiers becomes that entry's shortcut
-fn capture(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn capture(app: &mut AddMaterialApp, ui: &mut Ui) {
     let Some(entry) = app.ui.preferences.capturing.clone() else { return };
 
-    // A plain Escape cancels the wait; with no field of MaterialCraft's focused it is the window's cancel
+    // A plain Escape cancels the wait; with no field of ADD Material's focused it is the window's cancel
     if crate::framework::take_window_cancel(ui.ctx()) {
         app.ui.preferences.capturing = None;
         return;

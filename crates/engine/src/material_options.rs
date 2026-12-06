@@ -1,6 +1,6 @@
+use add_material_core::{BaseParameter, Graph, SizeMode, Value};
+use add_material_eval::{Cooked, Options};
 use craft_texture::Image;
-use materialcraft_core::{BaseParameter, Graph, SizeMode, Value};
-use materialcraft_eval::{Cooked, Options};
 use serde_json::Value as J;
 use std::{borrow::Cow, collections::BTreeMap};
 
@@ -50,10 +50,10 @@ impl MaterialOptions {
                     graph.input_images_linear.contains(id)
                 } else {
                     let usage = if input.usage == "any" { id } else { &input.usage };
-                    !materialcraft_formats::material::srgb_usage(usage)
+                    !add_material_formats::material::srgb_usage(usage)
                 };
                 let path = path.as_str().ok_or_else(|| invalid(format!("inputs.{id} must be an image path")))?;
-                let image = materialcraft_formats::decode(&read(path)?, linear)?;
+                let image = add_material_formats::decode(&read(path)?, linear)?;
                 remaining = remaining.checked_sub(std::mem::size_of_val(image.data())).ok_or_else(|| invalid("decoded image inputs exceed 1 GiB".into()))?;
                 options.inputs.insert(id.clone(), image);
             }
@@ -68,7 +68,7 @@ impl MaterialOptions {
             .nodes
             .iter()
             .filter(|node| node.def == "output")
-            .filter(|node| selected.is_none_or(|ids| ids.contains(&materialcraft_eval::identifier(node))))
+            .filter(|node| selected.is_none_or(|ids| ids.contains(&add_material_eval::identifier(node))))
             .map(|node| node.id)
             .collect();
         let mut package = Cow::Borrowed(&session.pkg);
@@ -92,7 +92,7 @@ impl MaterialOptions {
         options.inputs.clone_from(&self.inputs);
         options.overrides.clone_from(&self.values);
 
-        let cooked = materialcraft_eval::cook(&package, index, &options, &session.cache);
+        let cooked = add_material_eval::cook(&package, index, &options, &session.cache);
         if let Some((id, error)) = cooked.nodes.iter().find_map(|(id, r)| Some((id, r.error.as_ref()?))) {
             return Err(bad("material.cook", format!("graph `{}`, node {}: {error}", graph.sbs_path(), id.0)));
         }

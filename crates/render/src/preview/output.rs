@@ -1,4 +1,4 @@
-use materialcraft_geom::view::Shader;
+use add_material_geom::view::Shader;
 
 use super::Settings;
 

@@ -1,6 +1,6 @@
 //! Preserve typed graph inputs, including unconnected inputs, when localizing graph references.
 use super::xml::{child_element, child_value, children_named, xml_escape};
-use materialcraft_core::GraphPort;
+use add_material_core::GraphPort;
 use roxmltree::Node;
 use std::{collections::BTreeSet, fmt::Write};
 

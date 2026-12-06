@@ -1,14 +1,14 @@
 use super::*;
-use materialcraft_engine::core::NodeId;
+use add_material_engine::core::NodeId;
 use serde_json::json;
 
 /// Create a headless material editor for library interactions.
-fn app() -> MaterialCraftApp {
-    MaterialCraftApp::headless(materialcraft_engine::new_session(), crate::UiState::default())
+fn app() -> AddMaterialApp {
+    AddMaterialApp::headless(add_material_engine::new_session(), crate::UiState::default())
 }
 
 /// Collect labels visible under the current library filter.
-fn labels(app: &MaterialCraftApp) -> Vec<String> {
+fn labels(app: &AddMaterialApp) -> Vec<String> {
     let entries = app.session.library_entries();
     visible(app, &entries, &LibraryTarget::of(app)).into_iter().map(|entry| entry.label.clone()).collect()
 }
@@ -25,7 +25,7 @@ fn catalog_hits_share_entries_and_replaced_packages_release_them() {
         let previous = Arc::downgrade(&catalog);
         drop(catalog);
 
-        app.session.pkg.dependencies.insert(path.into(), Arc::new(materialcraft_engine::core::Package::new(name)));
+        app.session.pkg.dependencies.insert(path.into(), Arc::new(add_material_engine::core::Package::new(name)));
         let replacement = entries(&app, &context);
 
         assert!(previous.upgrade().is_none());
@@ -42,7 +42,7 @@ fn catalog_hits_share_entries_and_replaced_packages_release_them() {
 #[test]
 fn open_package_graphs_are_explorer_resources_not_library_entries() {
     let mut app = app();
-    let mut graph = materialcraft_engine::core::Graph::new("Reusable source");
+    let mut graph = add_material_engine::core::Graph::new("Reusable source");
     graph.add_node("output", [0.0; 2]);
     app.session.pkg.graphs.push(graph);
     app.ui.library_search = "Reusable source".into();

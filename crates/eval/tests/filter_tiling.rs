@@ -1,6 +1,6 @@
+use add_material_core::{Graph, OutputFormat, Package, ParameterInheritance, Value};
+use add_material_eval::{Cache, Options, cook};
 use craft_texture::Image;
-use materialcraft_core::{Graph, OutputFormat, Package, ParameterInheritance, Value};
-use materialcraft_eval::{Cache, Options, cook};
 use std::sync::Mutex;
 
 #[test]

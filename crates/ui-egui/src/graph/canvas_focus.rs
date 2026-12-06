@@ -1,6 +1,6 @@
 //! The graph editor's canvas widget and its keyboard focus
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::framework::{canvas_id, focus_canvas, focused_widget, host_canvas, overlay_open};
 use crate::shell::modality::Modality;
 use egui::{Id, PointerButton, Popup, Rect, Response, Sense, SetOpenCommand, Ui, Vec2};
@@ -10,7 +10,7 @@ use egui::{Id, PointerButton, Popup, Rect, Response, Sense, SetOpenCommand, Ui, 
 const FOCUS_PASSES: u8 = 3;
 
 /// Allocate and draw the canvas widget: every editor (material, function, FX-Map) draws the one that has the focus
-pub(crate) fn allocate(app: &MaterialCraftApp, ui: &mut Ui, size: Vec2) -> (Rect, Response) {
+pub(crate) fn allocate(app: &AddMaterialApp, ui: &mut Ui, size: Vec2) -> (Rect, Response) {
     let (_, rect) = ui.allocate_space(size);
     let response = ui.interact(rect, canvas_id(), Sense::click_and_drag());
     // Declared before the widgets on the canvas, for its place in Tab order
@@ -21,7 +21,7 @@ pub(crate) fn allocate(app: &MaterialCraftApp, ui: &mut Ui, size: Vec2) -> (Rect
 
 /// A press anywhere on the canvas gives it the keyboard focus. Real presses only: with the canvas focused, egui makes
 /// Enter and Space clicks of it.
-fn focus_on_press(app: &MaterialCraftApp, ui: &Ui, canvas: &Response) {
+fn focus_on_press(app: &AddMaterialApp, ui: &Ui, canvas: &Response) {
     let ctx = ui.ctx();
     if !ui.input(|input| input.pointer.any_pressed()) || !ui.rect_contains_pointer(canvas.rect) || Modality::capture(app, ctx).is_blocked() {
         return;
@@ -59,7 +59,7 @@ pub(crate) fn under_pointer(ui: &Ui, canvas: &Response, hovered: bool, search: I
 /// focus, and so does the canvas while nothing is focused and Tab opens its node search (`opens_search`). It waits for a
 /// dialog, menu or popup to close, and leaves the focus with a text field and, after [`FOCUS_PASSES`], with a widget
 /// of another window.
-pub(crate) fn settle(app: &mut MaterialCraftApp, ui: &Ui, opens_search: bool) {
+pub(crate) fn settle(app: &mut AddMaterialApp, ui: &Ui, opens_search: bool) {
     let ctx = ui.ctx();
     let opens_search = opens_search && app.ui.prefs.tab_opens_node_search && !Modality::capture(app, ctx).is_blocked();
     let shown = Some((app.session.document_id, app.session.graph, app.graph.annotation_target.clone()));

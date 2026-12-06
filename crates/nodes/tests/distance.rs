@@ -1,8 +1,8 @@
 use std::collections::BTreeMap;
 
+use add_material_core::Value;
+use add_material_nodes::{CookContext, find, resolve_params};
 use craft_texture::{Image, Kind};
-use materialcraft_core::Value;
-use materialcraft_nodes::{CookContext, find, resolve_params};
 
 fn cook(mask: Image, source: Option<Image>, tile: bool, combine: bool, distance: f32) -> Image {
     let def = find("distance").unwrap();
@@ -12,7 +12,7 @@ fn cook(mask: Image, source: Option<Image>, tile: bool, combine: bool, distance:
     let vars = BTreeMap::new();
     let resource = |_: &str| None;
     let ctx =
-        CookContext { format: materialcraft_core::OutputFormat::F32, w, h, seed: 0, tile, inputs: &inputs, params: &params, resource: &resource, vars: &vars };
+        CookContext { format: add_material_core::OutputFormat::F32, w, h, seed: 0, tile, inputs: &inputs, params: &params, resource: &resource, vars: &vars };
     (def.cook)(&ctx).unwrap().remove(0)
 }
 
