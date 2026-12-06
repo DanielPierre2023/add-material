@@ -1,12 +1,14 @@
-MaterialCraft app icon (materialcraft.svg, materialcraft-small.svg and every file derived from them in
-this directory: materialcraft-1024.png, materialcraft.icns, materialcraft.ico, hicolor/).
+ADD Material app icon (add-material.svg, add-material-small.svg and every file derived from them in this
+directory: the PNG renders, add-material.icns, add-material.ico, the add-material-nightly.* variants and hicolor/).
 
-Original artwork made for this project by the project owner and vectorised for MaterialCraft (no
-third-party material). Licensed like the rest of MaterialCraft, under either of
+The ADD brand mark with the MATERIAL label: original work by ADD Individual Solutions Ltd. The letters
+are outlines of glyphs from Fraunces ExtraBold (Copyright 2020 The Fraunces Project Authors,
+SIL Open Font License 1.1, which allows glyphs in artwork such as logos and icons); no font file
+is included. Licensed like the rest of ADD Material, under either of
 
   * Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
   * MIT license (https://opensource.org/licenses/MIT)
 
-at your option.
+at your option. The ADD name and mark are ADD Individual Solutions Ltd's.
 
 Regenerate the derived files with packaging/icons.sh.
