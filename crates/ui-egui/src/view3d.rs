@@ -1,4 +1,4 @@
-//! The 3D view: the assigned material channels on a mesh, rendered by `materialcraft-render`.
+//! The 3D view: the assigned material channels on a mesh, rendered by `add-material-render`.
 //! A menu bar (Scene, Materials, Lights, Camera, Environment, Display, Renderer), a strip of tool
 //! and display buttons, the picture with its helpers drawn over it, and a bar with the channels,
 //! the color space and the scene. The parts of the view (material, lights, camera, environment,
@@ -31,8 +31,8 @@ mod view3d_state;
 
 use std::hash::{DefaultHasher, Hash, Hasher};
 
+use add_material_engine::view_cmds::SCENES;
 use egui::{Color32, Rect, Sense, Ui, pos2, vec2};
-use materialcraft_engine::view_cmds::SCENES;
 use serde_json::json;
 
 pub use frame::SETTLE;
@@ -40,7 +40,7 @@ pub use subject::Subject;
 pub use tool::Tool;
 pub use view3d_state::View3dState;
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::theme::Tokens;
 
@@ -53,7 +53,7 @@ const MIN_PICTURE_WIDTH: f32 = 160.0;
 const SURROUND: Color32 = Color32::from_rgb(0x1b, 0x1c, 0x1e);
 
 /// The name of the shown mesh: a loaded mesh's file name, else the built-in scene's label
-pub fn scene_label(app: &MaterialCraftApp) -> String {
+pub fn scene_label(app: &AddMaterialApp) -> String {
     let id = &app.session.view3d.scene;
     if id == "custom"
         && let Some((name, _)) = &app.session.custom_mesh
@@ -65,7 +65,7 @@ pub fn scene_label(app: &MaterialCraftApp) -> String {
 }
 
 /// What the Properties panel shows besides the 3D view: when it changes, the panel goes back to it
-fn panel_context(app: &MaterialCraftApp) -> u64 {
+fn panel_context(app: &AddMaterialApp) -> u64 {
     let mut hasher = DefaultHasher::new();
     let session = &app.session;
     (session.document_id, session.graph, &session.selection, app.graph.inspected_node, &app.inspected_folder).hash(&mut hasher);
@@ -77,24 +77,24 @@ fn panel_context(app: &MaterialCraftApp) -> u64 {
 }
 
 /// Show a part of the 3D view in the Properties panel, until something else is selected
-pub(crate) fn inspect(app: &mut MaterialCraftApp, subject: Subject) {
+pub(crate) fn inspect(app: &mut AddMaterialApp, subject: Subject) {
     app.view3d.inspected = Some((subject, panel_context(app)));
     app.ui.dock.focus(crate::docking::Panel::Properties);
 }
 
 /// The part of the 3D view the Properties panel shows, if it still shows one
-pub(crate) fn inspected(app: &MaterialCraftApp) -> Option<Subject> {
+pub(crate) fn inspected(app: &AddMaterialApp) -> Option<Subject> {
     let (subject, context) = app.view3d.inspected?;
     (context == panel_context(app)).then_some(subject)
 }
 
-pub(crate) fn clear_stale_inspection(app: &mut MaterialCraftApp) {
+pub(crate) fn clear_stale_inspection(app: &mut AddMaterialApp) {
     if app.view3d.inspected.is_some_and(|(_, context)| context != panel_context(app)) {
         app.view3d.inspected = None;
     }
 }
 
-pub(super) fn frame_view(app: &mut MaterialCraftApp) {
+pub(super) fn frame_view(app: &mut AddMaterialApp) {
     let view = &app.session.view3d;
     let [width, height] = if view.override_resolution && !view.viewport_resolution {
         view.render_resolution
@@ -106,14 +106,14 @@ pub(super) fn frame_view(app: &mut MaterialCraftApp) {
 }
 
 /// Make the current view the one a reset and a new document start from, now and after a restart
-fn save_default(app: &mut MaterialCraftApp) {
+fn save_default(app: &mut AddMaterialApp) {
     if app.run("view.3d.saveDefault", json!({})).is_some() {
         app.ui.prefs.default_view3d = app.session.default_view3d.clone();
         app.toast(tr("Saved as the default 3D view"), false);
     }
 }
 
-pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     let panel = ui.max_rect();
     menus::show(app, ui);
     tool_strip::show(app, ui);
@@ -141,7 +141,7 @@ pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// The picture: the rendered frame, what is drawn over it, and the gestures on it
-fn viewport(app: &mut MaterialCraftApp, ui: &mut Ui, rect: Rect) {
+fn viewport(app: &mut AddMaterialApp, ui: &mut Ui, rect: Rect) {
     let tokens = Tokens::get(ui.ctx());
     let response = ui.allocate_rect(rect, Sense::click_and_drag());
     crate::widgets::name(&response, egui::Role::Image, "3D view");
@@ -187,11 +187,11 @@ fn viewport(app: &mut MaterialCraftApp, ui: &mut Ui, rect: Rect) {
 #[cfg(test)]
 mod inspection_tests {
     use super::*;
-    use materialcraft_engine::core::NodeId;
+    use add_material_engine::core::NodeId;
 
     #[test]
     fn another_selection_discards_the_previous_3d_inspection() {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), crate::UiState::default());
+        let mut app = AddMaterialApp::headless(add_material_engine::sample_session(), crate::UiState::default());
         inspect(&mut app, Subject::Camera);
 
         let previous = app.session.selection.clone();
@@ -204,7 +204,7 @@ mod inspection_tests {
 
     #[test]
     fn pattern_selection_discards_the_previous_3d_inspection() {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), crate::UiState::default());
+        let mut app = AddMaterialApp::headless(add_material_engine::sample_session(), crate::UiState::default());
         app.pattern_editor = Some(crate::pattern::PatternEditor::new(app.session.graph, NodeId(0)));
         inspect(&mut app, Subject::Camera);
         assert_eq!(inspected(&app), Some(Subject::Camera));

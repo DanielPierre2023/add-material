@@ -19,7 +19,7 @@ use egui::{Margin, Rect, Ui, vec2};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -78,7 +78,7 @@ impl Panel {
     }
 }
 
-/// The saved panel arrangement: craft-behavior's workspace over MaterialCraft's panels.
+/// The saved panel arrangement: craft-behavior's workspace over ADD Material's panels.
 pub type Workspace = craft_behavior::dock::Workspace<Panel>;
 
 /// The graph never moves, floats, closes or takes tabs; panels dock beside it.
@@ -285,7 +285,7 @@ struct DockSpecs {
 impl PanelSpecs<Panel> for DockSpecs {
     fn spec(&self, panel: &Panel) -> PanelSpec {
         let label = Panel::ALL.iter().position(|p| p == panel).and_then(|index| self.labels.get(index)).cloned().unwrap_or_default();
-        // Every panel body is MaterialCraft's own egui code: the dock runs it with the window's style.
+        // Every panel body is ADD Material's own egui code: the dock runs it with the window's style.
         let spec = PanelSpec::new(label).limits(limits(panel)).float_size(vec2(420.0, 320.0)).host_body();
         if *panel == Panel::Graph { spec.canvas() } else { spec }
     }
@@ -302,7 +302,7 @@ fn limits(panel: &Panel) -> SizeLimits {
 
 /// The tab name of `panel`: what it shows (the selection, the scene, the image) in the interface
 /// language.
-fn label(app: &MaterialCraftApp, panel: Panel) -> String {
+fn label(app: &AddMaterialApp, panel: Panel) -> String {
     match panel {
         Panel::Properties => crate::properties::title(app),
         Panel::Graph => app.session.graph().map(|g| format!("{} - {}", g.name, tr("Graph"))).unwrap_or_else(|_| tr("Graph").into()),
@@ -313,7 +313,7 @@ fn label(app: &MaterialCraftApp, panel: Panel) -> String {
 }
 
 /// Reads the tab names, moving the specs' revision only when one changed.
-fn refresh_specs(app: &mut MaterialCraftApp) {
+fn refresh_specs(app: &mut AddMaterialApp) {
     let labels: Vec<String> = Panel::ALL.iter().map(|panel| label(app, *panel)).collect();
     if app.docks.specs.labels != labels {
         app.docks.specs.labels = labels;
@@ -324,7 +324,7 @@ fn refresh_specs(app: &mut MaterialCraftApp) {
 // Drawing
 
 /// Draw the dock (graph and panels) into `ui`.
-pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     let ctx = ui.ctx().clone();
     refresh_specs(app);
     let shown = app.docks.shown(&app.ui.dock.workspace);
@@ -358,7 +358,7 @@ pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
 
 /// The panels' contents for the dock area.
 struct Panels<'a> {
-    app: &'a mut MaterialCraftApp,
+    app: &'a mut AddMaterialApp,
 }
 
 impl DockPanels<Panel> for Panels<'_> {
@@ -408,9 +408,9 @@ mod tests {
 
     #[test]
     fn floating_panels_stop_while_a_dialog_is_open() {
-        let mut app = crate::MaterialCraftApp::headless(materialcraft_engine::sample_session(), crate::UiState::default());
+        let mut app = crate::AddMaterialApp::headless(add_material_engine::sample_session(), crate::UiState::default());
         let ctx = egui::Context::default();
-        let modal = |app: &mut crate::MaterialCraftApp| app.frame_input(&ctx, Default::default(), 1.0).app_modal;
+        let modal = |app: &mut crate::AddMaterialApp| app.frame_input(&ctx, Default::default(), 1.0).app_modal;
 
         assert_eq!(modal(&mut app), None);
         app.ui.windows.unsaved = Some(crate::unsaved::Guarded::Quit);
@@ -422,7 +422,7 @@ mod tests {
 
     #[test]
     fn a_focused_panel_is_raised_for_one_frame() {
-        let mut app = crate::MaterialCraftApp::headless(materialcraft_engine::sample_session(), crate::UiState::default());
+        let mut app = crate::AddMaterialApp::headless(add_material_engine::sample_session(), crate::UiState::default());
         let ctx = egui::Context::default();
         crate::framework::install_headless(&ctx);
         app.ui.dock.focus(Panel::Properties);

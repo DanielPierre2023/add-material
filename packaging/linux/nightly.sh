@@ -13,19 +13,19 @@ done
 # shellcheck source=../nightly-common.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../nightly-common.sh"
 nightly_init linux "$ARCH" x86_64-unknown-linux-gnu
-OUTPUT="$DIST/materialcraft-$VERSION-linux-x86_64-nightly.tar.gz"
+OUTPUT="$DIST/add-material-$VERSION-linux-x86_64-nightly.tar.gz"
 [[ ! -e "$OUTPUT" && ! -L "$OUTPUT" ]] || nightly_die 'refusing to replace an existing nightly archive'
 nightly_build_gui
 STAGE="$NIGHTLY_WORK/stage"
 mkdir -p "$STAGE"
 # The standard layout: `<app>` is the launcher an unpacked tar starts, and `<app>-bin` the GUI it
 # hands the channel's own profile to, so a copy outside a package is isolated too.
-cp "$NIGHTLY_GUI" "$STAGE/materialcraft-bin"
-chmod 755 "$STAGE/materialcraft-bin"
-install -m 755 "$ROOT/packaging/linux/nightly-launch.sh" "$STAGE/materialcraft"
-NIGHTLY_ICON="$ROOT/assets/app-icon/materialcraft-nightly.png"
-[[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/ai.storyteller.materialcraft.png"
-cp "$NIGHTLY_ICON" "$STAGE/materialcraft-nightly.png"
+cp "$NIGHTLY_GUI" "$STAGE/add-material-bin"
+chmod 755 "$STAGE/add-material-bin"
+install -m 755 "$ROOT/packaging/linux/nightly-launch.sh" "$STAGE/add-material"
+NIGHTLY_ICON="$ROOT/assets/app-icon/add-material-nightly.png"
+[[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/com.addindividualsolutions.add-material.png"
+cp "$NIGHTLY_ICON" "$STAGE/add-material-nightly.png"
 nightly_copy_notices "$STAGE"
 # The private mktemp cwd is the helper authority root, not a CLI path parent.
 (cd "$NIGHTLY_WORK" && python3 "$ROOT/packaging/nightly-archive.py" linux stage archive.tar.gz)

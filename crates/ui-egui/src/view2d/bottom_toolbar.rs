@@ -4,7 +4,7 @@ use egui::Ui;
 use egui_phosphor::regular as icon;
 use serde_json::json;
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::state::ImageCamera;
 use crate::theme::Tokens;
@@ -16,7 +16,7 @@ const ZOOM_FIELD_WIDTH: f32 = 58.0;
 pub(super) const CHANNELS: [(&str, &str, egui::Key); 5] =
     [("rgba", "RGB", egui::Key::C), ("r", "Red", egui::Key::R), ("g", "Green", egui::Key::G), ("b", "Blue", egui::Key::B), ("a", "Alpha", egui::Key::A)];
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     let tokens = Tokens::get(ui.ctx());
     egui::Frame::NONE.fill(tokens.panel).inner_margin(egui::Margin::symmetric(6, 3)).show(ui, |ui| {
         ui.horizontal(|ui| {
@@ -36,13 +36,13 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// A toggle button for one boolean `view.2d` setting
-fn setting(app: &mut MaterialCraftApp, ui: &mut Ui, icon: &str, tooltip: &str, parameter: &str, on: bool) {
+fn setting(app: &mut AddMaterialApp, ui: &mut Ui, icon: &str, tooltip: &str, parameter: &str, on: bool) {
     if crate::widgets::icon_button(ui, icon, tr(tooltip), on, BUTTON_SIDE).clicked() {
         app.run("view.2d", json!({parameter: !on}));
     }
 }
 
-fn channel_menu(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn channel_menu(app: &mut AddMaterialApp, ui: &mut Ui) {
     let current = app.session.view2d.channel.clone();
     let label = CHANNELS.iter().find(|(id, ..)| *id == current).map_or("RGB", |(_, label, _)| label);
     let response = crate::widgets::chip(ui, &format!("{} {}", tr(label), icon::CARET_DOWN), current != "rgba").on_hover_text(tr("Channels shown"));
@@ -60,7 +60,7 @@ fn channel_menu(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// Right to left: the zoom lock, the zoom buttons around the zoom field, then the sizing toggles
-fn zoom_controls(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn zoom_controls(app: &mut AddMaterialApp, ui: &mut Ui) {
     let view = &app.session.view2d;
     let (maintain_zoom, physical_size, tiled) = (view.maintain_zoom, view.physical_size, view.tiled);
 

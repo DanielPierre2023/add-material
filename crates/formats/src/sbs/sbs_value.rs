@@ -1,7 +1,7 @@
 use super::type_code;
 use super::xml::{format_float, xml_escape};
+use add_material_core::Value;
 pub(super) use craft_sbs::value::{SbsValue, sbs_constant, sbs_constant_element};
-use materialcraft_core::Value;
 
 pub(super) fn to_param_value(like: &Value, value: &SbsValue, options: usize) -> Option<Value> {
     let f = |i| value.float(i);
@@ -82,7 +82,7 @@ pub(super) fn exposed_default(code: i64, value: Option<&SbsValue>) -> Value {
 }
 
 pub(super) fn exposed_type_code(value: &Value) -> i64 {
-    materialcraft_core::ValueType::of(value).map_or(type_code::FLOAT1, |kind| i64::from(kind as u32))
+    add_material_core::ValueType::of(value).map_or(type_code::FLOAT1, |kind| i64::from(kind as u32))
 }
 
 pub(super) fn constant_xml(value: &Value) -> Option<String> {

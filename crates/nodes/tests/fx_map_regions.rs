@@ -1,8 +1,8 @@
-use materialcraft_core::{PatternGraph, PatternNodeKind, Value};
-use materialcraft_nodes::{CookContext, find, resolve_params};
+use add_material_core::{PatternGraph, PatternNodeKind, Value};
+use add_material_nodes::{CookContext, find, resolve_params};
 use std::collections::BTreeMap;
 
-fn render(region: [f32; 4], tiling: [f32; 4], tile: bool) -> materialcraft_nodes::CookResult {
+fn render(region: [f32; 4], tiling: [f32; 4], tile: bool) -> add_material_nodes::CookResult {
     let mut graph = PatternGraph::with_root(PatternNodeKind::Quadrant);
     graph.nodes[0].parameters.insert("patterntype".into(), Value::Int(2));
     graph.nodes[0].parameters.insert("patternsize".into(), Value::Float2([0.5; 2]));
@@ -16,7 +16,7 @@ fn render(region: [f32; 4], tiling: [f32; 4], tile: bool) -> materialcraft_nodes
         ]),
     );
     (definition.cook)(&CookContext {
-        format: materialcraft_core::OutputFormat::F32,
+        format: add_material_core::OutputFormat::F32,
         w: 64,
         h: 64,
         seed: 0,

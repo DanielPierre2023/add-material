@@ -1,10 +1,10 @@
+use add_material_engine::core::NodeId;
 use egui::{Pos2, Ui};
-use materialcraft_engine::core::NodeId;
 use serde_json::{Value, json};
 
-use crate::{MaterialCraftApp, i18n::tr, menus};
+use crate::{AddMaterialApp, i18n::tr, menus};
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, at: Pos2, node: Option<NodeId>) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui, at: Pos2, node: Option<NodeId>) {
     if let Some(node) = node
         && app.session.selection.last() != Some(&node)
     {
@@ -61,15 +61,15 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, at: Pos2, node: Opti
     action(app, ui, "Next pin", "ui.graph.nextPin", Value::Null);
 }
 
-pub(super) fn add_nodes(app: &mut MaterialCraftApp, ui: &mut Ui, at: Pos2) {
-    let definitions = materialcraft_engine::nodes::catalog().iter().filter(|definition| definition.id != "dot");
+pub(super) fn add_nodes(app: &mut AddMaterialApp, ui: &mut Ui, at: Pos2) {
+    let definitions = add_material_engine::nodes::catalog().iter().filter(|definition| definition.id != "dot");
     let entries = definitions.map(|definition| (definition.id, definition.label, if definition.id == "output" { "Output" } else { definition.category }));
     if let Some(definition) = super::add_node_menu::show(app, ui, entries) {
         app.run("graph.node.add", json!({"def": definition, "at": [at.x, at.y], "snapToGrid": app.ui.prefs.snap_to_grid}));
     }
 }
 
-pub(super) fn outputs(app: &mut MaterialCraftApp, ui: &mut Ui, node: Option<NodeId>) {
+pub(super) fn outputs(app: &mut AddMaterialApp, ui: &mut Ui, node: Option<NodeId>) {
     let targets: Vec<_> = app
         .session
         .graph()
@@ -81,7 +81,7 @@ pub(super) fn outputs(app: &mut MaterialCraftApp, ui: &mut Ui, node: Option<Node
                 return vec![(node.id, 0, super::node_label(node))];
             }
 
-            materialcraft_engine::eval::ports(&app.session.pkg, graph, node)
+            add_material_engine::eval::ports(&app.session.pkg, graph, node)
                 .1
                 .into_iter()
                 .enumerate()
@@ -103,7 +103,7 @@ pub(super) fn outputs(app: &mut MaterialCraftApp, ui: &mut Ui, node: Option<Node
     });
 }
 
-pub(super) fn action(app: &mut MaterialCraftApp, ui: &mut Ui, label: &str, command: &str, parameters: Value) {
+pub(super) fn action(app: &mut AddMaterialApp, ui: &mut Ui, label: &str, command: &str, parameters: Value) {
     if super::edit_menu::button(ui, label, command, menus::enabled(app, command)) {
         if command.starts_with("ui.") || matches!(command, "file.save" | "graph.node.edit") {
             menus::invoke(app, ui.ctx(), command);

@@ -1,4 +1,4 @@
-use materialcraft_core::{Value, ValueType};
+use add_material_core::{Value, ValueType};
 
 use super::{EvaluationContext, FunctionScope};
 

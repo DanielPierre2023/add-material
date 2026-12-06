@@ -1,10 +1,10 @@
 use super::WireRef;
-use crate::{MaterialCraftApp, i18n::tr};
+use crate::{AddMaterialApp, i18n::tr};
 use egui::{Pos2, Ui};
 use egui_phosphor::regular as icon;
 use serde_json::json;
 
-pub(crate) fn edit(app: &mut MaterialCraftApp, wires: &mut Vec<WireRef>, target: Option<materialcraft_engine::SelectionTarget>, command: &str) -> bool {
+pub(crate) fn edit(app: &mut AddMaterialApp, wires: &mut Vec<WireRef>, target: Option<add_material_engine::SelectionTarget>, command: &str) -> bool {
     if wires.is_empty() || (command == "graph.wire.swap" && !can_swap(app, wires, target.as_ref())) {
         return false;
     }
@@ -15,32 +15,32 @@ pub(crate) fn edit(app: &mut MaterialCraftApp, wires: &mut Vec<WireRef>, target:
     true
 }
 
-fn parameters(app: &MaterialCraftApp, wires: &[WireRef], target: Option<&materialcraft_engine::SelectionTarget>) -> serde_json::Value {
+fn parameters(app: &AddMaterialApp, wires: &[WireRef], target: Option<&add_material_engine::SelectionTarget>) -> serde_json::Value {
     let mut parameters = json!({"graph": app.session.graph, "wires": wires.iter().map(|(to, port)| json!({"to": to.0, "toPort": port})).collect::<Vec<_>>()});
     match target {
-        Some(materialcraft_engine::SelectionTarget::Function(target)) => parameters["function"] = json!(target),
-        Some(materialcraft_engine::SelectionTarget::Pattern(owner)) => parameters["pattern"] = json!(owner.0),
+        Some(add_material_engine::SelectionTarget::Function(target)) => parameters["function"] = json!(target),
+        Some(add_material_engine::SelectionTarget::Pattern(owner)) => parameters["pattern"] = json!(owner.0),
         None => {}
     }
     parameters
 }
 
-fn can_swap(app: &MaterialCraftApp, wires: &[WireRef], target: Option<&materialcraft_engine::SelectionTarget>) -> bool {
-    wires.len() == 2 && materialcraft_engine::wire_swap::available(&app.session, &parameters(app, wires, target))
+fn can_swap(app: &AddMaterialApp, wires: &[WireRef], target: Option<&add_material_engine::SelectionTarget>) -> bool {
+    wires.len() == 2 && add_material_engine::wire_swap::available(&app.session, &parameters(app, wires, target))
 }
 
-fn invoke_selected(app: &mut MaterialCraftApp, command: &str) -> bool {
+fn invoke_selected(app: &mut AddMaterialApp, command: &str) -> bool {
     match super::editor_target::EditorTarget::resolve(app) {
         super::editor_target::EditorTarget::Function => {
             let Some(mut editor) = app.function_editor.take() else { return false };
-            let target = editor.command_target().map(materialcraft_engine::SelectionTarget::Function);
+            let target = editor.command_target().map(add_material_engine::SelectionTarget::Function);
             let handled = edit(app, &mut editor.selected_wires, target, command);
             app.function_editor = Some(editor);
             handled
         }
         super::editor_target::EditorTarget::Pattern => {
             let Some(mut editor) = app.pattern_editor.take() else { return false };
-            let target = Some(materialcraft_engine::SelectionTarget::Pattern(editor.node));
+            let target = Some(add_material_engine::SelectionTarget::Pattern(editor.node));
             let handled = edit(app, &mut editor.selected_wires, target, command);
             app.pattern_editor = Some(editor);
             handled
@@ -54,19 +54,19 @@ fn invoke_selected(app: &mut MaterialCraftApp, command: &str) -> bool {
     }
 }
 
-pub fn delete_selected_wires(app: &mut MaterialCraftApp) -> bool {
+pub fn delete_selected_wires(app: &mut AddMaterialApp) -> bool {
     invoke_selected(app, "graph.wire.delete")
 }
 
-pub fn swap_selected_wires(app: &mut MaterialCraftApp) -> bool {
+pub fn swap_selected_wires(app: &mut AddMaterialApp) -> bool {
     invoke_selected(app, "graph.wire.swap")
 }
 
-pub(crate) fn swap_button(app: &MaterialCraftApp, ui: &mut Ui, wires: &[WireRef], target: Option<&materialcraft_engine::SelectionTarget>) -> bool {
+pub(crate) fn swap_button(app: &AddMaterialApp, ui: &mut Ui, wires: &[WireRef], target: Option<&add_material_engine::SelectionTarget>) -> bool {
     can_swap(app, wires, target) && ui.add(egui::Button::new(tr("Swap links")).shortcut_text("X")).clicked()
 }
 
-pub(crate) fn enabled(app: &MaterialCraftApp, command: &str, wires: &[WireRef], target: Option<&materialcraft_engine::SelectionTarget>) -> Option<bool> {
+pub(crate) fn enabled(app: &AddMaterialApp, command: &str, wires: &[WireRef], target: Option<&add_material_engine::SelectionTarget>) -> Option<bool> {
     match command {
         "graph.wire.swap" => Some(can_swap(app, wires, target)),
         "graph.wire.delete" => Some(!wires.is_empty()),
@@ -75,7 +75,7 @@ pub(crate) fn enabled(app: &MaterialCraftApp, command: &str, wires: &[WireRef], 
     }
 }
 
-pub(crate) fn shortcuts(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+pub(crate) fn shortcuts(app: &mut AddMaterialApp, ctx: &egui::Context) {
     let count = match super::editor_target::EditorTarget::resolve(app) {
         super::editor_target::EditorTarget::Function => app.function_editor.as_ref().map_or(0, |editor| editor.selected_wires.len()),
         super::editor_target::EditorTarget::Pattern => app.pattern_editor.as_ref().map_or(0, |editor| editor.selected_wires.len()),
@@ -92,7 +92,7 @@ pub(crate) fn shortcuts(app: &mut MaterialCraftApp, ctx: &egui::Context) {
     }
 }
 
-pub(super) fn wire_menu(app: &mut MaterialCraftApp, ui: &mut Ui, (to, port): WireRef, at: Pos2) {
+pub(super) fn wire_menu(app: &mut AddMaterialApp, ui: &mut Ui, (to, port): WireRef, at: Pos2) {
     let n = app.graph.selected_wires.len();
     if ui.button(format!("{}  {}", icon::DOT_OUTLINE, tr("Insert reroute dot"))).clicked() {
         app.run("graph.wire.insertDot", json!({"to": to.0, "toPort": port, "at": [at.x, at.y]}));

@@ -1,6 +1,6 @@
 use super::WireRef;
+use add_material_engine::core::NodeId;
 use egui::{Pos2, Vec2};
-use materialcraft_engine::core::NodeId;
 
 #[derive(Clone, Debug)]
 pub(super) enum GraphDrag {
@@ -28,7 +28,7 @@ pub(super) enum GraphDrag {
         id: u64,
         delta: Vec2,
         resize: bool,
-        contents: materialcraft_engine::FrameContents,
+        contents: add_material_engine::FrameContents,
     },
     Pin {
         id: u64,

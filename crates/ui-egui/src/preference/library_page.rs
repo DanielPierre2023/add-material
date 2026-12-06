@@ -3,14 +3,14 @@
 use egui::Ui;
 
 use super::heading;
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 
 /// Width of the Rebuild thumbnails button
 const REBUILD_WIDTH: f32 = 360.0;
 
 /// Returns true when the stored previews should be thrown away, which happens after the window drew
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) -> bool {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui) -> bool {
     let prefs = &mut app.ui.prefs;
     let rebuild = ui.add_sized([ui.available_width().min(REBUILD_WIDTH), 24.0], egui::Button::new(tr("Rebuild thumbnails"))).clicked();
     ui.label(tr("Previews rebuild as they come into view."));
@@ -18,7 +18,7 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) -> bool {
     heading(ui, "Library preview cache");
     #[cfg(not(target_arch = "wasm32"))]
     {
-        use materialcraft_engine::LibraryCachePrefs;
+        use add_material_engine::LibraryCachePrefs;
 
         ui.horizontal(|ui| {
             let label = ui.label(tr("Disk limit (MiB, 0 = off)"));

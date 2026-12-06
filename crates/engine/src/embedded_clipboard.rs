@@ -1,4 +1,4 @@
-use materialcraft_core::{FunctionNode, PatternNode};
+use add_material_core::{FunctionNode, PatternNode};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

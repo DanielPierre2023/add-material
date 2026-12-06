@@ -1,5 +1,5 @@
 use super::warnings::Warnings;
-use materialcraft_core::{MISSING_NODE, Node, Package, Value, missing_ports};
+use add_material_core::{MISSING_NODE, Node, Package, Value, missing_ports};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) fn report_placeholders(pkg: &Package, warnings: &mut Warnings) {
@@ -15,7 +15,7 @@ pub(super) fn report_placeholders(pkg: &Package, warnings: &mut Warnings) {
 
         for (name, count) in counts {
             let times = if count > 1 { format!(" ×{count}") } else { String::new() };
-            warnings.add(format!("graph `{}`: missing node `{name}`{times} is not in MaterialCraft's library yet; kept as a placeholder", graph.name));
+            warnings.add(format!("graph `{}`: missing node `{name}`{times} is not in ADD Material's library yet; kept as a placeholder", graph.name));
         }
     }
 }

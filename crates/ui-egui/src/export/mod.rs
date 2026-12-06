@@ -14,12 +14,12 @@ pub use export_settings::{BatchExportSettings, ExportSettings, ExportTab, output
 pub use material_export_settings::MaterialExportSettings;
 pub use texture_depth::TextureDepth;
 
+use add_material_engine::core::Graph;
 use egui::{RichText, Ui, vec2};
 use egui_phosphor::regular as icon;
-use materialcraft_engine::core::Graph;
 use serde_json::{Value, json};
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::theme::Tokens;
 
@@ -38,7 +38,7 @@ enum Action {
 }
 
 /// Open the Export window on `tab`
-pub(crate) fn open(app: &mut MaterialCraftApp, tab: ExportTab) {
+pub(crate) fn open(app: &mut AddMaterialApp, tab: ExportTab) {
     let mut draft = app.ui.export.clone();
     draft.material.root = app.session.graph().ok().filter(|g| g.function.is_none()).map(Graph::sbs_path).unwrap_or_default();
     draft.material.document = app.session.has_package().then_some(app.session.document_id);
@@ -48,7 +48,7 @@ pub(crate) fn open(app: &mut MaterialCraftApp, tab: ExportTab) {
 }
 
 /// Draw the window on a copy of the saved settings: Save settings and Export keep it, Close drops it
-pub(crate) fn show(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+pub(crate) fn show(app: &mut AddMaterialApp, ctx: &egui::Context) {
     let mut open = true;
     let mut action = None;
     let mut draft = app.ui.export_draft.take().unwrap_or_else(|| app.ui.export.clone());
@@ -100,7 +100,7 @@ fn tabs(ui: &mut Ui, current: &mut ExportTab) {
     });
 }
 
-fn from_graph(app: &mut MaterialCraftApp, ui: &mut Ui, settings: &mut ExportSettings) {
+fn from_graph(app: &mut AddMaterialApp, ui: &mut Ui, settings: &mut ExportSettings) {
     image_options(app, ui, settings);
 
     let graph = app.session.graph().ok().filter(|graph| graph.function.is_none());
@@ -119,7 +119,7 @@ fn from_graph(app: &mut MaterialCraftApp, ui: &mut Ui, settings: &mut ExportSett
     });
 }
 
-fn batch(app: &mut MaterialCraftApp, ui: &mut Ui, settings: &mut ExportSettings) {
+fn batch(app: &mut AddMaterialApp, ui: &mut Ui, settings: &mut ExportSettings) {
     image_options(app, ui, settings);
 
     let graphs: Vec<_> = app.session.pkg.graphs.iter().filter(|graph| graph.function.is_none()).collect();
@@ -151,7 +151,7 @@ fn batch(app: &mut MaterialCraftApp, ui: &mut Ui, settings: &mut ExportSettings)
 }
 
 /// Destination, format, bit depth, file name pattern and its preview
-fn image_options(app: &mut MaterialCraftApp, ui: &mut Ui, settings: &mut ExportSettings) {
+fn image_options(app: &mut AddMaterialApp, ui: &mut Ui, settings: &mut ExportSettings) {
     let preview_graph = if app.ui.export_tab == ExportTab::Batch {
         app.session.pkg.graphs.iter().find(|graph| graph.function.is_none())
     } else {
@@ -248,7 +248,7 @@ pub(super) fn path_field(ui: &mut Ui, path: &mut String, width: f32) -> bool {
 fn preview_file(settings: &ExportSettings, graph: &Graph) -> Option<String> {
     let graph_path = graph.sbs_path();
     let output = outputs::listed(graph).find(|output| settings.includes(&graph_path, &output.identifier))?;
-    let name = materialcraft_engine::formats::output_name(&settings.pattern, &graph.name, &output.identifier, output.usage);
+    let name = add_material_engine::formats::output_name(&settings.pattern, &graph.name, &output.identifier, output.usage);
     Some(format!("{name}.{}", settings.format))
 }
 
@@ -297,7 +297,7 @@ fn footer(ui: &mut Ui, tab: ExportTab) -> Option<Action> {
 }
 
 /// Export what the current tab describes; true when the window can close
-fn export(app: &mut MaterialCraftApp, settings: &ExportSettings) -> bool {
+fn export(app: &mut AddMaterialApp, settings: &ExportSettings) -> bool {
     match app.ui.export_tab {
         ExportTab::MaterialX | ExportTab::Mcmat => publish(app, settings),
         ExportTab::FromGraph => {
@@ -314,7 +314,7 @@ fn export(app: &mut MaterialCraftApp, settings: &ExportSettings) -> bool {
 }
 
 /// Run `file.export` for each of `graphs` with a checked output; true when every export succeeded
-fn export_images(app: &mut MaterialCraftApp, settings: &ExportSettings, graphs: &[usize], size: Value) -> bool {
+fn export_images(app: &mut AddMaterialApp, settings: &ExportSettings, graphs: &[usize], size: Value) -> bool {
     let format = ExportFormat::find(&settings.format);
     if let Some(format) = format.filter(|format| !format.available) {
         app.toast(crate::i18n::trf("{format} export isn't available yet", &[("format", &format.title())]), true);
@@ -358,7 +358,7 @@ fn export_images(app: &mut MaterialCraftApp, settings: &ExportSettings, graphs: 
     }
 }
 
-fn publish(app: &mut MaterialCraftApp, settings: &ExportSettings) -> bool {
+fn publish(app: &mut AddMaterialApp, settings: &ExportSettings) -> bool {
     let material = &settings.material;
 
     // Keep the draft tied to its package because graph paths can repeat across documents
@@ -407,10 +407,10 @@ fn publish(app: &mut MaterialCraftApp, settings: &ExportSettings) -> bool {
         let package = app.session.pkg.clone();
         let environment = app.session.environment;
         let (sender, receiver) = std::sync::mpsc::channel();
-        let worker = std::thread::Builder::new().name("materialcraft-publish".into()).spawn(move || {
-            let mut session = materialcraft_engine::Session::new(package);
+        let worker = std::thread::Builder::new().name("add-material-publish".into()).spawn(move || {
+            let mut session = add_material_engine::Session::new(package);
             session.environment = environment;
-            let result = materialcraft_engine::execute(&mut session, command, &params).map_err(|e| e.to_string());
+            let result = add_material_engine::execute(&mut session, command, &params).map_err(|e| e.to_string());
             let _ = sender.send(result);
         });
         match worker {
@@ -428,17 +428,17 @@ fn publish(app: &mut MaterialCraftApp, settings: &ExportSettings) -> bool {
     #[cfg(target_arch = "wasm32")]
     {
         let result = if command == "file.exportMaterial" {
-            materialcraft_engine::material_cmds::material_bytes(&app.session, index).map_err(|e| e.to_string()).and_then(|bytes| {
-                let name = format!("{}.mcmat", materialcraft_engine::formats::safe_file_name(&graph.name));
+            add_material_engine::material_cmds::material_bytes(&app.session, index).map_err(|e| e.to_string()).and_then(|bytes| {
+                let name = format!("{}.mcmat", add_material_engine::formats::safe_file_name(&graph.name));
                 crate::web_files::download(&name, &bytes).map(|()| Value::Null)
             })
         } else {
-            materialcraft_engine::material_bake::export(&app.session, &params, materialcraft_engine::material_bake::read_input)
+            add_material_engine::material_bake::export(&app.session, &params, add_material_engine::material_bake::read_input)
                 .map_err(|e| e.to_string())
                 .and_then(|(files, report)| {
                     let files = files.into_iter().map(|f| (f.file, f.bytes)).collect::<Vec<_>>();
                     crate::web_files::download(
-                        &format!("{}_materialx.zip", materialcraft_engine::formats::safe_file_name(&graph.name)),
+                        &format!("{}_materialx.zip", add_material_engine::formats::safe_file_name(&graph.name)),
                         &crate::web_files::zip_files(&files)?,
                     )
                     .map(|()| report)
@@ -458,7 +458,7 @@ fn publish(app: &mut MaterialCraftApp, settings: &ExportSettings) -> bool {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) fn poll(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+pub(crate) fn poll(app: &mut AddMaterialApp, ctx: &egui::Context) {
     let Some(job) = &app.material_export_job else { return };
     let result = match job.try_recv() {
         Ok(result) => result,

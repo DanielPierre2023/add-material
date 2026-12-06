@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ADD Material MSI (WiX Toolset v5: `dotnet tool install -g wix`). Built by package.ps1:
+
+    wix build add-material.wxs -arch x64 -d Version=1.2.3 -d BinDir=... -d DocsDir=... -d IconPath=... -o out.msi
+
+  Per-machine install into Program Files, a Start Menu shortcut, `.mcraft` owned by ADD Material,
+  and ADD Material offered under "Open with" for the mesh formats it opens (without taking over
+  the user's default app for them).
+
+  UpgradeCode is ADD Material's for good: generated once (2026-12-06), never change it, or new
+  versions install beside old ones instead of replacing them. It differs from MaterialCraft's, so
+  the two install side by side.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+      Name="ADD Material"
+      Manufacturer="ADD Individual Solutions Ltd"
+      Version="$(var.Version)"
+      UpgradeCode="A0E3AFC7-B9CE-4D55-8BA6-F6501EADA631"
+      Scope="perMachine"
+      Compressed="yes"
+      Language="1033">
+    <SummaryInformation Description="ADD Material procedural material designer" Manufacturer="ADD Individual Solutions Ltd" />
+    <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
+         (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3). -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+        DowngradeErrorMessage="A newer version of ADD Material is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- MSI caches this icon using its Id as the filename. Advertised shortcuts to an
+         .exe need an .exe icon identifier (ICE50), even when the source is an ICO. -->
+    <Icon Id="AddMaterialIcon.exe" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="AddMaterialIcon.exe" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/DanielPierre2023/add-material" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/DanielPierre2023/add-material" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/DanielPierre2023/add-material/issues" />
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="ADD Material" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main" Title="ADD Material" Level="1">
+      <ComponentGroupRef Id="AddMaterialFiles" />
+      <ComponentGroupRef Id="AddMaterialDocumentation" />
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="AddMaterialDocumentation" Directory="INSTALLFOLDER">
+      <Files Include="$(var.DocsDir)\**" />
+    </ComponentGroup>
+    <ComponentGroup Id="AddMaterialFiles" Directory="INSTALLFOLDER">
+      <Component Id="AddMaterialApp">
+        <File Id="AddMaterialExe" Source="$(var.BinDir)\add-material.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="ADD Material"
+              Description="ADD Material procedural material designer" WorkingDirectory="INSTALLFOLDER" Advertise="yes"
+              Icon="AddMaterialIcon.exe" IconIndex="0" />
+        </File>
+
+        <!-- .mcraft: ADD Material's own package format; ADD Material is its default app. -->
+        <ProgId Id="AddMaterial.Package" Description="ADD Material Package" Icon="AddMaterialExe" IconIndex="0">
+          <Extension Id="mcraft" ContentType="application/x-materialcraft">
+            <Verb Id="open" Command="Open" TargetFile="AddMaterialExe" Argument="&quot;%1&quot;" />
+          </Extension>
+        </ProgId>
+
+        <!-- "Open with" app list and the Run dialog (Win+R "add-material"). -->
+        <RegistryValue Root="HKLM" Key="Software\Classes\Applications\add-material.exe" Name="FriendlyAppName" Value="ADD Material" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Applications\add-material.exe\shell\open\command" Value="&quot;[#AddMaterialExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Applications\add-material.exe\SupportedTypes" Name=".mcraft" Value="" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\add-material.exe" Value="[#AddMaterialExe]" Type="string" />
+      </Component>
+
+      <Component Id="AddMaterialCli">
+        <File Id="AddMaterialCliExe" Source="$(var.BinDir)\add-material-cli.exe" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>

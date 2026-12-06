@@ -1,6 +1,6 @@
 # SBS root graphs
 
-Inventory of the SBS processing graphs in MaterialCraft that do not instantiate another
+Inventory of the SBS processing graphs in ADD Material that do not instantiate another
 SBS processing graph. Reusable function calls are pure math and **do not count as dependencies**
 for this inventory.
 
@@ -15,7 +15,7 @@ for this inventory.
 - Input pins are reported for context: image inputs (type `1` or `2`) and value inputs with `isConnectable=1`. Ordinary exposed parameters are not input pins.
 - Paths retain package folders and exact graph identifiers; each link opens the containing SBS package. Paths are relative to `assets/sbs/`.
 
-This is a structural inventory for MaterialCraft's clean-room implementation. It does not
+This is a structural inventory for ADD Material's clean-room implementation. It does not
 assert that graphs cook successfully or are independent of bitmap resources.
 
 ## Results

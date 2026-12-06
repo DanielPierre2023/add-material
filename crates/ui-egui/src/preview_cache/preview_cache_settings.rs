@@ -1,6 +1,6 @@
 use std::sync::{Arc, Mutex};
 
-use materialcraft_engine::LibraryCachePrefs;
+use add_material_engine::LibraryCachePrefs;
 
 use super::{PreviewCacheLimits, PreviewCacheState};
 

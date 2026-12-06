@@ -1,4 +1,4 @@
-use crate::{MaterialCraftApp, theme};
+use crate::{AddMaterialApp, theme};
 
 pub struct Toast {
     pub text: String,
@@ -6,7 +6,7 @@ pub struct Toast {
     pub until: f64,
 }
 
-pub(crate) fn show(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+pub(crate) fn show(app: &mut AddMaterialApp, ctx: &egui::Context) {
     if app.toasts.is_empty() {
         return;
     }

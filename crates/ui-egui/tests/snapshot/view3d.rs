@@ -2,19 +2,19 @@
 
 use std::time::{Duration, Instant};
 
+use add_material_ui_egui::{AddMaterialApp, UiState};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
 use serde_json::json;
 
 /// Step until the 3D view's picture is the finished one for its current settings
-fn rendered(harness: &mut Harness<'static, MaterialCraftApp>) {
+fn rendered(harness: &mut Harness<'static, AddMaterialApp>) {
     let started = Instant::now();
     for _ in 0..600 {
         harness.step();
         let app = harness.state();
         // Overlay-only edits reuse a frame; resizing still needs the settling interval
-        if started.elapsed() >= Duration::from_secs_f64(materialcraft_ui_egui::view3d::SETTLE)
+        if started.elapsed() >= Duration::from_secs_f64(add_material_ui_egui::view3d::SETTLE)
             && app.view3d.renders > 0
             && !app.view3d.busy()
             && !app.cooker.busy()
@@ -37,7 +37,7 @@ fn rendered(harness: &mut Harness<'static, MaterialCraftApp>) {
     );
 }
 
-fn change(harness: &mut Harness<'static, MaterialCraftApp>, settings: serde_json::Value) {
+fn change(harness: &mut Harness<'static, AddMaterialApp>, settings: serde_json::Value) {
     harness.state_mut().run("view.3d", settings).unwrap();
     rendered(harness);
 }
@@ -48,7 +48,7 @@ fn the_3d_view_shows_its_settings() {
     let Some(directory) = std::env::var_os("MC_SNAPSHOT_DIR").map(std::path::PathBuf::from) else { return };
 
     std::fs::create_dir_all(&directory).unwrap();
-    let app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+    let app = AddMaterialApp::headless(add_material_engine::sample_session(), UiState::default());
     let mut harness = super::harness(app, 1600.0, 960.0);
     rendered(&mut harness);
     super::save(&mut harness, &directory, "view3d-plain");

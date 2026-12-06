@@ -12,7 +12,7 @@ use sha2::{Digest, Sha256};
 
 use super::preview_cache_settings::{PreviewCacheLimits, PreviewCacheSettings, PreviewCacheState};
 
-const MAX_SCAN_ENTRIES: usize = materialcraft_engine::LibraryCachePrefs::MAX_PREVIEWS as usize * 2;
+const MAX_SCAN_ENTRIES: usize = add_material_engine::LibraryCachePrefs::MAX_PREVIEWS as usize * 2;
 const MAX_FILE_BYTES: u64 = 128 * 1024;
 const MAX_EXECUTABLE_BYTES: u64 = 1 << 30;
 const MAX_DECODE_BYTES: u64 = 1024 * 1024;
@@ -29,14 +29,14 @@ pub(super) struct PreviewDiskCache {
 impl PreviewDiskCache {
     pub fn configured(settings: PreviewCacheSettings) -> Option<Self> {
         // Only an explicit override may enable persistence in scripted runs
-        let root = match std::env::var_os("MATERIALCRAFT_CACHE_DIR") {
+        let root = match std::env::var_os("ADD_MATERIAL_CACHE_DIR") {
             Some(path) if path.is_empty() => return None,
             Some(path) => PathBuf::from(path),
-            None if cfg!(test) || std::env::var_os("MATERIALCRAFT_NO_PREFS").is_some() => return None,
+            None if cfg!(test) || std::env::var_os("ADD_MATERIAL_NO_PREFS").is_some() => return None,
             // A Nightly profile owns its previews, never the stable per-user cache.
             None if crate::data_root::root().is_some() => crate::data_root::sub("cache")?,
             // The shared resolver honors redirected Windows profiles and absolute XDG paths
-            None => craft_update::Paths::per_user("materialcraft").ok()?.cache,
+            None => craft_update::Paths::per_user("add-material").ok()?.cache,
         };
         Self::open(root.join("previews"), settings)
     }
@@ -80,7 +80,7 @@ impl PreviewDiskCache {
 
     fn path(&self, key: [u8; 32], side: u32) -> PathBuf {
         let mut hash = Sha256::new();
-        hash.update(b"materialcraft-preview-png-v1");
+        hash.update(b"add-material-preview-png-v1");
         hash.update(self.renderer);
         hash.update(key);
         hash.update(side.to_le_bytes());

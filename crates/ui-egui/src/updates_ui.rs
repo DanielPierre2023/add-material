@@ -6,10 +6,10 @@ use craft_ui::dialog::DialogResult;
 use craft_update::stack_dialogs::{CheckChoice, UpdateCheckDialog};
 use craft_update::updater::{Action, Status, Updater};
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 
 pub(crate) struct Runtime {
-    /// `None` in a Nightly build, whose updates belong to ArtCraft Launcher.
+    /// `None` in a Nightly build, whose updates belong to ADD Launcher.
     updater: Option<Updater>,
     /// The desktop app turns the check at start on; tests and scripted runs leave it off
     startup_check: bool,
@@ -21,7 +21,7 @@ pub(crate) struct Runtime {
 impl Default for Runtime {
     fn default() -> Self {
         let updater = crate::os_window::stable_services_for(crate::os_window::identity())
-            .then(|| Updater::new(&crate::UPDATE_APP, materialcraft_engine::VERSION).with_translator(translate));
+            .then(|| Updater::new(&crate::UPDATE_APP, add_material_engine::VERSION).with_translator(translate));
         Self { updater, startup_check: false, check_requested: false, repaint: None }
     }
 }
@@ -31,22 +31,22 @@ pub fn translate(text: &str, args: &[(&str, &str)]) -> String {
     craft_update::translate::fill(crate::i18n::tr(text), args)
 }
 
-impl MaterialCraftApp {
+impl AddMaterialApp {
     /// Whether the app asks for a newer release when it starts (off until the desktop app turns it on)
     pub fn set_startup_update_check(&mut self, on: bool) {
         self.updates_rt.startup_check = on;
     }
 
-    /// Whether this build installs its own updates (a Nightly is managed by ArtCraft Launcher).
+    /// Whether this build installs its own updates (a Nightly is managed by ADD Launcher).
     pub fn updates_enabled(&self) -> bool {
         self.updates_rt.updater.is_some()
     }
 }
 
 /// Help > Check for updates: the next frame starts a check whose outcome the result dialog shows
-pub(crate) fn check(app: &mut MaterialCraftApp) {
+pub(crate) fn check(app: &mut AddMaterialApp) {
     if app.updates_rt.updater.is_none() {
-        app.toast(crate::i18n::tr("Updates are managed by ArtCraft Launcher"), false);
+        app.toast(crate::i18n::tr("Updates are managed by ADD Launcher"), false);
         return;
     }
     app.updates_rt.check_requested = true;
@@ -57,7 +57,7 @@ pub(crate) fn check(app: &mut MaterialCraftApp) {
 
 /// The update prompt and the modal result dialog own the keyboard while they are open: shortcuts
 /// must not edit the graph behind them
-pub(crate) fn blocks_input(app: &MaterialCraftApp) -> bool {
+pub(crate) fn blocks_input(app: &AddMaterialApp) -> bool {
     let Some(updater) = &app.updates_rt.updater else { return false };
     holds_keyboard(updater.status(), updater.prompt_open())
 }
@@ -67,7 +67,7 @@ fn holds_keyboard(status: &Status, prompt_open: bool) -> bool {
     prompt_open || (result_window_shows(status, false) && !matches!(status, Status::Updated(_)))
 }
 
-pub(crate) fn tick(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+pub(crate) fn tick(app: &mut AddMaterialApp, ctx: &egui::Context) {
     let rt = &mut app.updates_rt;
     rt.repaint = Some(ctx.clone());
     let Some(updater) = rt.updater.as_mut() else { return };
@@ -89,7 +89,7 @@ fn result_window_shows(status: &Status, prompt_open: bool) -> bool {
 /// One pass of the update flow, before the dialog host runs: answers the result dialog closed in
 /// the last pass, drives the startup prompt, and keeps the result dialog open and current while the
 /// updater has something to report
-pub(crate) fn show(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+pub(crate) fn show(app: &mut AddMaterialApp, ctx: &egui::Context) {
     let Some(updater) = app.updates_rt.updater.as_mut() else { return };
     // An installation, and the close for a ready update, wait until nothing is unsaved
     let clean = !crate::unsaved::needs_confirmation(&app.session);
@@ -116,7 +116,7 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ctx: &egui::Context) {
     let (status, installing, message) = (updater.status().clone(), updater.is_installing(), updater.status_message());
     let dialogs = &mut app.framework_dialogs;
     if shows && !dialogs.is_open::<UpdateCheckDialog>() {
-        dialogs.open(UpdateCheckDialog::new(materialcraft_engine::VERSION));
+        dialogs.open(UpdateCheckDialog::new(add_material_engine::VERSION));
     } else if !shows && dialogs.is_open::<UpdateCheckDialog>() {
         dialogs.cancel::<UpdateCheckDialog>(ctx);
         // Hidden for the prompt, not dismissed: the outcome shows again after it
@@ -131,7 +131,7 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ctx: &egui::Context) {
 
 /// Opens the update prompt for a test in another module
 #[cfg(test)]
-pub(crate) fn open_prompt_for_test(app: &mut MaterialCraftApp) {
+pub(crate) fn open_prompt_for_test(app: &mut AddMaterialApp) {
     tests::open_prompt(app);
 }
 

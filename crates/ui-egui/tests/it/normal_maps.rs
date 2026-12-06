@@ -1,17 +1,17 @@
+use add_material_ui_egui::{AddMaterialApp, UiState};
 use egui::vec2;
 use egui_kittest::{Harness, kittest::Queryable};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
 use serde_json::json;
 use std::time::{Duration, Instant};
 
-fn app() -> MaterialCraftApp {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+fn app() -> AddMaterialApp {
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
     let node = app.run("graph.node.add", json!({"def": "uniform", "params": {"color": [0.5, 0.75, 1.0, 1.0]}})).unwrap()["id"].as_u64().unwrap();
     app.run("graph.node.add", json!({"def": "output", "connectFrom": {"node": node}, "params": {"usage": 1}})).unwrap();
     app
 }
 
-fn settle(harness: &mut Harness<'static, MaterialCraftApp>, after: u64) {
+fn settle(harness: &mut Harness<'static, AddMaterialApp>, after: u64) {
     // Initial lighting preparation and full-quality CPU renders share Rayon workers with
     // other UI tests; ten seconds can expire while valid work is still running on CI.
     const RENDER_TIMEOUT: Duration = Duration::from_secs(60);
@@ -37,22 +37,22 @@ fn settle(harness: &mut Harness<'static, MaterialCraftApp>, after: u64) {
 }
 
 /// Show the 3D view's material in the Properties panel, through the view's Materials menu
-fn open_material_properties(h: &mut Harness<'static, MaterialCraftApp>) {
+fn open_material_properties(h: &mut Harness<'static, AddMaterialApp>) {
     for label in ["Materials", "Default", "Edit properties"] {
         h.get_by_label(label).click();
         h.run_steps(4);
     }
 }
 
-fn toggle(h: &mut Harness<'static, MaterialCraftApp>) {
+fn toggle(h: &mut Harness<'static, AddMaterialApp>) {
     h.get_by_label("Flip normal map Y (DirectX)").click();
     h.run_steps(4);
 }
 
 #[test]
 fn display_toggle_updates_the_session_and_rerenders_the_normal_map() {
-    let mut h = Harness::builder().with_context_setup(materialcraft_ui_egui::framework::install_headless).with_size(vec2(1400.0, 860.0)).build_ui_state(
-        |ui, app: &mut MaterialCraftApp| {
+    let mut h = Harness::builder().with_context_setup(add_material_ui_egui::framework::install_headless).with_size(vec2(1400.0, 860.0)).build_ui_state(
+        |ui, app: &mut AddMaterialApp| {
             app.step(&ui.ctx().clone());
             app.draw(ui);
         },
@@ -79,8 +79,8 @@ fn display_toggle_updates_the_session_and_rerenders_the_normal_map() {
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn normal_convention_snapshot() {
     let mut harness =
-        Harness::builder().with_context_setup(materialcraft_ui_egui::framework::install_headless).with_size(vec2(1400.0, 860.0)).wgpu().build_ui_state(
-            |ui, app: &mut MaterialCraftApp| {
+        Harness::builder().with_context_setup(add_material_ui_egui::framework::install_headless).with_size(vec2(1400.0, 860.0)).wgpu().build_ui_state(
+            |ui, app: &mut AddMaterialApp| {
                 app.step(&ui.ctx().clone());
                 app.draw(ui);
             },

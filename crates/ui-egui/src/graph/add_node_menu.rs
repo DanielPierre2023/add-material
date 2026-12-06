@@ -1,10 +1,10 @@
 use egui::{Button, Event, Key, Ui};
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::shell::modality::Modality;
 
-pub(crate) fn show(app: &MaterialCraftApp, ui: &mut Ui, entries: impl IntoIterator<Item = (&'static str, &'static str, &'static str)>) -> Option<&'static str> {
+pub(crate) fn show(app: &AddMaterialApp, ui: &mut Ui, entries: impl IntoIterator<Item = (&'static str, &'static str, &'static str)>) -> Option<&'static str> {
     let blocked = Modality::capture(app, ui.ctx()).is_blocked();
     let filter_id = ui.make_persistent_id("add-node-filter");
     let frame = ui.ctx().cumulative_frame_nr();
@@ -67,8 +67,8 @@ mod tests {
         kittest::{By, NodeT, Queryable},
     };
 
-    fn app() -> crate::MaterialCraftApp {
-        crate::MaterialCraftApp::headless(materialcraft_engine::sample_session(), crate::UiState::default())
+    fn app() -> crate::AddMaterialApp {
+        crate::AddMaterialApp::headless(add_material_engine::sample_session(), crate::UiState::default())
     }
 
     #[test]
@@ -100,7 +100,7 @@ mod tests {
     #[test]
     fn letters_typed_behind_a_prompt_do_not_become_the_filter() {
         let mut harness = Harness::builder().build_ui_state(
-            |ui, app: &mut crate::MaterialCraftApp| {
+            |ui, app: &mut crate::AddMaterialApp| {
                 super::show(app, ui, [("svg", "SVG", "Atomic nodes"), ("grayscale", "Grayscale conversion", "Atomic nodes")]);
             },
             app(),

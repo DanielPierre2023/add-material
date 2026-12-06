@@ -1,5 +1,5 @@
 use super::value_type::{dimensions, floats, integer_value, integers, intermediate_float_value as float_value};
-use materialcraft_core::Value;
+use add_material_core::Value;
 
 pub(crate) fn evaluate(op: &str, args: &[Value], random: &mut u32, scope: super::FunctionScope) -> Result<Value, String> {
     let first = args.first().ok_or("missing arithmetic operand")?;

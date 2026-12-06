@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 
 use super::pixel_readout::PixelReadout;
 use super::shown::Shown;
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::theme::Tokens;
 
@@ -20,7 +20,7 @@ const READOUT_LINES: f32 = 4.0;
 const COLUMN_SPACING: f32 = 14.0;
 const REMOVE_BUTTON_SIDE: f32 = 16.0;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, shown: &Shown) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui, shown: &Shown) {
     let mut close = false;
     crate::widgets::panel_header(ui, tr("Information"), |ui| {
         close = crate::widgets::icon_button(ui, icon::X, tr("Close the Information panel"), false, 18.0).clicked();
@@ -59,7 +59,7 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, shown: &Shown) {
 }
 
 /// One readout: its color, its columns and, for the sampler, a button that removes it. True when that button was clicked
-fn row(ui: &mut Ui, readout: &PixelReadout, levels: Option<u32>, sampler: bool, view: &materialcraft_engine::View2d) -> bool {
+fn row(ui: &mut Ui, readout: &PixelReadout, levels: Option<u32>, sampler: bool, view: &add_material_engine::View2d) -> bool {
     let tokens = Tokens::get(ui.ctx());
     let font = FontId::monospace(TEXT_SIZE);
     let mut remove = false;

@@ -1,9 +1,9 @@
 use super::{GraphCamera, GraphDrag, frame_hit::FrameHit};
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use egui::{Rect, Ui, Vec2};
 use serde_json::json;
 
-pub(crate) fn handle(app: &mut MaterialCraftApp, ui: &Ui, camera: &GraphCamera, frames: &[FrameHit], comments: &[(u64, Rect)], pins: &[(u64, Rect)]) {
+pub(crate) fn handle(app: &mut AddMaterialApp, ui: &Ui, camera: &GraphCamera, frames: &[FrameHit], comments: &[(u64, Rect)], pins: &[(u64, Rect)]) {
     if super::gesture::cancelled(ui) {
         app.graph.drag = None;
         return;
@@ -40,12 +40,12 @@ pub(crate) fn handle(app: &mut MaterialCraftApp, ui: &Ui, camera: &GraphCamera, 
     }
 }
 
-pub(super) fn begin_comment(app: &mut MaterialCraftApp, id: u64) {
+pub(super) fn begin_comment(app: &mut AddMaterialApp, id: u64) {
     app.run("graph.annotation.select", json!({"kind": "comment", "id": id}));
     app.graph.drag = Some(GraphDrag::Comment { id, delta: Vec2::ZERO });
 }
 
-pub(super) fn begin_frame(app: &mut MaterialCraftApp, id: u64, resize: bool) {
+pub(super) fn begin_frame(app: &mut AddMaterialApp, id: u64, resize: bool) {
     let contents = app
         .graph
         .annotation_target
@@ -59,7 +59,7 @@ pub(super) fn begin_frame(app: &mut MaterialCraftApp, id: u64, resize: bool) {
     app.graph.drag = Some(GraphDrag::Frame { id, delta: Vec2::ZERO, resize, contents });
 }
 
-pub(super) fn finish(app: &mut MaterialCraftApp, drag: GraphDrag) {
+pub(super) fn finish(app: &mut AddMaterialApp, drag: GraphDrag) {
     match drag {
         GraphDrag::Frame { id, delta, resize, .. } if delta.length() > 0.5 => {
             if resize {
@@ -91,7 +91,7 @@ pub(super) fn finish(app: &mut MaterialCraftApp, drag: GraphDrag) {
     }
 }
 
-pub(super) fn begin_pin(app: &mut MaterialCraftApp, id: u64) {
+pub(super) fn begin_pin(app: &mut AddMaterialApp, id: u64) {
     app.run("graph.annotation.select", json!({"kind": "pin", "id": id}));
     app.inspected_folder = None;
     app.inspected_graph = None;

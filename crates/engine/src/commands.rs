@@ -2,7 +2,7 @@
 
 use serde_json::{Value as J, json};
 
-use materialcraft_core::NodeId;
+use add_material_core::NodeId;
 
 use crate::{EngineError, Result, Session};
 

@@ -1,6 +1,6 @@
 use crate::{i18n::tr, theme::Tokens};
+use add_material_engine::core::Gradient;
 use egui::{Color32, Rect, RichText, Sense, Stroke, Ui, pos2, vec2};
-use materialcraft_engine::core::Gradient;
 
 /// A gradient editor: the ramp with its keys below; drag keys, click the ramp to add one, pick a key's color, right-click a key to remove it
 pub fn gradient_editor(ui: &mut Ui, id: &str, gradient: &Gradient) -> Option<Gradient> {
@@ -14,7 +14,7 @@ pub fn gradient_editor(ui: &mut Ui, id: &str, gradient: &Gradient) -> Option<Gra
     for i in 0..n {
         let t0 = i as f32 / n as f32;
         let c = gradient.eval(t0 + 0.5 / n as f32);
-        let q = |v: f32| (materialcraft_engine::image::linear_to_srgb(v.clamp(0.0, 1.0)) * 255.0) as u8;
+        let q = |v: f32| (add_material_engine::image::linear_to_srgb(v.clamp(0.0, 1.0)) * 255.0) as u8;
         let r = Rect::from_min_max(pos2(bar.left() + bar.width() * t0, bar.top()), pos2(bar.left() + bar.width() * (t0 + 1.0 / n as f32) + 0.5, bar.bottom()));
         painter.rect_filled(r, 0.0, Color32::from_rgb(q(c[0]), q(c[1]), q(c[2])));
     }
@@ -67,7 +67,7 @@ pub fn gradient_editor(ui: &mut Ui, id: &str, gradient: &Gradient) -> Option<Gra
             None => {
                 let t = ((q.x - bar.left()) / bar.width()).clamp(0.0, 1.0);
                 let mut updated_gradient = gradient.clone();
-                updated_gradient.keys.push(materialcraft_engine::core::GradientKey::new(t, gradient.eval(t)));
+                updated_gradient.keys.push(add_material_engine::core::GradientKey::new(t, gradient.eval(t)));
                 updated_gradient.sort();
                 selected = updated_gradient.keys.iter().position(|k| k.pos == t).unwrap_or(0);
                 edited_gradient = Some(updated_gradient);

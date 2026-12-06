@@ -4,7 +4,7 @@ use super::{
     sbs_reader::SbsReader,
     xml::{child_element, child_value},
 };
-use materialcraft_core::Package;
+use add_material_core::Package;
 use roxmltree::Node;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -82,7 +82,7 @@ pub(super) fn read(reader: &mut SbsReader<'_, '_>, content: Node<'_, '_>, pkg: &
                     if let Some(left) = remaining_data.checked_sub(imported.bytes.len()) {
                         remaining_data = left;
                     } else {
-                        imported.bytes = materialcraft_core::ResourceBytes::new(Vec::new());
+                        imported.bytes = add_material_core::ResourceBytes::new(Vec::new());
                         reader.warnings.add("Linked resource data exceeds 256 MiB; remaining data is unavailable");
                     }
                 }

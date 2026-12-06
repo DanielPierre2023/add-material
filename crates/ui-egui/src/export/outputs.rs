@@ -1,8 +1,8 @@
 //! The outputs tree: a checkbox per graph and per output, and each output's exported color space
 
+use add_material_engine::ColorSpace;
+use add_material_engine::core::Graph;
 use egui::{RichText, Ui};
-use materialcraft_engine::ColorSpace;
-use materialcraft_engine::core::Graph;
 use serde_json::{Value, json};
 
 use super::{ExportSettings, output_key};
@@ -25,7 +25,7 @@ pub fn listed(graph: &Graph) -> impl Iterator<Item = ListedOutput> {
         .nodes
         .iter()
         .filter(|node| node.def == "output")
-        .map(|node| ListedOutput { identifier: materialcraft_engine::eval::identifier(node), usage: materialcraft_engine::eval::output_usage(node) })
+        .map(|node| ListedOutput { identifier: add_material_engine::eval::identifier(node), usage: add_material_engine::eval::output_usage(node) })
 }
 
 impl ExportSettings {

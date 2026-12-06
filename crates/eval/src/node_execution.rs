@@ -6,9 +6,9 @@ use crate::{
     prepared_graph::PreparedGraph,
     value_execution::evaluate_value,
 };
+use add_material_core::{Node, Package, Value};
+use add_material_nodes::{CookContext, find};
 use craft_texture::{Image, Kind};
-use materialcraft_core::{Node, Package, Value};
-use materialcraft_nodes::{CookContext, find};
 use std::{
     collections::BTreeMap,
     sync::{Arc, Mutex},
@@ -59,11 +59,11 @@ pub(crate) fn cook_node(
                 .inputs
                 .iter()
                 .find(|input| input.identifier == port.id)
-                .and_then(|input| materialcraft_core::ValueType::from_code(input.type_code))
+                .and_then(|input| add_material_core::ValueType::from_code(input.type_code))
         });
         if let Some(expected) = expected {
             let value = match output.as_ref() {
-                Some(NodeOutput::Value(value)) if materialcraft_core::ValueType::of(value) == Some(expected) => value.clone(),
+                Some(NodeOutput::Value(value)) if add_material_core::ValueType::of(value) == Some(expected) => value.clone(),
                 Some(_) => {
                     input_error = Some(format!("input `{}` requires {}", port.id, expected.label()));
                     expected.default_value()
@@ -155,7 +155,7 @@ pub(crate) fn cook_node(
         variable_key(node, &parameters, variables),
     ));
     if let Some(outputs) = lock(cache).get(key) {
-        parameters.retain(|_, value| materialcraft_core::ValueType::of(value).is_some());
+        parameters.retain(|_, value| add_material_core::ValueType::of(value).is_some());
         return NodeResult { base, base_values, parameters, outputs, error: None, ms: 0.0, key, cached: true };
     }
 
@@ -199,7 +199,7 @@ pub(crate) fn cook_node(
         // Resized inputs already store the final level at the declared precision
         let image = if resized { image } else { crate::output_precision::apply(image, base.format) };
         Ok(vec![NodeOutput::Image(image)])
-    } else if node.def == materialcraft_core::MISSING_NODE {
+    } else if node.def == add_material_core::MISSING_NODE {
         let name = if node.label.is_empty() { "this node" } else { node.label.as_str() };
 
         Err(format!("unsupported node `{name}`"))
@@ -222,7 +222,7 @@ pub(crate) fn cook_node(
     };
 
     // Cooked values serve parameter controls; authoring graphs stay in the document
-    parameters.retain(|_, value| materialcraft_core::ValueType::of(value).is_some());
+    parameters.retain(|_, value| add_material_core::ValueType::of(value).is_some());
     match result {
         Ok(outputs) if outputs.len() == output_ports.len().max(1) || output_ports.is_empty() => {
             let outputs = Arc::new(outputs);

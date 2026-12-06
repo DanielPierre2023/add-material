@@ -1,5 +1,5 @@
 use crate::NodeDefinition;
-use materialcraft_core::Value;
+use add_material_core::Value;
 use std::collections::BTreeMap;
 
 /// How many slider spans the hard limit extends past each end of a parameter's range
@@ -75,7 +75,7 @@ pub fn resolve_params(def: &NodeDefinition, overrides: &BTreeMap<String, Value>)
     for (k, v) in overrides {
         // Keep only known parameters whose type matches (a hand-edited file may have anything)
         if let Some(d) = m.get(k)
-            && (d.type_name() == v.type_name() || (def.id == "input_value" && k == "default" && materialcraft_core::ValueType::of(v).is_some()))
+            && (d.type_name() == v.type_name() || (def.id == "input_value" && k == "default" && add_material_core::ValueType::of(v).is_some()))
         {
             m.insert(k.clone(), v.clone());
         }

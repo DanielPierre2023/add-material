@@ -1,5 +1,5 @@
 use super::xml::{child_value, xml_escape};
-use materialcraft_core::Graph;
+use add_material_core::Graph;
 use roxmltree::Node as XmlNode;
 use std::fmt::Write as _;
 

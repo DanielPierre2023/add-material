@@ -1,6 +1,6 @@
 use crate::theme::Tokens;
+use add_material_engine::core::Curve;
 use egui::{Pos2, Sense, Stroke, Ui, pos2, vec2};
-use materialcraft_engine::core::Curve;
 
 /// A tone curve editor: drag points, double-click to add one, right-click a point to remove it. Returns the new curve when it changed
 pub fn curve_editor(ui: &mut Ui, id: &str, curve: &Curve) -> Option<Curve> {
@@ -76,7 +76,7 @@ pub fn curve_editor(ui: &mut Ui, id: &str, curve: &Curve) -> Option<Curve> {
     {
         let (x, _) = from_screen(pointer_position);
         let mut updated_curve = curve.clone();
-        updated_curve.points.push(materialcraft_engine::core::CurvePoint::new(x, curve.eval(x)));
+        updated_curve.points.push(add_material_engine::core::CurvePoint::new(x, curve.eval(x)));
         updated_curve.points.sort_by(|a, b| a.x.total_cmp(&b.x));
         edited_curve = Some(updated_curve);
     }

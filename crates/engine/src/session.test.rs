@@ -1,13 +1,13 @@
+use add_material_core::{Package, Resource};
+use add_material_formats::{Depth, encode};
 use craft_texture::{Image, Kind, resource_key};
-use materialcraft_core::{Package, Resource};
-use materialcraft_formats::{Depth, encode};
 
 use crate::session::Session;
 
 fn normal_map_session() -> Session {
     let mut pkg = Package::new("T");
     let png = encode(&Image::filled(4, 4, Kind::Color, [0.5, 0.5, 1.0, 1.0]), "png", Depth::U8, false).unwrap();
-    pkg.resources.push(Resource::new("n", "n.png", materialcraft_core::ResourceBytes::new(png)));
+    pkg.resources.push(Resource::new("n", "n.png", add_material_core::ResourceBytes::new(png)));
     Session::new(pkg)
 }
 

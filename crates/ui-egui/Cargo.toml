@@ -1,6 +1,6 @@
 [package]
-name = "materialcraft-ui-egui"
-description = "MaterialCraft's egui shell: docks, graph editor, library, 2D and 3D views, properties"
+name = "add-material-ui-egui"
+description = "ADD Material's egui shell: docks, graph editor, library, 2D and 3D views, properties"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,8 +9,8 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-materialcraft-engine = { workspace = true }
-materialcraft-render = { workspace = true }
+add-material-engine = { workspace = true }
+add-material-render = { workspace = true }
 eframe = { workspace = true, features = ["default_fonts", "wgpu", "persistence"] }
 egui = { workspace = true }
 craft-ui = { workspace = true }

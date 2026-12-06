@@ -7,13 +7,13 @@ use super::{
 };
 use super::{node_card, node_card::port as port_pos, node_layout::NodeLayout};
 use crate::i18n::tr;
-use crate::{MaterialCraftApp, theme::Tokens};
+use crate::{AddMaterialApp, theme::Tokens};
+use add_material_engine::core::NodeId;
 use egui::{Align2, Color32, FontId, Pos2, Rect, Sense, Stroke, Ui, Vec2, pos2, vec2};
 use egui_phosphor::regular as icon;
-use materialcraft_engine::core::NodeId;
 
 /// The graph panel: toolbar row and canvas
-pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     if ui.rect_contains_pointer(ui.available_rect_before_wrap()) && ui.input(|input| input.pointer.primary_pressed() || input.pointer.secondary_pressed()) {
         crate::properties::GraphPropertyDraft::commit(app);
         app.inspected_graph = None;
@@ -48,7 +48,7 @@ pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
     canvas(app, ui);
 }
 
-fn canvas(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn canvas(app: &mut AddMaterialApp, ui: &mut Ui) {
     let theme = Tokens::get(ui.ctx());
     let context = ui.ctx().clone();
     let size = ui.available_size();
@@ -75,7 +75,7 @@ fn canvas(app: &mut MaterialCraftApp, ui: &mut Ui) {
     let show_thumbnails = app.ui.prefs.thumbnails;
     let Ok(graph) = app.session.graph() else { return };
 
-    let index = materialcraft_engine::core::GraphIndex::new(graph);
+    let index = add_material_engine::core::GraphIndex::new(graph);
     let selection: std::collections::BTreeSet<_> = app.session.selection.iter().copied().collect();
     let node_delta = match &app.graph.drag {
         Some(GraphDrag::Nodes { delta }) => *delta,
@@ -85,10 +85,10 @@ fn canvas(app: &mut MaterialCraftApp, ui: &mut Ui) {
     // Layout every node and its ports
     let mut layouts: Vec<NodeLayout> = Vec::with_capacity(graph.nodes.len());
     for node in &graph.nodes {
-        let (ins, outs) = materialcraft_engine::eval::ports_with_connections(&app.session.pkg, node, index.incoming(node.id).iter().copied());
+        let (ins, outs) = add_material_engine::eval::ports_with_connections(&app.session.pkg, node, index.incoming(node.id).iter().copied());
         let mut r = node_rect(node, ins.len(), outs.len(), show_thumbnails && shows_preview(&outs));
         if selection.contains(&node.id) && node_delta.length() > 0.5 {
-            let position = materialcraft_engine::graph_grid::translate(node.pos, node_delta.into(), app.ui.prefs.snap_to_grid);
+            let position = add_material_engine::graph_grid::translate(node.pos, node_delta.into(), app.ui.prefs.snap_to_grid);
             r = r.translate(vec2(position[0] - node.pos[0], position[1] - node.pos[1]));
         }
         r = r.translate(super::annotation_canvas::offset(app, |contents| contents.nodes.contains(&node.id)));
@@ -220,7 +220,7 @@ fn canvas(app: &mut MaterialCraftApp, ui: &mut Ui) {
             let header = node_card::header(screen_rect, camera.zoom);
             let body = node_card::body(screen_rect, camera.zoom);
             if let Some(node_result) = result
-                && let Some(image) = node_result.outputs.first().and_then(materialcraft_engine::eval::NodeOutput::as_image)
+                && let Some(image) = node_result.outputs.first().and_then(add_material_engine::eval::NodeOutput::as_image)
                 && show_thumbnails
                 && !app.graph.thumbnails_cleared
             {
@@ -234,7 +234,7 @@ fn canvas(app: &mut MaterialCraftApp, ui: &mut Ui) {
                     Rect::from_min_max(Pos2::ZERO, pos2(1.0, 1.0)),
                     if node.disabled { Color32::from_gray(90) } else { Color32::WHITE },
                 );
-            } else if let Some(value) = result.and_then(|result| result.outputs.first()).and_then(materialcraft_engine::eval::NodeOutput::as_value) {
+            } else if let Some(value) = result.and_then(|result| result.outputs.first()).and_then(add_material_engine::eval::NodeOutput::as_value) {
                 node_card::paint_well(&painter, body.shrink(4.0 * camera.zoom), camera.zoom);
                 node_card::paint_symbol(&painter, body, camera.zoom, &super::value_text::value_text(value), theme.text_strong);
             } else if error.is_some() {
@@ -245,7 +245,7 @@ fn canvas(app: &mut MaterialCraftApp, ui: &mut Ui) {
 
             // Footer: size and format
             let footer = Rect::from_min_max(pos2(screen_rect.left(), body.bottom()), screen_rect.max);
-            if let Some(image) = result.and_then(|r| r.outputs.first().and_then(materialcraft_engine::eval::NodeOutput::as_image)) {
+            if let Some(image) = result.and_then(|r| r.outputs.first().and_then(add_material_engine::eval::NodeOutput::as_image)) {
                 let bits = result.map_or(graph.format.bits(), |result| result.base.format.bits());
 
                 let format = format!("{}{bits}", if image.is_gray() { "L" } else { "C" });

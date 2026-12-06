@@ -1,16 +1,16 @@
 //! The library: a category tree on the left (Favorites, then the library's categories and
 //! sub-categories), the matching entries as preview tiles (or a list) on the right, with search and
 //! filters. Drag an entry into the graph, or double-click it to add it. Entries the open graph
-//! can't take, and library nodes MaterialCraft doesn't have yet, are dimmed.
+//! can't take, and library nodes ADD Material doesn't have yet, are dimmed.
 
 use std::sync::Arc;
 
+use add_material_engine::node_library::CATEGORIES;
+use add_material_engine::{LibraryCanvas, LibraryEntry, LibraryItem};
 use egui::{Color32, Rect, RichText, Sense, Ui, vec2};
 use egui_phosphor::regular as icon;
-use materialcraft_engine::node_library::CATEGORIES;
-use materialcraft_engine::{LibraryCanvas, LibraryEntry, LibraryItem};
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::function::library::FunctionLibraryDrag;
 mod library_divider_action;
 mod library_target;
@@ -22,7 +22,7 @@ pub(crate) use library_target::LibraryTarget;
 
 /// The category key of the Favorites row
 pub(crate) const FAVORITES: &str = "@favorites";
-/// Function entries that need more nodes than MaterialCraft has are shown in this color
+/// Function entries that need more nodes than ADD Material has are shown in this color
 const WARNING: Color32 = Color32::from_rgb(255, 90, 180);
 
 /// Choose the icon for a known category or fall back to a folder.
@@ -73,7 +73,7 @@ fn category_icon(category: &str) -> &'static str {
 }
 
 /// The library's entries for the open session, rebuilt when its packages change
-pub(crate) fn entries(app: &MaterialCraftApp, ctx: &egui::Context) -> Arc<Vec<LibraryEntry>> {
+pub(crate) fn entries(app: &AddMaterialApp, ctx: &egui::Context) -> Arc<Vec<LibraryEntry>> {
     type Cached = (Vec<(String, usize)>, Arc<Vec<LibraryEntry>>);
     let library = ("", Arc::as_ptr(&app.session.library) as usize);
     let packages = app.session.pkg.dependencies.iter().filter(|(path, _)| path.starts_with("sbs://"));
@@ -94,7 +94,7 @@ pub(crate) fn entries(app: &MaterialCraftApp, ctx: &egui::Context) -> Arc<Vec<Li
 }
 
 /// Draw the shared library tree and search results for the active editor.
-pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     let tokens = Tokens::get(ui.ctx());
     let target = LibraryTarget::of(app);
     let all = entries(app, ui.ctx());
@@ -184,18 +184,18 @@ fn divider(ui: &mut Ui, tree_width: f32, height: f32) -> Option<LibraryDividerAc
 }
 
 /// Expose availability and canvas filters without changing the selected category.
-fn filter_menu(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn filter_menu(app: &mut AddMaterialApp, ui: &mut Ui) {
     let filtered = !app.ui.library_show_missing || !app.ui.library_show_other;
     let response = crate::widgets::icon_button(ui, icon::FUNNEL, tr("Filter"), filtered, 22.0);
     egui::Popup::menu(&response).show(|ui| {
         ui.set_min_width(240.0);
-        ui.checkbox(&mut app.ui.library_show_missing, tr("Show nodes not in MaterialCraft yet"));
+        ui.checkbox(&mut app.ui.library_show_missing, tr("Show nodes not in ADD Material yet"));
         ui.checkbox(&mut app.ui.library_show_other, tr("Show nodes for other graph types"));
     });
 }
 
 /// Toggle an entry while bounding the saved favorites list.
-fn toggle_favorite(app: &mut MaterialCraftApp, id: &str) {
+fn toggle_favorite(app: &mut AddMaterialApp, id: &str) {
     if let Some(index) = app.ui.library_favorites.iter().position(|favorite| favorite == id) {
         app.ui.library_favorites.remove(index);
     } else if app.ui.library_favorites.len() < 512 {
@@ -204,7 +204,7 @@ fn toggle_favorite(app: &mut MaterialCraftApp, id: &str) {
 }
 
 /// One tree row: an optional disclosure triangle, the category icon and its name
-fn tree_row(app: &mut MaterialCraftApp, ui: &mut Ui, label: &str, category: &str, depth: usize, open: Option<bool>, count: usize) {
+fn tree_row(app: &mut AddMaterialApp, ui: &mut Ui, label: &str, category: &str, depth: usize, open: Option<bool>, count: usize) {
     let tokens = Tokens::get(ui.ctx());
     let selected = app.ui.library_category == category;
     let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 20.0), Sense::click());
@@ -241,7 +241,7 @@ fn tree_row(app: &mut MaterialCraftApp, ui: &mut Ui, label: &str, category: &str
 }
 
 /// Persist the expansion state of one category.
-fn set_open(app: &mut MaterialCraftApp, category: &str, open: bool) {
+fn set_open(app: &mut AddMaterialApp, category: &str, open: bool) {
     if open {
         app.ui.library_expanded.insert(category.to_string());
     } else {
@@ -255,7 +255,7 @@ fn count(entries: &[LibraryEntry], category: &str) -> usize {
 }
 
 /// Draw known categories first, followed by categories supplied by packages.
-fn category_tree(app: &mut MaterialCraftApp, ui: &mut Ui, entries: &[LibraryEntry]) {
+fn category_tree(app: &mut AddMaterialApp, ui: &mut Ui, entries: &[LibraryEntry]) {
     ui.spacing_mut().item_spacing.y = 1.0;
     let favorites = app.ui.library_favorites.len();
     tree_row(app, ui, tr("Favorites"), FAVORITES, 0, None, favorites);
@@ -284,7 +284,7 @@ fn category_tree(app: &mut MaterialCraftApp, ui: &mut Ui, entries: &[LibraryEntr
 }
 
 /// Matching entries ordered by their displayed names in tiles and list views.
-pub(crate) fn visible<'a>(app: &MaterialCraftApp, entries: &'a [LibraryEntry], target: &LibraryTarget) -> Vec<&'a LibraryEntry> {
+pub(crate) fn visible<'a>(app: &AddMaterialApp, entries: &'a [LibraryEntry], target: &LibraryTarget) -> Vec<&'a LibraryEntry> {
     let search = app.ui.library_search.trim().to_lowercase();
     let category = app.ui.library_category.as_str();
     let mut visible: Vec<_> = entries
@@ -308,7 +308,7 @@ pub(crate) fn visible<'a>(app: &MaterialCraftApp, entries: &'a [LibraryEntry], t
 }
 
 /// Draw matching entries and dispatch compatible additions or favorite changes.
-fn items(app: &mut MaterialCraftApp, ui: &mut Ui, entries: &[LibraryEntry], target: &LibraryTarget) {
+fn items(app: &mut AddMaterialApp, ui: &mut Ui, entries: &[LibraryEntry], target: &LibraryTarget) {
     let tokens = Tokens::get(ui.ctx());
     let ctx = ui.ctx().clone();
     let list = visible(app, entries, target);
@@ -408,7 +408,7 @@ fn items(app: &mut MaterialCraftApp, ui: &mut Ui, entries: &[LibraryEntry], targ
 }
 
 /// The entry's thumbnail: a cooked preview for native nodes and library graphs, its category's icon otherwise
-fn preview(app: &mut MaterialCraftApp, ui: &Ui, ctx: &egui::Context, entry: &LibraryEntry, rect: Rect, fade: f32) {
+fn preview(app: &mut AddMaterialApp, ui: &Ui, ctx: &egui::Context, entry: &LibraryEntry, rect: Rect, fade: f32) {
     let painter = ui.painter();
     let (texture, color) = match &entry.item {
         LibraryItem::Node { def } if entry.missing.is_none() && def != "dot" && ui.is_rect_visible(rect) => (app.thumbs.library(ctx, def), header_color(def)),
@@ -480,7 +480,7 @@ fn drag(ctx: &egui::Context, entry: &LibraryEntry) {
 }
 
 /// Add `entry` to the open graph: native nodes next to the selection, the rest in the view
-pub(crate) fn add_entry(app: &mut MaterialCraftApp, entry: &LibraryEntry) {
+pub(crate) fn add_entry(app: &mut AddMaterialApp, entry: &LibraryEntry) {
     if entry.canvas == LibraryCanvas::Any {
         let target = crate::annotation::target(app);
         crate::annotation::activate(app, target);

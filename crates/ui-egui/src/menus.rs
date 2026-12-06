@@ -4,7 +4,7 @@ use craft_keymap::{Binding, Chord, CommandDef, Keymap, Platform, Scope, Scopes};
 use egui::class::HasClasses as _;
 use serde_json::Value;
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::shell::modality::Modality;
 use crate::theme::Tokens;
@@ -31,9 +31,9 @@ pub(crate) const EXPLORER_RESOURCE: &[(&str, &str)] = &[("Add to graph", "graph.
 pub(crate) use crate::explorer::explorer_row::ExplorerRow;
 use ExplorerRow::{Item, Separator, Sub};
 
-/// Linking keeps a resource outside the package; MaterialCraft only embeds resources so far
+/// Linking keeps a resource outside the package; ADD Material only embeds resources so far
 pub(crate) const EXPLORER_LINK: &[(&str, &str)] = &[("Bitmap", ""), ("Vector graphics", "")];
-pub(crate) const EXPLORER_SEND_TO: &[(&str, &str)] = &[("TextureCraft", "file.sendToTextureCraft")];
+pub(crate) const EXPLORER_SEND_TO: &[(&str, &str)] = &[("ADD Texture", "file.sendToAddTexture")];
 /// Explorer actions that wrap engine commands or the operating system: computing every output,
 /// showing the package file and opening the packages it depends on
 pub(crate) const EXPLORER_COMPUTE: &str = "ui.explorer.computeOutputs";
@@ -101,7 +101,7 @@ pub const CATALOG: &[MenuItem] = &[
     it("File", "Import vector graphics...", "file.importVector", None),
     it("File", "Export outputs...", "ui.export", Some("Ctrl+Shift+E")),
     it("File", "Export material...", "file.exportMaterial", None),
-    it("File", "Send to TextureCraft", "file.sendToTextureCraft", None),
+    it("File", "Send to ADD Texture", "file.sendToAddTexture", None),
     sep("File"),
     it("File", "Reload resources", "ui.reloadResources", None),
     sep("File"),
@@ -152,29 +152,23 @@ pub const CATALOG: &[MenuItem] = &[
     it("Windows", "History", "ui.view.history", None),
     sep("Windows"),
     it("Windows", "Main toolbar", "ui.view.toolbar", None),
-    it("Help", "Tutorials...", "ui.help.tutorials", None),
     it("Help", "Release notes...", "ui.help.releaseNotes", None),
-    it("Help", "Technical requirements...", "ui.help.requirements", None),
     it("Help", "Documentation...", "ui.help.docs", None),
     it("Help", "Automation documentation...", "ui.help.automation", None),
     it("Help", "Shortcuts list...", "ui.help.shortcuts", None),
     sep("Help"),
-    it("Help", "Community (Discord)...", "ui.help.discord", None),
     it("Help", "Report a bug...", "ui.help.bug", None),
     #[cfg(not(target_arch = "wasm32"))]
     it("Help", "Export log...", "ui.help.exportLog", None),
-    it("Help", "Give feedback...", "ui.help.feedback", None),
-    it("Help", "Troubleshooting...", "ui.help.troubleshooting", None),
     sep("Help"),
-    it("Help", "All Craft apps...", "ui.help.apps", None),
-    it("Help", "ArtCraft website...", "ui.help.website", None),
+    it("Help", "Website...", "ui.help.website", None),
     sep("Help"),
     it("Help", "Home screen...", "ui.home", None),
     it("Help", "What's new...", "ui.help.news", None),
     sep("Help"),
     #[cfg(not(target_arch = "wasm32"))]
     it("Help", "Check for updates...", "ui.help.checkForUpdates", None),
-    it("Help", "About MaterialCraft...", "ui.about", None),
+    it("Help", "About ADD Material...", "ui.about", None),
 ];
 
 fn is_ui(id: &str) -> bool {
@@ -182,7 +176,7 @@ fn is_ui(id: &str) -> bool {
 }
 
 /// Whether an item can run now
-pub fn enabled(app: &MaterialCraftApp, id: &str) -> bool {
+pub fn enabled(app: &AddMaterialApp, id: &str) -> bool {
     if let Some(enabled) = crate::history::enabled(app, id) {
         return enabled;
     }
@@ -211,16 +205,16 @@ pub fn enabled(app: &MaterialCraftApp, id: &str) -> bool {
         return true;
     }
 
-    materialcraft_engine::find(id).is_some_and(|c| (c.enabled)(&app.session).is_ok())
+    add_material_engine::find(id).is_some_and(|c| (c.enabled)(&app.session).is_ok())
 }
 
 /// Whether an id is implemented at all (parity report)
 pub fn implemented(id: &str) -> bool {
-    is_ui(id) || materialcraft_engine::find(id).is_some()
+    is_ui(id) || add_material_engine::find(id).is_some()
 }
 
 /// Invoke a menu item (menus, shortcuts, the control channel's `ui.menu.invoke`), unless a dialog or prompt blocks it
-pub fn invoke(app: &mut MaterialCraftApp, ctx: &egui::Context, id: &str) {
+pub fn invoke(app: &mut AddMaterialApp, ctx: &egui::Context, id: &str) {
     if !Modality::capture(app, ctx).allows(id) {
         return;
     }
@@ -245,8 +239,8 @@ pub fn invoke(app: &mut MaterialCraftApp, ctx: &egui::Context, id: &str) {
     }
 
     match id {
-        "ui.newGraph" => crate::new_graph_dialog::open(app, materialcraft_engine::core::GraphKind::Material),
-        "ui.newFunctionGraph" => crate::new_graph_dialog::open(app, materialcraft_engine::core::GraphKind::Function),
+        "ui.newGraph" => crate::new_graph_dialog::open(app, add_material_engine::core::GraphKind::Material),
+        "ui.newFunctionGraph" => crate::new_graph_dialog::open(app, add_material_engine::core::GraphKind::Function),
         "ui.export" => crate::export::open(app, crate::export::ExportTab::FromGraph),
         "ui.quit" => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
         "ui.preferences" => app.ui.windows.preferences = true,
@@ -303,7 +297,7 @@ pub fn shortcut_label(ctx: &egui::Context, text: &str) -> String {
 /// Every shortcut in effect: the catalog's, then the engine commands' not listed there
 pub(crate) fn shortcut_table() -> Vec<(&'static str, &'static str)> {
     let mut table: Vec<(&'static str, &'static str)> = CATALOG.iter().filter_map(|i| Some((i.id, i.shortcut?))).collect();
-    for c in materialcraft_engine::command_specs() {
+    for c in add_material_engine::command_specs() {
         if table.iter().any(|(id, _)| *id == c.id) {
             continue;
         }
@@ -325,13 +319,13 @@ pub(crate) fn keymap(platform: Platform) -> Keymap {
 
 /// The shortcut text shown for `id` (the catalog's, else the engine command's)
 pub fn shortcut_of(id: &str) -> Option<&'static str> {
-    CATALOG.iter().find(|i| i.id == id).and_then(|i| i.shortcut).or_else(|| materialcraft_engine::find(id).and_then(|c| c.shortcut))
+    CATALOG.iter().find(|i| i.id == id).and_then(|i| i.shortcut).or_else(|| add_material_engine::find(id).and_then(|c| c.shortcut))
 }
 
 /// Draw menu bars with aligned labels and a separate gutter for checkmarks. Where the app draws the window's frame, the
 /// menu bar is the window's title bar: the framework's title bar holds it, with the move area and the caption buttons
 /// of the desktop's layout.
-pub fn menu_bar(app: &mut MaterialCraftApp, ui: &mut egui::Ui) {
+pub fn menu_bar(app: &mut AddMaterialApp, ui: &mut egui::Ui) {
     let tokens = Tokens::get(ui.ctx());
     #[cfg(not(target_arch = "wasm32"))]
     if crate::window_controls::app_bar_is_title_bar(ui.ctx()) {
@@ -351,7 +345,7 @@ pub fn menu_bar(app: &mut MaterialCraftApp, ui: &mut egui::Ui) {
 }
 
 /// The top-level menus, in a menu bar
-fn menus(app: &mut MaterialCraftApp, ui: &mut egui::Ui) {
+fn menus(app: &mut AddMaterialApp, ui: &mut egui::Ui) {
     egui::MenuBar::new().ui(ui, |ui| {
         let context = ui.ctx().clone();
         for top in TOP {
@@ -392,7 +386,7 @@ fn menu_label(label: &str) -> (egui::Atom<'_>, &str) {
 }
 
 /// Draw a command with an optional checkmark and dispatch it when activated.
-fn menu_item(app: &mut MaterialCraftApp, context: &egui::Context, ui: &mut egui::Ui, item: &MenuItem) {
+fn menu_item(app: &mut AddMaterialApp, context: &egui::Context, ui: &mut egui::Ui, item: &MenuItem) {
     let modality = Modality::capture(app, context);
     let is_enabled = modality.allows(item.id) && enabled(app, item.id);
     let mut button = egui::Button::new(menu_label(tr(item.label)));
@@ -455,12 +449,12 @@ fn menu_item(app: &mut MaterialCraftApp, context: &egui::Context, ui: &mut egui:
 }
 
 /// Dispatch shortcuts unless a widget other than the canvas, a popup or a dialog owns the keyboard
-pub fn shortcuts(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+pub fn shortcuts(app: &mut AddMaterialApp, ctx: &egui::Context) {
     if crate::framework::widget_has_keyboard(ctx) || egui::Popup::is_any_open(ctx) {
         return;
     }
 
-    // A plain Escape no widget of MaterialCraft's took is the window's cancel: it runs the Escape shortcuts
+    // A plain Escape no widget of ADD Material's took is the window's cancel: it runs the Escape shortcuts
     if crate::framework::take_window_cancel(ctx) {
         let held = craft_ui::runtime::keys::escape_mods(ctx).unwrap_or_default();
         let modifiers = egui::Modifiers { shift: held.shift, alt: held.alt, ..Default::default() };
@@ -524,7 +518,7 @@ fn label_text_selected(ctx: &egui::Context) -> bool {
 }
 
 /// Menu items for `ui.menu.list`
-pub fn list(app: &MaterialCraftApp, ctx: &egui::Context) -> Value {
+pub fn list(app: &AddMaterialApp, ctx: &egui::Context) -> Value {
     let modality = Modality::capture(app, ctx);
     Value::Array(
         CATALOG
@@ -578,15 +572,15 @@ mod tests {
         assert_eq!(chord.display(Platform::Windows), "Ctrl+Shift+E");
     }
 
-    fn dispatched(key: egui::Key, modifiers: egui::Modifiers, app: &mut MaterialCraftApp) {
+    fn dispatched(key: egui::Key, modifiers: egui::Modifiers, app: &mut AddMaterialApp) {
         let ctx = egui::Context::default();
         let input =
             egui::RawInput { events: vec![egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers }], ..Default::default() };
         ctx.run_ui(input, |ui| shortcuts(app, ui.ctx())).textures_delta.clear();
     }
 
-    fn app() -> MaterialCraftApp {
-        MaterialCraftApp::headless(materialcraft_engine::sample_session(), crate::UiState::default())
+    fn app() -> AddMaterialApp {
+        AddMaterialApp::headless(add_material_engine::sample_session(), crate::UiState::default())
     }
 
     #[test]
@@ -688,7 +682,7 @@ mod tests {
     }
 
     /// Whether a press is still in egui's input after `shortcuts`, where a shortcut that ran removes it
-    fn press_left_in_input(app: &mut MaterialCraftApp, key: egui::Key, modifiers: egui::Modifiers) -> bool {
+    fn press_left_in_input(app: &mut AddMaterialApp, key: egui::Key, modifiers: egui::Modifiers) -> bool {
         let ctx = egui::Context::default();
         let input =
             egui::RawInput { events: vec![egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers }], ..Default::default() };
@@ -799,7 +793,7 @@ mod tests {
         app.ui.recent.push("recent.sbs".into());
         let mut harness = egui_kittest::Harness::builder()
             .with_context_setup(crate::framework::install_headless)
-            .build_ui_state(|ui, app: &mut MaterialCraftApp| menu_bar(app, ui), app);
+            .build_ui_state(|ui, app: &mut AddMaterialApp| menu_bar(app, ui), app);
         harness.run_steps(2);
         harness.get_by_label("File").click();
         harness.run_steps(3);
@@ -821,7 +815,7 @@ mod tests {
         app.dialogs.ask(craft_dialogs::FileDialog::open(), crate::native_dialogs::Then::OpenPackage);
         let mut harness = egui_kittest::Harness::builder()
             .with_context_setup(crate::framework::install_headless)
-            .build_ui_state(|ui, app: &mut MaterialCraftApp| menu_bar(app, ui), app);
+            .build_ui_state(|ui, app: &mut AddMaterialApp| menu_bar(app, ui), app);
         harness.run_steps(2);
         harness.get_by_label("File").click();
         harness.run_steps(3);
@@ -840,7 +834,7 @@ mod tests {
     }
 
     /// Run a frame with `input` around a selectable label, and report whether egui's Copy event is still there after `shortcuts`
-    fn copy_event_kept(app: &mut MaterialCraftApp, ctx: &egui::Context, input: egui::RawInput) -> bool {
+    fn copy_event_kept(app: &mut AddMaterialApp, ctx: &egui::Context, input: egui::RawInput) -> bool {
         let mut kept = false;
         ctx.run_ui(input, |ui| {
             shortcuts(app, ui.ctx());

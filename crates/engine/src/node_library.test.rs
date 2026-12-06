@@ -1,5 +1,5 @@
 use super::*;
-use materialcraft_core::Graph;
+use add_material_core::Graph;
 
 #[path = "../tests/support/node_library.rs"]
 mod fixture;
@@ -26,7 +26,7 @@ fn unused_library_packages_remain_shared_without_interface_refresh() {
     package.graphs.push(Graph::new("Source"));
     let mut caller = Graph::new("Caller");
     let id = caller.add_node("graph_instance", [0.0; 2]);
-    caller.nodes.iter_mut().find(|node| node.id == id).unwrap().params.insert("graph".into(), materialcraft_core::Value::Text("Source".into()));
+    caller.nodes.iter_mut().find(|node| node.id == id).unwrap().params.insert("graph".into(), add_material_core::Value::Text("Source".into()));
     package.graphs.push(caller);
     let source = Arc::new(package);
     let mut library = NodeLibrary::default();
@@ -46,7 +46,7 @@ fn frame_titles_map_to_library_categories() {
     assert_eq!(frame_category("PBR Materials", false, false).as_deref(), Some("PBR materials"));
     assert_eq!(frame_category("Atomic Nodes", false, false).as_deref(), Some("Atomic nodes"));
 
-    // The category MaterialCraft renamed still reads from older layouts
+    // The category ADD Material renamed still reads from older layouts
     assert_eq!(frame_category("SDF functions - Primitives", false, false).as_deref(), Some("MCF functions/Primitives"));
     assert_eq!(frame_category("Functions Inside", false, false), None);
     assert_eq!(frame_category("Filters - Nowhere", false, false), None);
@@ -105,7 +105,7 @@ fn package_attributes_map_to_library_categories() {
 fn hidden_graphs_and_helper_functions_are_not_listed() {
     let function = |name: &str, category: &str, tags: &str| {
         let mut graph = attributed(name, category, tags);
-        graph.function = Some(materialcraft_core::FunctionGraph::default());
+        graph.function = Some(add_material_core::FunctionGraph::default());
         graph
     };
 
@@ -179,9 +179,9 @@ fn bundled_material_functions_have_compatible_inputs() {
             let (_, graph) = package.graph_by_name(graph_name).unwrap();
             let mut function = graph.function.as_ref().unwrap().clone();
 
-            materialcraft_nodes::function::resolve_instances(&mut function, package, &library.packages);
+            add_material_nodes::function::resolve_instances(&mut function, package, &library.packages);
 
-            if let Err(error) = materialcraft_nodes::function::compile(&function, 0) {
+            if let Err(error) = add_material_nodes::function::compile(&function, 0) {
                 panic!("{package_name}#{graph_name}: {error}");
             }
         }
@@ -215,7 +215,7 @@ fn functions_sort_into_sub_categories_by_folder_and_name() {
 
 /// The isolated bundled catalog has unique entries in recognized categories.
 #[test]
-fn the_bundled_library_fills_the_tree_with_what_materialcraft_has() {
+fn the_bundled_library_fills_the_tree_with_what_add_material_has() {
     let library = fixture::library();
     assert!(library.layouts.is_empty());
     assert!(library.packages.contains_key("sbs://functions.sbs"));
@@ -261,7 +261,7 @@ fn the_bundled_library_fills_the_tree_with_what_materialcraft_has() {
     assert_eq!(find("sbs://functions.sbs#Functions/Math/Equality_Float2").category, "Functions/Comparison");
 }
 
-/// A layout that places a library node MaterialCraft doesn't have yet, a function and a sub-category
+/// A layout that places a library node ADD Material doesn't have yet, a function and a sub-category
 /// the PBR keywords decide
 const LAYOUT: &str = r#"<package><dependencies>
     <dependency><filename v="sbs://3d_perlin_noise.sbs"/><uid v="2"/></dependency>
@@ -277,7 +277,7 @@ const LAYOUT: &str = r#"<package><dependencies>
 /// A missing layout entry becomes available when its package is supplied.
 #[test]
 fn a_layout_lists_what_it_places_and_a_library_package_makes_it_available() {
-    let frames = materialcraft_formats::sbs::read_layout(LAYOUT.as_bytes(), "sbs://layout.sbs").unwrap();
+    let frames = add_material_formats::sbs::read_layout(LAYOUT.as_bytes(), "sbs://layout.sbs").unwrap();
     let library = NodeLibrary { placements: placements(&frames), ..Default::default() };
     let entries = library.entries(&BTreeMap::new());
     let perlin = entries.iter().find(|entry| entry.id == "sbs://3d_perlin_noise.sbs#3D_perlin_noise").unwrap();

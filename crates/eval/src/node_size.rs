@@ -1,5 +1,5 @@
-use materialcraft_core::{Graph, Node};
-use materialcraft_nodes::NodeDefinition;
+use add_material_core::{Graph, Node};
+use add_material_nodes::NodeDefinition;
 
 /// Literal output size; cooking also evaluates any attached parameter function
 pub fn node_size(graph: &Graph, definition: Option<&NodeDefinition>, node: &Node, input: Option<(u32, u32)>, maximum: Option<u32>) -> (u32, u32) {

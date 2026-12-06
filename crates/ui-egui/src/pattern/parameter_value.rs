@@ -1,5 +1,5 @@
+use add_material_engine::core::Value;
 use egui::Ui;
-use materialcraft_engine::core::Value;
 
 pub(super) fn show(ui: &mut Ui, name: &str, value: &mut Value) -> bool {
     let options: &[(i32, &str)] = match name {

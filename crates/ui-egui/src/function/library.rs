@@ -1,9 +1,9 @@
 pub(crate) use super::function_library_drag::FunctionLibraryDrag;
-use crate::MaterialCraftApp;
-use materialcraft_engine::FunctionEdit;
+use crate::AddMaterialApp;
+use add_material_engine::FunctionEdit;
 
 /// Add `entry` to the open Function canvas, after its last node
-pub(crate) fn add(app: &mut MaterialCraftApp, entry: &FunctionLibraryDrag) {
+pub(crate) fn add(app: &mut AddMaterialApp, entry: &FunctionLibraryDrag) {
     if let Some(mut editor) = app.function_editor.take() {
         let at = editor.current(app).map_or([0.0; 2], |graph| [graph.nodes.len() as f32 * 140.0, 0.0]);
         insert(app, &mut editor, entry, at);
@@ -34,7 +34,7 @@ pub(crate) const QUICK: &[&[(&str, &str)]] = &[
 
 /// Add `operation` right of the one selected node, wired from it when the new node has an input;
 /// in the middle of the view otherwise
-pub(crate) fn add_near_selection(app: &mut MaterialCraftApp, operation: &str) {
+pub(crate) fn add_near_selection(app: &mut AddMaterialApp, operation: &str) {
     let Some(mut editor) = app.function_editor.take() else { return };
     let source = match editor.selection.as_slice() {
         [id] => editor.current(app).and_then(|graph| graph.node(*id)).map(|node| (node.id, node.pos)),
@@ -60,7 +60,7 @@ pub(crate) fn add_near_selection(app: &mut MaterialCraftApp, operation: &str) {
 }
 
 /// The native operations accepted by the open Function canvas.
-pub(crate) fn available_operations(app: &MaterialCraftApp) -> Vec<&'static str> {
+pub(crate) fn available_operations(app: &AddMaterialApp) -> Vec<&'static str> {
     app.function_editor
         .as_ref()
         .and_then(|editor| editor.command_target())
@@ -68,7 +68,7 @@ pub(crate) fn available_operations(app: &MaterialCraftApp) -> Vec<&'static str> 
         .unwrap_or_default()
 }
 
-pub(super) fn insert(app: &mut MaterialCraftApp, editor: &mut super::FunctionEditor, entry: &FunctionLibraryDrag, at: [f32; 2]) {
+pub(super) fn insert(app: &mut AddMaterialApp, editor: &mut super::FunctionEditor, entry: &FunctionLibraryDrag, at: [f32; 2]) {
     match entry {
         FunctionLibraryDrag::Operation(operation) => {
             editor.edit(app, FunctionEdit::Add { operation: operation.clone(), at, snap: app.ui.prefs.snap_to_grid }, false)

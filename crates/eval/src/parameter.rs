@@ -1,5 +1,5 @@
-use materialcraft_core::{Node, Package, Value, ValueType};
-use materialcraft_nodes::{NodeDefinition, ParameterDescriptor, clamp_params, resolve_params};
+use add_material_core::{Node, Package, Value, ValueType};
+use add_material_nodes::{NodeDefinition, ParameterDescriptor, clamp_params, resolve_params};
 use std::collections::BTreeMap;
 
 pub(crate) fn resolve_parameters(
@@ -38,7 +38,7 @@ pub(crate) fn resolve_parameters(
     for (parameter, function) in &node.functions {
         let current = parameters.get(parameter).ok_or_else(|| format!("unknown function parameter `{parameter}`"))?;
         let expected = ValueType::of(current).ok_or_else(|| format!("parameter `{parameter}` cannot have a function"))?;
-        let allow_scalar = materialcraft_nodes::accepts_scalar_function(&node.def, parameter);
+        let allow_scalar = add_material_nodes::accepts_scalar_function(&node.def, parameter);
         let value = crate::parameter_function::evaluate(function, expected, variables.to_mut(), seed, size, allow_scalar)
             .map_err(|error| format!("function of `{parameter}`: {error}"))?;
         let value = match (current, value) {

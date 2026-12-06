@@ -1,12 +1,12 @@
 use super::{EvaluationContext, EvaluationState, compile};
 use crate::{CookContext, CookResult};
+use add_material_core::Value;
 use craft_texture::{Image, Kind, Limits};
-use materialcraft_core::Value;
 use rayon::prelude::*;
 
-fn pixel(value: Value, gray: bool, format: materialcraft_core::OutputFormat) -> Result<[f32; 4], String> {
+fn pixel(value: Value, gray: bool, format: add_material_core::OutputFormat) -> Result<[f32; 4], String> {
     let values = super::value_type::floats(&value)?;
-    let integer = matches!(format, materialcraft_core::OutputFormat::U8 | materialcraft_core::OutputFormat::U16 | materialcraft_core::OutputFormat::Inherit);
+    let integer = matches!(format, add_material_core::OutputFormat::U8 | add_material_core::OutputFormat::U16 | add_material_core::OutputFormat::Inherit);
 
     // Integer texture storage converts NaN to black and saturates infinities
     // Rejecting those values before storage breaks zero-softness masks

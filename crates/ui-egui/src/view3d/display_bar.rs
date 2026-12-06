@@ -1,20 +1,20 @@
 //! The bar under the 3D view: the channels and the color space of the picture on the left, the
 //! scene on the right
 
+use add_material_engine::geom::view::{ColorSpace, ViewChannels};
+use add_material_engine::view_cmds::SCENES;
 use egui::Ui;
 use egui_phosphor::regular as icon;
-use materialcraft_engine::geom::view::{ColorSpace, ViewChannels};
-use materialcraft_engine::view_cmds::SCENES;
 use serde_json::json;
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::theme::Tokens;
 
 const SCENE_WIDTH: f32 = 120.0;
 const COLOR_SPACE_WIDTH: f32 = 150.0;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     let tokens = Tokens::get(ui.ctx());
     egui::Frame::NONE.fill(tokens.panel).inner_margin(egui::Margin::symmetric(6, 2)).show(ui, |ui| {
         ui.horizontal(|ui| {
@@ -30,7 +30,7 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// Choose the color channels shown, or the material's alpha in their place
-fn channel_menu(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn channel_menu(app: &mut AddMaterialApp, ui: &mut Ui) {
     let view = &app.session.view3d;
     let (channels, alpha) = (view.view_channels, view.alpha_view);
     let label = if alpha { "Alpha" } else { channels.label() };
@@ -53,7 +53,7 @@ fn channel_menu(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// Choose how rendered light becomes display colors
-fn color_space_menu(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn color_space_menu(app: &mut AddMaterialApp, ui: &mut Ui) {
     let current = app.session.view3d.color_space;
     let response = egui::ComboBox::from_id_salt("view3d-color-space").width(COLOR_SPACE_WIDTH).selected_text(tr(current.label())).show_ui(ui, |ui| {
         for &space in ColorSpace::ALL {
@@ -65,7 +65,7 @@ fn color_space_menu(app: &mut MaterialCraftApp, ui: &mut Ui) {
     crate::widgets::name(&response.response, egui::Role::ComboBox, "Color space");
 }
 
-fn scene_menu(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn scene_menu(app: &mut AddMaterialApp, ui: &mut Ui) {
     let response = egui::ComboBox::from_id_salt("scene3d").width(SCENE_WIDTH).selected_text(super::scene_label(app)).show_ui(ui, |ui| {
         for (id, label) in SCENES {
             if ui.selectable_label(app.session.view3d.scene == *id, tr(label)).clicked() {

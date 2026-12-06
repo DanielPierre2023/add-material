@@ -1,5 +1,5 @@
 use crate::{AnnotationSelection, Clip, EmbeddedClipboard, MaterialPreview, Session, View2d, View3d, snapshot::Snapshot};
-use materialcraft_core::{NodeId, Package};
+use add_material_core::{NodeId, Package};
 
 /// Editing state retained while another SBS package is active
 pub struct OpenDocument {

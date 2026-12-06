@@ -1,4 +1,4 @@
-use crate::{MaterialCraftApp, i18n::tr};
+use crate::{AddMaterialApp, i18n::tr};
 use egui::Ui;
 
 const SIZES: [u32; 6] = [256, 512, 1024, 2048, 4096, 0];
@@ -15,7 +15,7 @@ pub(crate) fn choices(ui: &mut Ui, size: &mut u32) -> bool {
     changed
 }
 
-pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(crate) fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     let mut size = app.session.preview_size.unwrap_or(0);
     let response = egui::ComboBox::from_id_salt("preview_resolution")
         .selected_text(label(size))

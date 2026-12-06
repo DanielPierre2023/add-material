@@ -16,11 +16,11 @@ fn pixels() -> Vec<u8> {
 #[test]
 fn previews_survive_process_restarts_without_rendering() {
     let _serial = TESTS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    const CHILD: &str = "MATERIALCRAFT_TEST_DISK_PREVIEW";
+    const CHILD: &str = "ADD_MATERIAL_TEST_DISK_PREVIEW";
     if let Some(root) = std::env::var_os(CHILD) {
         let cache = cache(Path::new(&root));
         let actual = cache.get_or_render([2; 32], SIDE, &AtomicBool::new(false), || {
-            assert_eq!(std::env::var("MATERIALCRAFT_TEST_DISK_PHASE").unwrap(), "cold", "warm launch must not cook");
+            assert_eq!(std::env::var("ADD_MATERIAL_TEST_DISK_PHASE").unwrap(), "cold", "warm launch must not cook");
 
             Some(pixels())
         });
@@ -36,7 +36,7 @@ fn previews_survive_process_restarts_without_rendering() {
         let status = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "thumbs::preview_disk_cache::tests::previews_survive_process_restarts_without_rendering", "--nocapture"])
             .env(CHILD, root.path())
-            .env("MATERIALCRAFT_TEST_DISK_PHASE", phase)
+            .env("ADD_MATERIAL_TEST_DISK_PHASE", phase)
             .status()
             .unwrap();
 
@@ -50,10 +50,10 @@ fn previews_survive_process_restarts_without_rendering() {
 #[ignore = "renders bundled library graphs and measures cold/warm subprocesses"]
 fn real_library_previews_survive_relaunch() {
     let _serial = TESTS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    const CHILD: &str = "MATERIALCRAFT_TEST_REAL_PREVIEWS";
+    const CHILD: &str = "ADD_MATERIAL_TEST_REAL_PREVIEWS";
     if let Some(root) = std::env::var_os(CHILD) {
-        let library = materialcraft_engine::NodeLibrary::shared();
-        let phase = std::env::var("MATERIALCRAFT_TEST_DISK_PHASE").unwrap();
+        let library = add_material_engine::NodeLibrary::shared();
+        let phase = std::env::var("ADD_MATERIAL_TEST_DISK_PHASE").unwrap();
         let cache = PreviewDiskCache::open(PathBuf::from(root), PreviewCacheSettings::new(Default::default())).unwrap();
         let cancel = AtomicBool::new(false);
         for (package, graph) in
@@ -64,7 +64,7 @@ fn real_library_previews_survive_relaunch() {
             let image = cache.get_or_render(key, 72, &cancel, || {
                 assert_eq!(phase, "cold", "warm launch must load {graph} without cooking");
 
-                materialcraft_engine::NodeLibrary::preview_cancellable(&library, package, graph, 72, &cancel)
+                add_material_engine::NodeLibrary::preview_cancellable(&library, package, graph, 72, &cancel)
                     .map(|image| image.resize(72, 72, true).to_rgba8_display())
             });
 
@@ -80,7 +80,7 @@ fn real_library_previews_survive_relaunch() {
         let status = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "thumbs::preview_disk_cache::tests::real_library_previews_survive_relaunch", "--ignored", "--nocapture"])
             .env(CHILD, root.path())
-            .env("MATERIALCRAFT_TEST_DISK_PHASE", phase)
+            .env("ADD_MATERIAL_TEST_DISK_PHASE", phase)
             .status()
             .unwrap();
 

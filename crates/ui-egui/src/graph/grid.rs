@@ -2,7 +2,7 @@ use super::GraphCamera;
 use egui::{Color32, Rect, Stroke, pos2};
 
 pub(crate) fn paint(p: &egui::Painter, cam: &GraphCamera, rect: Rect) {
-    for (step, alpha) in [(materialcraft_engine::graph_grid::GRID_SPACING, 10u8), (256.0, 22)] {
+    for (step, alpha) in [(add_material_engine::graph_grid::GRID_SPACING, 10u8), (256.0, 22)] {
         let s = step * cam.zoom;
         if s < 8.0 {
             continue;

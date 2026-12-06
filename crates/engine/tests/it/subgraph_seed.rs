@@ -1,4 +1,4 @@
-use materialcraft_engine::{Session, core::NodeId, execute, formats, new_session};
+use add_material_engine::{Session, core::NodeId, execute, formats, new_session};
 use serde_json::{Value, json};
 
 fn run(s: &mut Session, id: &str, params: Value) -> Value {
@@ -13,10 +13,10 @@ fn grouping_noise_preserves_pixels_seed_and_undo() {
         run(&mut s, "graph.size", json!({"width": 64, "height": 32}));
         run(&mut s, "graph.seed", json!({"seed": seed}));
         let noise = run(&mut s, "graph.node.add", json!({"def": "pixel_processor"}))["id"].as_u64().unwrap();
-        let mut function = materialcraft_engine::core::FunctionGraph::default();
-        let maximum = function.add_constant(materialcraft_engine::core::Value::Float(1.0));
+        let mut function = add_material_engine::core::FunctionGraph::default();
+        let maximum = function.add_constant(add_material_engine::core::Value::Float(1.0));
         function.output = Some(function.add("rand", &[maximum], None));
-        run(&mut s, "graph.node.param", json!({"id": noise, "param": "function", "value": materialcraft_engine::core::Value::Function(Box::new(function))}));
+        run(&mut s, "graph.node.param", json!({"id": noise, "param": "function", "value": add_material_engine::core::Value::Function(Box::new(function))}));
         run(&mut s, "graph.node.base", json!({"id": noise, "seed": 7}));
         let output = NodeId(run(&mut s, "graph.node.add", json!({"def": "output", "connectFrom": {"node": noise}}))["id"].as_u64().unwrap());
         run(&mut s, "graph.select", json!({"ids": [noise]}));

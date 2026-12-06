@@ -1,14 +1,14 @@
-use egui::{Align2, Color32, FontId, Rect, Stroke, StrokeKind, Ui, Vec2, pos2, vec2};
-use egui_phosphor::regular as icon;
-use materialcraft_engine::{
+use add_material_engine::{
     AnnotationSelection,
     core::{Comment, Frame, Pin},
 };
+use egui::{Align2, Color32, FontId, Rect, Stroke, StrokeKind, Ui, Vec2, pos2, vec2};
+use egui_phosphor::regular as icon;
 
 use super::{GraphCamera, GraphDrag, frame_hit::FrameHit};
-use crate::{MaterialCraftApp, theme::Tokens};
+use crate::{AddMaterialApp, theme::Tokens};
 
-pub(crate) fn frames(app: &MaterialCraftApp, ui: &Ui, frames: &[Frame], camera: &GraphCamera) -> Vec<FrameHit> {
+pub(crate) fn frames(app: &AddMaterialApp, ui: &Ui, frames: &[Frame], camera: &GraphCamera) -> Vec<FrameHit> {
     let painter = ui.painter_at(app.graph.view);
     let theme = Tokens::get(ui.ctx());
     let mut hits = Vec::with_capacity(frames.len());
@@ -28,7 +28,7 @@ pub(crate) fn frames(app: &MaterialCraftApp, ui: &Ui, frames: &[Frame], camera: 
 
         let rect = Rect::from_min_max(camera.to_screen(rect.min), camera.to_screen(rect.max));
         let color = frame.color;
-        let channel = |value| (materialcraft_engine::core::linear_to_srgb(value) * 255.0).round() as u8;
+        let channel = |value| (add_material_engine::core::linear_to_srgb(value) * 255.0).round() as u8;
         let fill = Color32::from_rgba_unmultiplied(channel(color[0]), channel(color[1]), channel(color[2]), (color[3] * 255.0).round() as u8);
         let selected = app.session.annotation_selection == Some(AnnotationSelection::Frame(frame.id));
         let outline = if selected { Stroke::new(2.0, theme.accent) } else { Stroke::new(1.0, Color32::from_black_alpha(180)) };
@@ -62,7 +62,7 @@ pub(crate) fn frames(app: &MaterialCraftApp, ui: &Ui, frames: &[Frame], camera: 
     hits
 }
 
-pub(crate) fn comments(app: &MaterialCraftApp, ui: &Ui, comments: &[Comment], camera: &GraphCamera) -> Vec<(u64, Rect)> {
+pub(crate) fn comments(app: &AddMaterialApp, ui: &Ui, comments: &[Comment], camera: &GraphCamera) -> Vec<(u64, Rect)> {
     let painter = ui.painter_at(app.graph.view);
     let theme = Tokens::get(ui.ctx());
     let mut hits = Vec::with_capacity(comments.len());
@@ -87,7 +87,7 @@ pub(crate) fn comments(app: &MaterialCraftApp, ui: &Ui, comments: &[Comment], ca
     hits
 }
 
-pub(crate) fn pins(app: &MaterialCraftApp, ui: &Ui, pins: &[Pin], camera: &GraphCamera) -> Vec<(u64, Rect)> {
+pub(crate) fn pins(app: &AddMaterialApp, ui: &Ui, pins: &[Pin], camera: &GraphCamera) -> Vec<(u64, Rect)> {
     let painter = ui.painter_at(app.graph.view);
     let theme = Tokens::get(ui.ctx());
     let mut hits = Vec::with_capacity(pins.len());
@@ -111,10 +111,10 @@ pub(crate) fn pins(app: &MaterialCraftApp, ui: &Ui, pins: &[Pin], camera: &Graph
     hits
 }
 
-pub(crate) fn offset(app: &MaterialCraftApp, contains: impl FnOnce(&materialcraft_engine::FrameContents) -> bool) -> Vec2 {
+pub(crate) fn offset(app: &AddMaterialApp, contains: impl FnOnce(&add_material_engine::FrameContents) -> bool) -> Vec2 {
     match &app.graph.drag {
         Some(GraphDrag::Frame { delta, resize: false, contents, .. }) if contains(contents) => {
-            materialcraft_engine::graph_grid::snap_position([delta.x, delta.y], app.ui.prefs.snap_to_grid).into()
+            add_material_engine::graph_grid::snap_position([delta.x, delta.y], app.ui.prefs.snap_to_grid).into()
         }
         _ => Vec2::ZERO,
     }

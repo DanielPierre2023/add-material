@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, HashMap};
 
+use add_material_engine::image::{Image, Kind};
+use add_material_engine::nodes::{CookContext, catalog, resolve_params};
 use egui::{ColorImage, TextureHandle, TextureOptions};
-use materialcraft_engine::image::{Image, Kind};
-use materialcraft_engine::nodes::{CookContext, catalog, resolve_params};
 
 /// Rendered previews by id: (id, RGBA8 pixels).
 pub type Previews = Vec<(String, Vec<u8>)>;
@@ -43,13 +43,13 @@ mod preview_disk_cache;
 impl Thumbs {
     /// Opt in only for a native app window; offscreen harnesses never use the user's cache.
     #[cfg(not(target_arch = "wasm32"))]
-    pub fn enable_persistence(&mut self, prefs: materialcraft_engine::LibraryCachePrefs) {
+    pub fn enable_persistence(&mut self, prefs: add_material_engine::LibraryCachePrefs) {
         let persistence = preview_cache_settings::PreviewCacheMaintenance::new(prefs);
         self.graphs.persistence = Some(persistence.settings.clone());
         self.persistence = Some(persistence);
     }
 
-    pub fn configure_cache(&mut self, _prefs: materialcraft_engine::LibraryCachePrefs, clear_epoch: u64) {
+    pub fn configure_cache(&mut self, _prefs: add_material_engine::LibraryCachePrefs, clear_epoch: u64) {
         let clear = clear_epoch != self.clear_epoch;
         self.clear_epoch = clear_epoch;
         #[cfg(not(target_arch = "wasm32"))]
@@ -81,7 +81,7 @@ impl Thumbs {
     }
 
     /// Once per frame: forget thumbnails unused for a few seconds; collect library previews
-    pub fn tick(&mut self, ctx: &egui::Context, library: &std::sync::Arc<materialcraft_engine::NodeLibrary>, foreground_busy: bool) -> Option<String> {
+    pub fn tick(&mut self, ctx: &egui::Context, library: &std::sync::Arc<add_material_engine::NodeLibrary>, foreground_busy: bool) -> Option<String> {
         self.frame += 1;
         let frame = self.frame;
         if self.nodes.len() > NODE_TEXTURE_TRIM_THRESHOLD {
@@ -101,7 +101,7 @@ impl Thumbs {
     pub fn graph(
         &mut self,
         ctx: &egui::Context,
-        library: &std::sync::Arc<materialcraft_engine::NodeLibrary>,
+        library: &std::sync::Arc<add_material_engine::NodeLibrary>,
         package: &str,
         graph: &str,
     ) -> Option<egui::TextureId> {
@@ -142,9 +142,9 @@ fn render_native(id: &str) -> Option<Vec<u8>> {
             }
 
             let gray = gray.as_ref()?;
-            Some(if port.id.contains("normal") || def.category.contains("Normal") && port.kind == materialcraft_engine::nodes::PortKind::Color {
-                normal.get_or_insert_with(|| materialcraft_engine::nodes::atomic::height_to_normal(gray, NORMAL_INTENSITY, false, true, false)).clone()
-            } else if port.kind == materialcraft_engine::nodes::PortKind::Color {
+            Some(if port.id.contains("normal") || def.category.contains("Normal") && port.kind == add_material_engine::nodes::PortKind::Color {
+                normal.get_or_insert_with(|| add_material_engine::nodes::atomic::height_to_normal(gray, NORMAL_INTENSITY, false, true, false)).clone()
+            } else if port.kind == add_material_engine::nodes::PortKind::Color {
                 // A blue-to-sand palette distinguishes color inputs from the grayscale height
                 color.get_or_insert_with(|| gray.map(Kind::Color, |pixel| [0.15 + 0.7 * pixel[0], 0.35 + 0.3 * pixel[0], 0.8 - 0.5 * pixel[0], 1.0])).clone()
             } else if index == 1 {
@@ -157,7 +157,7 @@ fn render_native(id: &str) -> Option<Vec<u8>> {
 
     let params = resolve_params(def, &BTreeMap::new());
     let ctx = CookContext {
-        format: materialcraft_engine::core::OutputFormat::U16,
+        format: add_material_engine::core::OutputFormat::U16,
         w: LIBRARY_PREVIEW_SIZE,
         h: LIBRARY_PREVIEW_SIZE,
         seed: 3,

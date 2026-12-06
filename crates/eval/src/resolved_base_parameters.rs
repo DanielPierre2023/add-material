@@ -1,4 +1,4 @@
-use materialcraft_core::{BaseParameter, BaseParameters, Graph, OutputFormat, ParameterInheritance, Value};
+use add_material_core::{BaseParameter, BaseParameters, Graph, OutputFormat, ParameterInheritance, Value};
 use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug, Default, serde::Serialize)]

@@ -1,4 +1,4 @@
-use materialcraft_engine::{Session, command_specs, execute, sample_session};
+use add_material_engine::{Session, command_specs, execute, sample_session};
 use serde_json::{Value, json};
 
 fn run(s: &mut Session, id: &str, p: Value) -> Value {
@@ -9,7 +9,7 @@ fn run(s: &mut Session, id: &str, p: Value) -> Value {
 fn every_template_cooks_cleanly() {
     let mut s = sample_session();
     s.preview_size = Some(128);
-    for (id, _) in materialcraft_engine::samples::TEMPLATES {
+    for (id, _) in add_material_engine::samples::TEMPLATES {
         run(&mut s, "file.new", json!({"template": id, "size": 256}));
         let c = s.cook().clone();
         let g = s.graph().unwrap();
@@ -71,7 +71,7 @@ fn build_a_graph_by_commands() {
 
 #[test]
 fn package_save_and_open_round_trip() {
-    let mut s = Session::new(materialcraft_engine::atomic_sample().unwrap());
+    let mut s = Session::new(add_material_engine::atomic_sample().unwrap());
     let dir = std::env::temp_dir().join(format!("mc-test-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("atomics.sbs");
@@ -90,7 +90,7 @@ fn package_save_and_open_round_trip() {
     let small = dir.join("small");
     run(&mut s, "file.export", json!({"dir": small.to_str().unwrap(), "format": "png", "depth": 8, "size": 64}));
     let file = std::fs::read_dir(&small).unwrap().next().unwrap().unwrap().path();
-    let img = materialcraft_formats::decode(&std::fs::read(file).unwrap(), false).unwrap();
+    let img = add_material_formats::decode(&std::fs::read(file).unwrap(), false).unwrap();
 
     assert_eq!((img.width(), img.height()), (64, 64));
 
@@ -100,14 +100,14 @@ fn package_save_and_open_round_trip() {
 /// `file.export` `size` is the larger side in pixels or [width, height]; 0 means the graph's size and the proportions are kept
 #[test]
 fn export_size_keeps_proportions_and_clamps() {
-    use materialcraft_engine::{ExportRequest, ExportSize};
+    use add_material_engine::{ExportRequest, ExportSize};
 
     let mut s = sample_session();
     s.pkg.graphs[0].size = [7, 6];
     let dims = |s: &Session, size: Value| {
         let request = ExportRequest::from_params(s, &json!({"size": size})).unwrap();
-        let files = materialcraft_engine::file_cmds::export_outputs(s, &request).unwrap();
-        files.iter().map(|f| materialcraft_formats::decode(&f.bytes, false).unwrap()).map(|i| (i.width(), i.height())).collect::<Vec<_>>()
+        let files = add_material_engine::file_cmds::export_outputs(s, &request).unwrap();
+        files.iter().map(|f| add_material_formats::decode(&f.bytes, false).unwrap()).map(|i| (i.width(), i.height())).collect::<Vec<_>>()
     };
     let parsed = |s: &Session, size: Value| ExportRequest::from_params(s, &json!({"size": size})).map(|request| request.size);
 
@@ -154,7 +154,7 @@ impl Drop for TempDir {
 #[test]
 fn native_sbs_is_the_default_save_format() {
     let directory = TempDir::new("sbs-default");
-    let mut session = Session::new(materialcraft_engine::atomic_sample().unwrap());
+    let mut session = Session::new(add_material_engine::atomic_sample().unwrap());
     let saved = run(&mut session, "file.save", json!({"path": directory.file("atomics")}))["path"].as_str().unwrap().to_string();
     assert!(saved.ends_with("atomics.sbs"));
     assert!(std::fs::read(&saved).unwrap().starts_with(b"<?xml"));
@@ -165,7 +165,7 @@ fn native_sbs_is_the_default_save_format() {
     assert_eq!(run(&mut session, "file.save", json!({}))["path"], json!(saved));
 }
 
-/// Saving an SBS file another program wrote must not overwrite it: MaterialCraft can't write back what it couldn't read
+/// Saving an SBS file another program wrote must not overwrite it: ADD Material can't write back what it couldn't read
 #[test]
 fn saving_an_sbs_file_from_another_program_needs_a_new_name() {
     let dir = TempDir::new("sbs-theirs");
@@ -179,7 +179,7 @@ fn saving_an_sbs_file_from_another_program_needs_a_new_name() {
     assert!(execute(&mut s, "file.save", &json!({})).is_err());
     assert_eq!(std::fs::read_to_string(&theirs).unwrap(), xml, "the original is untouched");
 
-    // Saved under a new name it becomes a MaterialCraft file, which saves in place from then on
+    // Saved under a new name it becomes an ADD Material file, which saves in place from then on
     let mine = run(&mut s, "file.save", json!({"path": dir.file("mine.sbs")}))["path"].as_str().unwrap().to_string();
     run(&mut s, "file.open", json!({"path": mine}));
     assert_eq!(run(&mut s, "file.save", json!({}))["path"], json!(mine));
@@ -250,10 +250,8 @@ fn panic_hunt() {
     ];
     for spec in command_specs() {
         // Skip file writes to the working directory and opening paths
-        if matches!(
-            spec.id,
-            "file.save" | "file.saveAs" | "file.export" | "file.open" | "file.importBitmap" | "file.exportMaterial" | "file.sendToTextureCraft"
-        ) {
+        if matches!(spec.id, "file.save" | "file.saveAs" | "file.export" | "file.open" | "file.importBitmap" | "file.exportMaterial" | "file.sendToAddTexture")
+        {
             continue;
         }
         for p in &hostile {
@@ -269,7 +267,7 @@ fn panic_hunt() {
 
 #[test]
 fn dynamic_parameters_follow_graph_inputs() {
-    use materialcraft_engine::core::{FunctionGraph, NodeId, Value, ValueType};
+    use add_material_engine::core::{FunctionGraph, NodeId, Value, ValueType};
 
     let mut session = sample_session();
     run(&mut session, "file.new", json!({"template": "empty"}));
@@ -322,7 +320,7 @@ fn presets_store_and_restore_inputs() {
     run(&mut s, "graph.preset.save", json!({"name": "Low"}));
     run(&mut s, "graph.exposed.set", json!({"id": "a", "value": 0.9}));
     run(&mut s, "graph.preset.apply", json!({"name": "Low"}));
-    assert_eq!(s.graph().unwrap().input_value("a"), Some(&materialcraft_engine::core::Value::Float(0.1)));
+    assert_eq!(s.graph().unwrap().input_value("a"), Some(&add_material_engine::core::Value::Float(0.1)));
     assert!(execute(&mut s, "graph.preset.apply", &json!({"name": "Nope"})).is_err());
     run(&mut s, "graph.preset.delete", json!({"name": "Low"}));
     assert!(s.graph().unwrap().presets.is_empty());
@@ -331,7 +329,7 @@ fn presets_store_and_restore_inputs() {
 #[test]
 fn view3d_target_is_validated_clamped_and_reset() {
     let mut s = sample_session();
-    let limit = materialcraft_engine::CameraPrefs::default().pan_limit;
+    let limit = add_material_engine::CameraPrefs::default().pan_limit;
     run(&mut s, "view.3d", json!({"target": [0.5, -0.25, 99.0]}));
     assert_eq!(s.view3d.target, [0.5, -0.25, limit]);
     // A malformed target is refused and changes nothing, not even the other fields
@@ -364,7 +362,7 @@ fn view3d_height_depth_and_level_are_clamped_and_reset() {
 
 #[test]
 fn camera_prefs_bound_the_pan_and_survive_hostile_values() {
-    use materialcraft_engine::CameraPrefs;
+    use add_material_engine::CameraPrefs;
     let mut s = sample_session();
     run(&mut s, "view.3d", json!({"target": [3.0, -4.0, 0.5]}));
     // Lowering the limit pulls the current target in, and later targets respect it
@@ -384,18 +382,18 @@ fn camera_prefs_bound_the_pan_and_survive_hostile_values() {
 
 #[test]
 fn reimported_bitmap_shows_new_pixels() {
+    use add_material_formats::{Depth, encode};
     use craft_texture::{Image, Kind};
-    use materialcraft_formats::{Depth, encode};
     let bmp = |v: f32| encode(&Image::filled(4, 4, Kind::Color, [v, v, v, 1.0]), "bmp", Depth::U8, true).unwrap();
     let (dark, light) = (bmp(0.1), bmp(0.9));
 
     assert_eq!(dark.len(), light.len(), "same-size files are the case under test");
 
     let mut s = sample_session();
-    materialcraft_engine::file_cmds::add_resource(&mut s, "tex.bmp", dark, Some("tex")).unwrap();
+    add_material_engine::file_cmds::add_resource(&mut s, "tex.bmp", dark, Some("tex")).unwrap();
     let before = s.resource_decoder()("tex").unwrap().data()[0];
     s.undo();
-    materialcraft_engine::file_cmds::add_resource(&mut s, "tex.bmp", light, Some("tex")).unwrap();
+    add_material_engine::file_cmds::add_resource(&mut s, "tex.bmp", light, Some("tex")).unwrap();
     let after = s.resource_decoder()("tex").unwrap().data()[0];
 
     assert!(after - before > 0.5, "{before} -> {after}");
@@ -410,12 +408,12 @@ fn a_wire_splits_with_a_reroute_dot_and_deletes() {
     run(&mut s, "graph.connect", json!({"from": a, "to": b}));
     let dot = run(&mut s, "graph.wire.insertDot", json!({"to": b, "toPort": "input", "at": [200, 80]}))["id"].as_u64().unwrap();
     let g = s.graph().unwrap();
-    let d = materialcraft_engine::core::NodeId(dot);
+    let d = add_material_engine::core::NodeId(dot);
     assert_eq!(g.node(d).unwrap().def, "dot");
     assert_eq!(g.node(d).unwrap().pos, [200.0, 80.0]);
     assert_eq!(g.connections.len(), 2);
     assert_eq!(g.input_of(d, "input").unwrap().from.0, a);
-    assert_eq!(g.input_of(materialcraft_engine::core::NodeId(b), "input").unwrap().from.0, dot);
+    assert_eq!(g.input_of(add_material_engine::core::NodeId(b), "input").unwrap().from.0, dot);
     assert_eq!(s.selection, vec![d]);
     // The material still cooks through the dot
     s.cook();
@@ -423,7 +421,7 @@ fn a_wire_splits_with_a_reroute_dot_and_deletes() {
     // One undo step restores the straight wire
     run(&mut s, "edit.undo", json!({}));
     assert_eq!(s.graph().unwrap().nodes.len(), 2);
-    assert_eq!(s.graph().unwrap().input_of(materialcraft_engine::core::NodeId(b), "input").unwrap().from.0, a);
+    assert_eq!(s.graph().unwrap().input_of(add_material_engine::core::NodeId(b), "input").unwrap().from.0, a);
     // No wire there: an error, nothing changes
     assert!(execute(&mut s, "graph.wire.insertDot", &json!({"to": a, "toPort": "input"})).is_err());
     // Deleting the wire
@@ -436,7 +434,7 @@ fn every_template_is_opaque_in_the_3d_view() {
     // Template base colors must stay opaque in the 3D view
     let mut s = sample_session();
     s.preview_size = Some(64);
-    for (id, _) in materialcraft_engine::samples::TEMPLATES {
+    for (id, _) in add_material_engine::samples::TEMPLATES {
         run(&mut s, "file.new", json!({"template": id, "size": 64}));
         s.cook();
         for (usage, img) in s.material_maps() {
@@ -451,7 +449,7 @@ fn every_template_is_opaque_in_the_3d_view() {
 
 #[test]
 fn selected_wires_swap_their_sources_and_delete_together() {
-    use materialcraft_engine::core::NodeId;
+    use add_material_engine::core::NodeId;
     let mut session = sample_session();
     run(&mut session, "file.new", json!({"template": "empty"}));
     let foreground = run(&mut session, "graph.node.add", json!({"def": "uniform", "at": [0, 0]}))["id"].as_u64().unwrap();

@@ -1,5 +1,5 @@
+use add_material_engine::core::{PatternNode, PatternNodeKind};
 use egui::{Pos2, Rect, pos2, vec2};
-use materialcraft_engine::core::{PatternNode, PatternNodeKind};
 
 use super::{PatternDrag, PatternEditor};
 
@@ -7,11 +7,11 @@ pub(super) const NODE_SIZE: f32 = 96.0;
 pub(super) const HEADER_HEIGHT: f32 = 18.0;
 
 pub(super) fn bounds(node: &PatternNode, editor: &PatternEditor, snap: bool, selected: bool) -> Rect {
-    let mut position = materialcraft_engine::graph_grid::snap_position(node.position, false);
+    let mut position = add_material_engine::graph_grid::snap_position(node.position, false);
     if let Some(PatternDrag::Nodes { delta, .. }) = editor.drag
         && selected
     {
-        position = materialcraft_engine::graph_grid::translate(position, delta.into(), snap);
+        position = add_material_engine::graph_grid::translate(position, delta.into(), snap);
     }
     let position = pos2(position[0], position[1]);
     if node.kind == PatternNodeKind::Dot {

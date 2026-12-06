@@ -138,7 +138,7 @@ It shows the first surface only, so the channel reads clearly.
 {"id": 4, "method": "command.run", "params": {"id": "view.3d", "params": {"alphaView": true}}}
 ```
 
-Headless renders (`materialcraft-cli render`, the `render` RPC) use the same settings.
+Headless renders (`add-material-cli render`, the `render` RPC) use the same settings.
 
 ## Implementation notes
 

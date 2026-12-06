@@ -1,5 +1,5 @@
-use materialcraft_engine::HistogramChannel;
-use materialcraft_engine::image::{Image, Kind, luminance};
+use add_material_engine::HistogramChannel;
+use add_material_engine::image::{Image, Kind, luminance};
 
 use super::histogram_selection::HistogramSelection;
 

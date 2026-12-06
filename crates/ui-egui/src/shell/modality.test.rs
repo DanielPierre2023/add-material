@@ -3,13 +3,13 @@ use std::sync::Arc;
 
 use super::{Blocker, Modality};
 use crate::explorer::ExplorerTarget;
-use crate::{MaterialCraftApp, UiState};
+use crate::{AddMaterialApp, UiState};
 
-fn app() -> MaterialCraftApp {
-    MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default())
+fn app() -> AddMaterialApp {
+    AddMaterialApp::headless(add_material_engine::sample_session(), UiState::default())
 }
 
-fn capture(app: &MaterialCraftApp) -> Modality {
+fn capture(app: &AddMaterialApp) -> Modality {
     Modality::capture(app, &egui::Context::default())
 }
 
@@ -24,7 +24,7 @@ fn home_and_the_shortcuts_list_leave_input_free() {
 
 #[test]
 fn every_blocking_source_blocks() {
-    type Open = fn(&mut MaterialCraftApp);
+    type Open = fn(&mut AddMaterialApp);
     let cases: [(&str, Open, Blocker); 10] = [
         ("new graph", |app| app.ui.windows.new_graph = true, Blocker::Dialog),
         ("export", |app| app.ui.windows.export = true, Blocker::Dialog),
@@ -74,7 +74,7 @@ fn a_blocker_lets_only_its_own_commands_through() {
 
 #[test]
 fn a_file_dialog_frees_its_commands_only_when_nothing_else_blocks() {
-    let queued = |app: &mut MaterialCraftApp| app.dialogs.ask(craft_dialogs::FileDialog::open(), crate::native_dialogs::Then::OpenPackage);
+    let queued = |app: &mut AddMaterialApp| app.dialogs.ask(craft_dialogs::FileDialog::open(), crate::native_dialogs::Then::OpenPackage);
 
     let mut preferences = app();
     queued(&mut preferences);
@@ -128,7 +128,7 @@ impl egui::DroppedFile for Dropped {
 }
 
 /// One whole frame with `files` dropped on the window
-fn frame(app: &mut MaterialCraftApp, ctx: &egui::Context, files: Vec<egui::DroppedFileHandle>) {
+fn frame(app: &mut AddMaterialApp, ctx: &egui::Context, files: Vec<egui::DroppedFileHandle>) {
     let input = egui::RawInput { dropped_files: files, ..Default::default() };
     ctx.run_ui(input, |ui| {
         app.step(ui.ctx());
@@ -140,8 +140,8 @@ fn frame(app: &mut MaterialCraftApp, ctx: &egui::Context, files: Vec<egui::Dropp
 
 #[test]
 fn a_file_dropped_behind_a_prompt_does_not_reach_the_package() {
-    use materialcraft_engine::formats::{Depth, encode};
-    use materialcraft_engine::image::{Image, Kind};
+    use add_material_engine::formats::{Depth, encode};
+    use add_material_engine::image::{Image, Kind};
 
     let mut app = app();
     let ctx = egui::Context::default();

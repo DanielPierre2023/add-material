@@ -1,5 +1,5 @@
+use add_material_engine::core::Value;
 use egui::Ui;
-use materialcraft_engine::core::Value;
 
 /// Edit a function value within the available width
 pub(crate) fn show(ui: &mut Ui, value: &mut Value) -> bool {

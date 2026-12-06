@@ -75,7 +75,7 @@ fn permutation(length: usize, seed: u64) -> Vec<usize> {
 pub fn load(key: &str) -> Result<Vec<u8>> {
     let recipe = recipe(key)?;
     if !notices(key).is_empty() {
-        return Ok(materialcraft_formats::sbs::library::read(&format!("sbs://{}", recipe.path))?);
+        return Ok(add_material_formats::sbs::library::read(&format!("sbs://{}", recipe.path))?);
     }
 
     if key == "DoorFrame" {

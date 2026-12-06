@@ -1,12 +1,12 @@
 #[cfg(test)]
 mod cook_tests {
-    use crate::MaterialCraftApp;
+    use crate::AddMaterialApp;
     use crate::cook::{drive, start};
     use crate::state::UiState;
-    use materialcraft_engine::{execute, sample_session};
+    use add_material_engine::{execute, sample_session};
     use serde_json::json;
 
-    fn wait_and_drive(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+    fn wait_and_drive(app: &mut AddMaterialApp, ctx: &egui::Context) {
         for _ in 0..2000 {
             drive(app, ctx);
             if !app.cooker.busy() {
@@ -23,12 +23,12 @@ mod cook_tests {
     fn stale_background_cook_does_not_overwrite_newer_sync_cook() {
         let mut session = sample_session();
         session.preview_size = Some(64);
-        let mut app = MaterialCraftApp::headless(session, UiState::default());
+        let mut app = AddMaterialApp::headless(session, UiState::default());
         let ctx = egui::Context::default();
 
         start(&mut app, 0.0); // cook of version A runs in the background
         let added = execute(&mut app.session, "graph.node.add", &json!({"def": "uniform", "at": [0, 0]})).unwrap();
-        let id = materialcraft_engine::core::NodeId(added["id"].as_u64().unwrap());
+        let id = add_material_engine::core::NodeId(added["id"].as_u64().unwrap());
         assert!(app.session.dirty);
         app.session.cook_if_dirty(); // version B cooked synchronously, dirty cleared
         assert!(app.session.cooked.nodes.contains_key(&id));
@@ -40,17 +40,17 @@ mod cook_tests {
 
 #[cfg(test)]
 mod worker_failure_tests {
-    use crate::MaterialCraftApp;
+    use crate::AddMaterialApp;
     use crate::cook::{drive, guard};
     use crate::state::UiState;
-    use materialcraft_engine::PreviewCook;
-    use materialcraft_engine::sample_session;
+    use add_material_engine::PreviewCook;
+    use add_material_engine::sample_session;
 
-    fn app() -> MaterialCraftApp {
+    fn app() -> AddMaterialApp {
         let mut session = sample_session();
         session.preview_size = Some(64);
         session.cook();
-        MaterialCraftApp::headless(session, UiState::default())
+        AddMaterialApp::headless(session, UiState::default())
     }
 
     #[test]
@@ -103,10 +103,10 @@ mod worker_failure_tests {
 
 #[test]
 fn stale_worker_failure_does_not_replace_a_newer_sync_cook() {
-    let mut session = materialcraft_engine::sample_session();
+    let mut session = add_material_engine::sample_session();
     session.preview_size = Some(64);
     session.cook();
-    let mut app = crate::MaterialCraftApp::headless(session, crate::UiState::default());
+    let mut app = crate::AddMaterialApp::headless(session, crate::UiState::default());
     let (tx, rx) = std::sync::mpsc::channel();
     app.cooker.rx = Some(rx);
     app.cooker.epoch = app.session.cook_epoch.wrapping_sub(1);

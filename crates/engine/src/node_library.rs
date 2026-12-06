@@ -15,8 +15,8 @@ pub use library_entry::LibraryEntry;
 pub use library_item::LibraryItem;
 use library_placement::LibraryPlacement;
 
-use materialcraft_core::{Package, PatternNodeKind};
-use materialcraft_formats::sbs::{LayoutItem, library};
+use add_material_core::{Package, PatternNodeKind};
+use add_material_formats::sbs::{LayoutItem, library};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 
@@ -39,7 +39,7 @@ pub const CATEGORIES: &[(&str, &[&str])] = &[
     ("Values", &["Constant"]),
 ];
 
-/// Older layouts name categories MaterialCraft has renamed: (old, current)
+/// Older layouts name categories ADD Material has renamed: (old, current)
 const RENAMED: &[(&str, &str)] = &[("SDF functions", "MCF functions")];
 
 /// Words that place a material in a sub-category when its layout frame names only the top level
@@ -149,7 +149,7 @@ impl NodeLibrary {
                 }
             };
 
-            let document = match materialcraft_formats::sbs::SbsDocument::parse(&bytes) {
+            let document = match add_material_formats::sbs::SbsDocument::parse(&bytes) {
                 Ok(document) => document,
                 Err(error) => {
                     out.warnings.push(format!("Library package {uri}: {error}"));
@@ -188,7 +188,7 @@ impl NodeLibrary {
         out.packages = registry.dependencies;
 
         // Package identities stay distinct while equal immutable resource payloads share storage
-        let mut buffers = BTreeMap::<u64, materialcraft_core::ResourceBytes>::new();
+        let mut buffers = BTreeMap::<u64, add_material_core::ResourceBytes>::new();
         for package in out.packages.values_mut().filter_map(Arc::get_mut) {
             for resource in &mut package.resources {
                 match buffers.get(&resource.bytes.content_hash()) {
@@ -246,7 +246,7 @@ impl NodeLibrary {
         }
 
         let listed: BTreeSet<String> = out.iter().map(|entry| entry.id.clone()).collect();
-        for definition in materialcraft_nodes::catalog() {
+        for definition in add_material_nodes::catalog() {
             let id = format!("node:{}", definition.id);
             if definition.id == "graph_instance" || listed.contains(&id) {
                 continue;
@@ -260,7 +260,7 @@ impl NodeLibrary {
             push(&mut out, entry(id, definition.label, category, definition.description, item, None));
         }
 
-        for operation in materialcraft_nodes::function::FUNCTIONS {
+        for operation in add_material_nodes::function::FUNCTIONS {
             let id = format!("function:{}", operation.id);
             if operation.id == "passthrough" || listed.contains(&id) {
                 continue;
@@ -322,17 +322,17 @@ fn resolve(placement: &LibraryPlacement, dependencies: &BTreeMap<String, Arc<Pac
     let category = placement.category.as_str();
     Some(match &placement.item {
         LayoutItem::Atomic { node: Some(def), .. } | LayoutItem::Node(def) => {
-            let definition = materialcraft_nodes::find(def)?;
+            let definition = add_material_nodes::find(def)?;
             entry(format!("node:{def}"), definition.label, category, definition.description, LibraryItem::Node { def: def.to_string() }, None)
         }
         LayoutItem::Atomic { filter, node: None } => {
             let item = LibraryItem::Node { def: filter.clone() };
-            entry(format!("atomic:{filter}"), &humanize(filter), category, "", item, Some(format!("The atomic `{filter}` node is not in MaterialCraft yet")))
+            entry(format!("atomic:{filter}"), &humanize(filter), category, "", item, Some(format!("The atomic `{filter}` node is not in ADD Material yet")))
         }
         LayoutItem::Operation(operation) => {
-            let definition = materialcraft_nodes::function::FUNCTIONS.iter().find(|definition| definition.id == operation);
+            let definition = add_material_nodes::function::FUNCTIONS.iter().find(|definition| definition.id == operation);
             let label = definition.map_or_else(|| humanize(operation), |definition| definition.label.to_string());
-            let missing = definition.is_none().then(|| format!("The `{operation}` function node is not in MaterialCraft yet"));
+            let missing = definition.is_none().then(|| format!("The `{operation}` function node is not in ADD Material yet"));
             entry(format!("function:{operation}"), &label, category, "", LibraryItem::Operation { operation: operation.clone() }, missing)
         }
         LayoutItem::Instance { package, graph, .. } | LayoutItem::FunctionInstance { package, graph } => {
@@ -341,7 +341,7 @@ fn resolve(placement: &LibraryPlacement, dependencies: &BTreeMap<String, Arc<Pac
             let source = source.filter(|source| source.function.is_some() == function);
             let label = source.map_or_else(|| humanize(graph), |source| source.display_name().to_string());
             let description = source.map(|source| source.attributes.description.clone()).unwrap_or_default();
-            let missing = source.is_none().then(|| format!("Not in MaterialCraft yet: needs {graph} from {package}"));
+            let missing = source.is_none().then(|| format!("Not in ADD Material yet: needs {graph} from {package}"));
             let item = if function {
                 LibraryItem::FunctionInstance { package: package.clone(), graph: graph.clone() }
             } else {
@@ -352,25 +352,25 @@ fn resolve(placement: &LibraryPlacement, dependencies: &BTreeMap<String, Arc<Pac
             out.warning = source
                 .and_then(|source| source.function.as_ref())
                 .filter(|function| function.output.is_none() || function.nodes.iter().any(|node| node.missing.is_some()))
-                .map(|_| "This function uses nodes MaterialCraft does not have yet".to_string());
+                .map(|_| "This function uses nodes ADD Material does not have yet".to_string());
             out
         }
 
         // A bitmap anywhere but the 3D view stands for the atomic Bitmap node, not its image
         LayoutItem::Bitmap { .. } if !category.starts_with("3D view") => {
-            let definition = materialcraft_nodes::find("bitmap")?;
+            let definition = add_material_nodes::find("bitmap")?;
             entry("node:bitmap".into(), definition.label, category, definition.description, LibraryItem::Node { def: "bitmap".into() }, None)
         }
         LayoutItem::Bitmap { resource } => {
             let name = resource.rsplit('/').next().unwrap_or(resource);
-            let missing = Some(format!("Not in MaterialCraft yet: the {} image is not bundled", humanize(name)));
+            let missing = Some(format!("Not in ADD Material yet: the {} image is not bundled", humanize(name)));
             entry(format!("bitmap:{resource}"), &humanize(name), category, "", LibraryItem::Bitmap { resource: resource.clone() }, missing)
         }
     })
 }
 
 /// The categories of a layout's frames, and what each places
-fn placements(frames: &[materialcraft_formats::sbs::LayoutFrame]) -> Vec<LibraryPlacement> {
+fn placements(frames: &[add_material_formats::sbs::LayoutFrame]) -> Vec<LibraryPlacement> {
     let mut out = Vec::new();
     for frame in frames {
         let native = frame.items.iter().any(|item| matches!(item, LayoutItem::Operation(_)));
@@ -422,7 +422,7 @@ fn known_category(text: &str) -> Option<String> {
 
 /// The library category a graph's attributes place it in: its category names the top level, in the
 /// tree's words or a package's, and its first matching tag the sub-category
-fn library_category(graph: &materialcraft_core::Graph) -> Option<String> {
+fn library_category(graph: &add_material_core::Graph) -> Option<String> {
     let attributes = &graph.attributes;
     let tags = || attributes.tags.split([',', ';']).map(str::trim).filter(|tag| !tag.is_empty());
     let named = |table: &[(&str, &str)], text: &str| table.iter().find(|(name, _)| key(name) == key(text)).map(|(_, category)| (*category).to_string());
@@ -450,7 +450,7 @@ fn library_category(graph: &materialcraft_core::Graph) -> Option<String> {
 
 /// Function tags select filters; explicit category paths and package paths remain fallbacks. With
 /// `helpers_hidden`, a function that names no category outside the `Functions` folder is not listed
-fn function_categories(graph: &materialcraft_core::Graph, helpers_hidden: bool) -> Vec<String> {
+fn function_categories(graph: &add_material_core::Graph, helpers_hidden: bool) -> Vec<String> {
     let subcategories = CATEGORIES.iter().find(|(name, _)| *name == "Functions").map_or(&[][..], |(_, subcategories)| *subcategories);
     let mut categories = Vec::new();
     for tag in graph.attributes.tags.split([',', ';']) {

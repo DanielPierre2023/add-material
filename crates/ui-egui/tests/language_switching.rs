@@ -1,5 +1,5 @@
 //! Isolate process-global language switching from tests that construct the UI.
-use materialcraft_ui_egui::i18n::{current, is_rtl, set_language, tr, trf};
+use add_material_ui_egui::i18n::{current, is_rtl, set_language, tr, trf};
 
 #[test]
 fn language_switching_and_arabic_translations_work() {
@@ -14,16 +14,24 @@ fn language_switching_and_arabic_translations_work() {
     assert_eq!(tr("Preferences"), "التفضيلات");
     assert_eq!(tr("New graph"), "مخطط جديد");
     assert_eq!(tr("Export outputs"), "تصدير المخرجات");
-    assert_eq!(tr("Welcome to MaterialCraft"), "مرحباً بك في MaterialCraft");
+    assert_eq!(tr("Welcome to ADD Material"), "مرحباً بك في ADD Material");
     assert!(is_rtl());
+
+    // Romanian is this fork's addition: translated, and left to right
+    set_language("ro");
+    assert_eq!(current().code, "ro");
+    assert_ne!(tr("Preferences"), "Preferences");
+    assert!(tr("Welcome to ADD Material").contains("ADD Material"));
+    assert!(!is_rtl());
+    set_language("ar");
 
     // The update menu item and dialogs use the same catalog
     assert_eq!(tr("Check for updates..."), "التحقق من وجود تحديثات...");
     #[cfg(not(target_arch = "wasm32"))]
     {
-        use materialcraft_ui_egui::updates_ui::translate;
+        use add_material_ui_egui::updates_ui::translate;
         assert_eq!(translate("Cancel", &[]), "إلغاء");
-        assert_eq!(translate("{app} update", &[("app", "MaterialCraft")]), "MaterialCraft update");
+        assert_eq!(translate("{app} update", &[("app", "ADD Material")]), "ADD Material update");
     }
 
     // Live formatting

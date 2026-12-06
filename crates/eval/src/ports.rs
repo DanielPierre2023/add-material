@@ -1,6 +1,6 @@
 use crate::Port;
-use materialcraft_core::{Graph, Node, Package, Value};
-use materialcraft_nodes::{PortKind, find};
+use add_material_core::{Graph, Node, Package, Value};
+use add_material_nodes::{PortKind, find};
 
 /// The input and output ports of a node in its package
 pub fn ports(package: &Package, graph: &Graph, node: &Node) -> (Vec<Port>, Vec<Port>) {
@@ -11,11 +11,11 @@ pub fn ports(package: &Package, graph: &Graph, node: &Node) -> (Vec<Port>, Vec<P
 pub fn ports_with_connections<'a>(
     package: &Package,
     node: &Node,
-    incoming: impl IntoIterator<Item = &'a materialcraft_core::Connection>,
+    incoming: impl IntoIterator<Item = &'a add_material_core::Connection>,
 ) -> (Vec<Port>, Vec<Port>) {
     if node.def == "graph_instance" {
         if let Some(instance) = &node.instance {
-            let ports = |ports: &[materialcraft_core::GraphPort]| {
+            let ports = |ports: &[add_material_core::GraphPort]| {
                 ports
                     .iter()
                     .map(|port| Port {
@@ -56,8 +56,8 @@ pub fn ports_with_connections<'a>(
         return (graph_ports("input"), graph_ports("output"));
     }
 
-    if node.def == materialcraft_core::MISSING_NODE {
-        let (inputs, outputs) = materialcraft_core::missing_ports(node);
+    if node.def == add_material_core::MISSING_NODE {
+        let (inputs, outputs) = add_material_core::missing_ports(node);
         let inputs = inputs.into_iter().map(|id| Port { label: id.clone(), id, kind: PortKind::Any }).collect();
         let outputs =
             outputs.into_iter().map(|(id, grayscale)| Port { label: id.clone(), id, kind: if grayscale { PortKind::Gray } else { PortKind::Color } }).collect();
@@ -69,7 +69,7 @@ pub fn ports_with_connections<'a>(
         return (Vec::new(), Vec::new());
     };
 
-    let catalog_port = |port: &materialcraft_nodes::PortDefinition| Port { id: port.id.into(), label: port.label.into(), kind: port.kind };
+    let catalog_port = |port: &add_material_nodes::PortDefinition| Port { id: port.id.into(), label: port.label.into(), kind: port.kind };
     let mut inputs: Vec<Port> = node
         .input_values
         .iter()
@@ -80,15 +80,15 @@ pub fn ports_with_connections<'a>(
         })
         .collect();
     inputs.extend(definition.inputs.iter().map(catalog_port));
-    if let Some(prefix) = materialcraft_nodes::image_input_prefix(&node.def) {
+    if let Some(prefix) = add_material_nodes::image_input_prefix(&node.def) {
         let count = incoming
             .into_iter()
             .filter_map(|connection| connection.to_port.strip_prefix(prefix)?.parse::<usize>().ok())
-            .filter(|index| *index < materialcraft_nodes::MAX_IMAGE_INPUTS)
+            .filter(|index| *index < add_material_nodes::MAX_IMAGE_INPUTS)
             .map(|index| index + 2)
             .max()
             .unwrap_or(1)
-            .min(materialcraft_nodes::MAX_IMAGE_INPUTS);
+            .min(add_material_nodes::MAX_IMAGE_INPUTS);
         inputs.extend((1..count).map(|index| Port { id: format!("{prefix}{index}"), label: format!("Input image {index}"), kind: PortKind::Any }));
     }
 

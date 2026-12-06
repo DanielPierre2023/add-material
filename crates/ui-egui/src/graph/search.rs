@@ -1,8 +1,8 @@
 use super::{GraphCamera, NodeSearch};
-use crate::{MaterialCraftApp, i18n::tr, theme::Tokens};
+use crate::{AddMaterialApp, i18n::tr, theme::Tokens};
+use add_material_engine::core::NodeId;
 use egui::{Pos2, Ui};
 use egui_phosphor::regular as icon;
-use materialcraft_engine::core::NodeId;
 use serde_json::json;
 
 /// The search popup's area
@@ -10,7 +10,7 @@ pub(super) fn area() -> egui::Id {
     egui::Id::unique("node-search")
 }
 
-pub(super) fn open_search(app: &mut MaterialCraftApp, ctx: &egui::Context, at: Pos2, connect: Option<(NodeId, String)>) {
+pub(super) fn open_search(app: &mut AddMaterialApp, ctx: &egui::Context, at: Pos2, connect: Option<(NodeId, String)>) {
     if crate::shell::modality::Modality::capture(app, ctx).is_blocked() {
         return;
     }
@@ -18,7 +18,7 @@ pub(super) fn open_search(app: &mut MaterialCraftApp, ctx: &egui::Context, at: P
 }
 
 /// The search for a node whose output feeds input `to` (a wire dragged off it onto empty canvas)
-pub(super) fn open_search_to(app: &mut MaterialCraftApp, ctx: &egui::Context, at: Pos2, to: (NodeId, String)) {
+pub(super) fn open_search_to(app: &mut AddMaterialApp, ctx: &egui::Context, at: Pos2, to: (NodeId, String)) {
     open_search(app, ctx, at, None);
     if let Some(search) = app.graph.search.as_mut() {
         search.connect_to = Some(to);
@@ -26,9 +26,9 @@ pub(super) fn open_search_to(app: &mut MaterialCraftApp, ctx: &egui::Context, at
 }
 
 /// Catalog entries matching `text` (label or id contains every word)
-pub(super) fn matches(text: &str) -> Vec<&'static materialcraft_engine::nodes::NodeDefinition> {
+pub(super) fn matches(text: &str) -> Vec<&'static add_material_engine::nodes::NodeDefinition> {
     let words: Vec<String> = text.split_whitespace().map(str::to_ascii_lowercase).collect();
-    let mut v: Vec<_> = materialcraft_engine::nodes::catalog()
+    let mut v: Vec<_> = add_material_engine::nodes::catalog()
         .iter()
         .filter(|d| d.id != "graph_instance")
         .filter(|d| {
@@ -42,7 +42,7 @@ pub(super) fn matches(text: &str) -> Vec<&'static materialcraft_engine::nodes::N
     v
 }
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, cam: &GraphCamera) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui, cam: &GraphCamera) {
     let blocked = crate::shell::modality::Modality::capture(app, ui.ctx()).is_blocked();
     let Some(s) = app.graph.search.as_mut() else { return };
 

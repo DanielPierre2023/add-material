@@ -1,5 +1,5 @@
-use materialcraft_engine::core::{FunctionGraph, Value};
-use materialcraft_engine::{Session, execute, formats::sbs, new_session};
+use add_material_engine::core::{FunctionGraph, Value};
+use add_material_engine::{Session, execute, formats::sbs, new_session};
 use serde_json::json;
 
 fn math_function() -> FunctionGraph {

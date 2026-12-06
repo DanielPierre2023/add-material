@@ -1,21 +1,21 @@
 //! The Export window: opened from the Explorer, its tabs, and Save settings against Close
 
+use add_material_ui_egui::export::ExportTab;
+use add_material_ui_egui::{AddMaterialApp, UiState};
 use egui::accesskit::Role;
 use egui::vec2;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{By, Queryable};
-use materialcraft_ui_egui::export::ExportTab;
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
 
-fn harness() -> Harness<'static, MaterialCraftApp> {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
-    app.ui.dock.close(materialcraft_ui_egui::docking::Panel::Library);
+fn harness() -> Harness<'static, AddMaterialApp> {
+    let mut app = AddMaterialApp::headless(add_material_engine::sample_session(), UiState::default());
+    app.ui.dock.close(add_material_ui_egui::docking::Panel::Library);
     let mut harness = Harness::builder()
-        .with_context_setup(materialcraft_ui_egui::framework::install_headless)
+        .with_context_setup(add_material_ui_egui::framework::install_headless)
         .with_size(vec2(1600.0, 960.0))
         .with_pixels_per_point(1.0)
         .build_ui_state(
-            |ui, app: &mut MaterialCraftApp| {
+            |ui, app: &mut AddMaterialApp| {
                 app.step(&ui.ctx().clone());
                 app.draw(ui);
             },
@@ -25,7 +25,7 @@ fn harness() -> Harness<'static, MaterialCraftApp> {
     harness
 }
 
-fn open_from_the_graph_menu(harness: &mut Harness<'static, MaterialCraftApp>, item: &str) {
+fn open_from_the_graph_menu(harness: &mut Harness<'static, AddMaterialApp>, item: &str) {
     let graph = harness.state().session.graph().unwrap().name.clone();
     harness.get(By::new().role(Role::TreeItem).label(graph.as_str())).click_secondary();
     harness.run_steps(3);
@@ -35,7 +35,7 @@ fn open_from_the_graph_menu(harness: &mut Harness<'static, MaterialCraftApp>, it
     harness.run_steps(3);
 }
 
-fn pattern_field(harness: &Harness<'static, MaterialCraftApp>) -> String {
+fn pattern_field(harness: &Harness<'static, AddMaterialApp>) -> String {
     harness.state().ui.export_draft.as_ref().map(|draft| draft.pattern.clone()).unwrap_or_default()
 }
 
@@ -106,7 +106,7 @@ fn output_color_can_be_explicit_or_automatic() {
     let mut harness = harness();
     open_from_the_graph_menu(&mut harness, "Export outputs...");
     let graph = harness.state().session.graph().unwrap().sbs_path();
-    let key = materialcraft_ui_egui::export::output_key(&graph, "height");
+    let key = add_material_ui_egui::export::output_key(&graph, "height");
 
     harness.get(By::new().role(Role::ComboBox).label("height color space")).click();
     harness.run_steps(2);
@@ -114,7 +114,7 @@ fn output_color_can_be_explicit_or_automatic() {
     harness.run_steps(2);
 
     let draft = harness.state().ui.export_draft.as_ref().unwrap();
-    assert_eq!(draft.color_spaces.get(&key), Some(&materialcraft_engine::ColorSpace::Raw));
+    assert_eq!(draft.color_spaces.get(&key), Some(&add_material_engine::ColorSpace::Raw));
 
     harness.get(By::new().role(Role::ComboBox).label("height color space")).click();
     harness.run_steps(2);
@@ -148,7 +148,7 @@ fn publishes_the_graph_chosen_in_the_dialog() {
         harness.run_steps(1);
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
-    let (package, entry) = materialcraft_engine::formats::material::read_material(&std::fs::read(archive).unwrap()).unwrap();
+    let (package, entry) = add_material_engine::formats::material::read_material(&std::fs::read(archive).unwrap()).unwrap();
     assert_eq!(package.graph(entry).unwrap().sbs_path(), "Chosen");
     assert_ne!(harness.state().session.graph().unwrap().name, "Chosen");
 }

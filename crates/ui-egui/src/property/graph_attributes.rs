@@ -1,8 +1,8 @@
 use super::{graph_property_draft::GraphPropertyDraft, section};
-use crate::{MaterialCraftApp, i18n::tr};
-use materialcraft_engine::GraphTarget;
+use crate::{AddMaterialApp, i18n::tr};
+use add_material_engine::GraphTarget;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut egui::Ui, target: GraphTarget) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut egui::Ui, target: GraphTarget) {
     if app.graph_property_draft.as_ref().is_some_and(|draft| draft.target != target) {
         GraphPropertyDraft::commit(app);
     }

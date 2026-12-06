@@ -1,6 +1,6 @@
+use add_material_core::{OutputFormat, Value};
+use add_material_nodes::{CookContext, find, resolve_params};
 use craft_texture::{Image, Kind};
-use materialcraft_core::{OutputFormat, Value};
-use materialcraft_nodes::{CookContext, find, resolve_params};
 use std::collections::BTreeMap;
 
 fn cook(id: &str, inputs: &[Option<Image>], values: &[(&str, Value)], size: [u32; 2], tile: bool) -> Image {

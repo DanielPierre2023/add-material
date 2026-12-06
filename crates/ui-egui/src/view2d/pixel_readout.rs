@@ -1,6 +1,6 @@
+use add_material_engine::View2d;
+use add_material_engine::image::{Image, linear_to_srgb};
 use egui::Color32;
-use materialcraft_engine::View2d;
-use materialcraft_engine::image::{Image, linear_to_srgb};
 
 /// The hue is listed in degrees around the color wheel
 const HUE_DEGREES: f32 = 360.0;
@@ -95,7 +95,7 @@ fn hsv(color: [f32; 4]) -> [f32; 3] {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use materialcraft_engine::image::Kind;
+    use add_material_engine::image::Kind;
 
     #[test]
     fn a_pixel_lists_its_stored_values_position_and_hsv() {
@@ -141,14 +141,14 @@ mod tests {
     #[test]
     fn the_swatch_matches_a_linear_light_display_setting() {
         let image = Image::filled(1, 1, Kind::Gray, [0.5, 0.0, 0.0, 0.0]);
-        let view = materialcraft_engine::View2d { srgb: false, ..materialcraft_engine::View2d::default() };
+        let view = add_material_engine::View2d { srgb: false, ..add_material_engine::View2d::default() };
         let pixel = super::super::display::display_pixels(&image, &view);
 
         assert_eq!(PixelReadout::at(&image, [0, 0]).swatch(&view), Color32::from_rgb(pixel[0], pixel[1], pixel[2]));
 
         let color = Image::filled(1, 1, Kind::Color, [0.5, 0.25, 0.75, 0.4]);
         for channel in ["rgba", "r", "g", "b", "a"] {
-            let view = materialcraft_engine::View2d { channel: channel.into(), ..view.clone() };
+            let view = add_material_engine::View2d { channel: channel.into(), ..view.clone() };
             let pixel = super::super::display::display_pixels(&color, &view);
             assert_eq!(PixelReadout::at(&color, [0, 0]).swatch(&view), Color32::from_rgb(pixel[0], pixel[1], pixel[2]), "{channel}");
         }

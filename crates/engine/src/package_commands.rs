@@ -2,7 +2,7 @@ use crate::{
     OpenDocument, Result, Session, cmd,
     commands::{CommandSpec, always, bad, u64p},
 };
-use materialcraft_core::Package;
+use add_material_core::Package;
 use serde_json::{Value, json};
 
 pub(crate) fn specs() -> Vec<CommandSpec> {

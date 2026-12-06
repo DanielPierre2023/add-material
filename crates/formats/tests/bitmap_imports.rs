@@ -1,5 +1,5 @@
+use add_material_formats::{BITMAP_EXTENSIONS, BITMAP_FORMATS, Depth, decode, encode};
 use craft_texture::{Image, Kind};
-use materialcraft_formats::{BITMAP_EXTENSIONS, BITMAP_FORMATS, Depth, decode, encode};
 use std::io::Cursor;
 
 #[test]
@@ -13,7 +13,7 @@ fn bitmap_filters_are_specific_and_match_supported_extensions() {
     }
 
     assert_eq!(BITMAP_FORMATS[0], ("All formats", BITMAP_EXTENSIONS));
-    assert_eq!(materialcraft_formats::VECTOR_FORMATS[0], ("All formats", materialcraft_formats::VECTOR_EXTENSIONS));
+    assert_eq!(add_material_formats::VECTOR_FORMATS[0], ("All formats", add_material_formats::VECTOR_EXTENSIONS));
 }
 
 #[test]

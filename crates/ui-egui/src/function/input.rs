@@ -2,15 +2,15 @@ use super::function_port::FunctionPort;
 use super::search::{FunctionSearch, SearchWire};
 use super::{FunctionDrag, FunctionEditor};
 use crate::{
-    MaterialCraftApp,
+    AddMaterialApp,
     graph::{GraphCamera, canvas_geometry::CanvasGeometry},
     theme::Tokens,
 };
+use add_material_engine::FunctionEdit;
 use egui::{Pos2, Stroke, Ui};
-use materialcraft_engine::FunctionEdit;
 
 pub(super) fn handle(
-    app: &mut MaterialCraftApp,
+    app: &mut AddMaterialApp,
     editor: &mut FunctionEditor,
     ui: &mut Ui,
     response: &egui::Response,

@@ -72,10 +72,10 @@ impl Accent {
     }
 
     /// (accent, accent_strong) on dark panels and on light ones; the strong one fills buttons
-    /// with white lettering. Cyan is MaterialCraft's own; the others are VectorCraft's.
+    /// with white lettering. Cyan is MaterialCraft's own colour; the others are VectorCraft's.
     pub(crate) fn colors(self, dark: bool) -> (Color32, Color32) {
         let (a, strong) = match (self, dark) {
-            // The app icon's teal (#178a9c, assets/app-icon/materialcraft.svg).
+            // MaterialCraft's teal (#178a9c), kept as the default accent.
             (Accent::Cyan, true) => (0x4cc6de, 0x178a9c),
             (Accent::Cyan, false) => (0x0e7489, 0x13788f),
             (Accent::Copper, true) => (0xe58a4e, 0xc2672b),
@@ -294,7 +294,7 @@ pub fn font_definitions() -> egui::FontDefinitions {
 
 /// Gives the context `fonts` through the framework runtime, which keeps its layout memory in step with them. The
 /// framework's chrome (the dock, the update dialogs) also draws in the signature and semibold families; both take the
-/// proportional faces, as MaterialCraft has no bold face. A family left out draws missing-glyph boxes.
+/// proportional faces, as ADD Material has no bold face. A family left out draws missing-glyph boxes.
 pub fn load_fonts(ctx: &egui::Context, mut fonts: egui::FontDefinitions) {
     let proportional = fonts.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
     fonts.families.insert(craft_ui::fonts::FontRef::signature().family(), proportional.clone());

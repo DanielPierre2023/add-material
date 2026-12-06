@@ -3,19 +3,19 @@
 
 use std::time::Duration;
 
+use add_material_ui_egui::{AddMaterialApp, UiState};
 use egui::vec2;
 use egui_kittest::Harness;
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
 
-fn harness(w: f32, h: f32) -> Harness<'static, MaterialCraftApp> {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+fn harness(w: f32, h: f32) -> Harness<'static, AddMaterialApp> {
+    let mut app = AddMaterialApp::headless(add_material_engine::sample_session(), UiState::default());
 
     // Retain real background rendering with fewer pixels to test resize scheduling under coverage
     app.session.view3d.override_resolution = true;
     app.session.view3d.viewport_resolution = true;
     app.session.view3d.render_scale = 25;
-    Harness::builder().with_context_setup(materialcraft_ui_egui::framework::install_headless).with_size(vec2(w, h)).with_pixels_per_point(1.0).build_ui_state(
-        |ui, app: &mut MaterialCraftApp| {
+    Harness::builder().with_context_setup(add_material_ui_egui::framework::install_headless).with_size(vec2(w, h)).with_pixels_per_point(1.0).build_ui_state(
+        |ui, app: &mut AddMaterialApp| {
             app.step(&ui.ctx().clone());
             app.draw(ui);
         },
@@ -24,7 +24,7 @@ fn harness(w: f32, h: f32) -> Harness<'static, MaterialCraftApp> {
 }
 
 /// Step until the cook and the 3D view's background render are done (or give up).
-fn settle(h: &mut Harness<'static, MaterialCraftApp>) {
+fn settle(h: &mut Harness<'static, AddMaterialApp>) {
     for _ in 0..400 {
         h.step();
         let app = h.state();

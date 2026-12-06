@@ -1,9 +1,9 @@
 //! Publish a procedural archive or bake its outputs for MaterialX.
 use super::{ExportSettings, ExportTab, TextureDepth, outputs};
-use crate::{MaterialCraftApp, i18n::tr};
+use crate::{AddMaterialApp, i18n::tr};
 use egui::Ui;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, settings: &mut ExportSettings, tab: ExportTab) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui, settings: &mut ExportSettings, tab: ExportTab) {
     let material = &mut settings.material;
     super::form(ui, "export-material-options", |ui, width| {
         super::form_label(ui, tr("Root graph"));
@@ -57,13 +57,13 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, settings: &mut Expor
 
 /// A folder for MaterialX, an archive path for MCMAT
 #[cfg(not(target_arch = "wasm32"))]
-fn ask_destination(app: &mut MaterialCraftApp, tab: ExportTab, root: &str) {
-    use materialcraft_engine::formats::material::MATERIAL_EXT;
+fn ask_destination(app: &mut AddMaterialApp, tab: ExportTab, root: &str) {
+    use add_material_engine::formats::material::MATERIAL_EXT;
 
     let dialog = if tab == ExportTab::Mcmat {
         let graph = root.rsplit('/').next().unwrap_or(root);
-        let file = format!("{}.{MATERIAL_EXT}", materialcraft_engine::formats::safe_file_name(graph));
-        craft_dialogs::FileDialog::save().file_name(file).filter("MaterialCraft material", &[MATERIAL_EXT])
+        let file = format!("{}.{MATERIAL_EXT}", add_material_engine::formats::safe_file_name(graph));
+        craft_dialogs::FileDialog::save().file_name(file).filter("ADD Material material", &[MATERIAL_EXT])
     } else {
         craft_dialogs::FileDialog::folder()
     };

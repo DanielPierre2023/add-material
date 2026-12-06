@@ -1,5 +1,5 @@
-use materialcraft_core::{Graph, GraphInstance, Package, Resource, ResourceBytes, Value};
-use materialcraft_formats::{
+use add_material_core::{Graph, GraphInstance, Package, Resource, ResourceBytes, Value};
+use add_material_formats::{
     Depth, encode,
     project::{self, ProjectFiles},
 };
@@ -15,7 +15,7 @@ fn archived_sbs_replaces_surface_references_from_the_shared_library() {
 
     assert!(read.warnings.is_empty(), "{:?}", read.warnings);
     assert_eq!(read.pkg.resources[0].file, "sun.exr");
-    assert_eq!(read.pkg.resources[0].bytes.as_slice(), materialcraft_formats::sbs::library::read("sbs://resources/sun.exr").unwrap());
+    assert_eq!(read.pkg.resources[0].bytes.as_slice(), add_material_formats::sbs::library::read("sbs://resources/sun.exr").unwrap());
 
     let files = ProjectFiles::build(&read.pkg, "saved.sbs", false).unwrap();
 

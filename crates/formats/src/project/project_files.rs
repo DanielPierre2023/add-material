@@ -1,6 +1,6 @@
 use super::{SBS_ENTRY, bad, references, remap};
 use crate::{Result, sbs};
-use materialcraft_core::{Package, ResourceBytes};
+use add_material_core::{Package, ResourceBytes};
 use std::collections::{BTreeMap, BTreeSet};
 use std::hash::{Hash, Hasher};
 use std::io::{Cursor, Seek, Write};

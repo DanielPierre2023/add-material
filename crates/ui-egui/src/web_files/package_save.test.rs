@@ -3,13 +3,13 @@ use crate::unsaved::{self, Choice, Step};
 use egui_kittest::kittest::Queryable as _;
 use serde_json::json;
 
-fn app() -> MaterialCraftApp {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), crate::UiState::default());
+fn app() -> AddMaterialApp {
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), crate::UiState::default());
     app.session.modified = true;
     app
 }
 
-fn choose_save(app: &mut MaterialCraftApp, action: Guarded) {
+fn choose_save(app: &mut AddMaterialApp, action: Guarded) {
     unsaved::guard(app, action);
     let Step::Save(action) = unsaved::answer(&mut app.ui.windows.unsaved, Choice::Save) else { panic!("expected the unsaved prompt") };
     PackageSave::save_then(app, action, |_, _| panic!("an unnamed package must wait for the Save dialog"));
@@ -187,7 +187,7 @@ fn browser_save_dialog_buttons_and_escape_complete_or_cancel_the_close() {
         let document = app.session.document_id;
         choose_save(&mut app, Guarded::Package { document, reload: false });
         let mut harness = egui_kittest::Harness::builder().with_size(egui::vec2(700.0, 350.0)).build_ui_state(
-            move |ui, app: &mut MaterialCraftApp| {
+            move |ui, app: &mut AddMaterialApp| {
                 PackageSave::show(app, ui.ctx(), |_, _| {
                     assert_eq!(button, "Download", "dismissing the dialog must not download");
                     Ok(())
@@ -223,13 +223,13 @@ fn browser_save_dialog_snapshot() {
         .with_size(egui::vec2(700.0, 350.0))
         .with_pixels_per_point(1.0)
         .wgpu()
-        .build_ui_state(|ui, app: &mut MaterialCraftApp| PackageSave::show(app, ui.ctx(), |_, _| Ok(())), app);
+        .build_ui_state(|ui, app: &mut AddMaterialApp| PackageSave::show(app, ui.ctx(), |_, _| Ok(())), app);
     harness.run();
 
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").unwrap());
     std::fs::create_dir_all(&directory).unwrap();
     harness.render().unwrap().save(directory.join("browser-save-package.png")).unwrap();
-    harness.get_by_label("MaterialCraft Project (*.mcraft)").click();
+    harness.get_by_label("ADD Material Project (*.mcraft)").click();
     harness.run();
     harness.render().unwrap().save(directory.join("browser-save-project.png")).unwrap();
 }

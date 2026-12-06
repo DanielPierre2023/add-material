@@ -1,5 +1,5 @@
+use add_material_core::{Curve, FunctionGraph, Gradient, Value};
 use craft_texture::{Image, Kind};
-use materialcraft_core::{Curve, FunctionGraph, Gradient, Value};
 use std::collections::BTreeMap;
 
 /// Where a cook runs: output size, seed, tiling, inputs and resolved parameters
@@ -7,7 +7,7 @@ pub struct CookContext<'a> {
     pub w: u32,
     pub h: u32,
     pub seed: u32,
-    pub format: materialcraft_core::OutputFormat,
+    pub format: add_material_core::OutputFormat,
     pub tile: bool,
     /// By input port order; `None` = not connected
     pub inputs: &'a [Option<Image>],

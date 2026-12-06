@@ -1,14 +1,14 @@
+use add_material_engine::core::{Node, ValueType};
 use egui::Ui;
-use materialcraft_engine::core::{Node, ValueType};
 use serde_json::json;
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 
-pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, node: &Node) {
+pub(crate) fn show(app: &mut AddMaterialApp, ui: &mut Ui, node: &Node) {
     ui.collapsing("Value inputs", |ui| {
         for (identifier, value_type) in &node.input_values {
             ui.horizontal(|ui| {
-                ui.label(materialcraft_engine::eval::value_input_label(identifier));
+                ui.label(add_material_engine::eval::value_input_label(identifier));
                 ui.label(value_type.label());
 
                 if ui.small_button("Remove").clicked() {
@@ -33,8 +33,8 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, node: &Node) {
     });
 }
 
-pub(crate) fn default_value(app: &mut MaterialCraftApp, ui: &mut Ui, node: &Node) {
-    use materialcraft_engine::core::Value;
+pub(crate) fn default_value(app: &mut AddMaterialApp, ui: &mut Ui, node: &Node) {
+    use add_material_engine::core::Value;
     let mut value = node.params.get("default").cloned().unwrap_or(Value::Float(0.0));
     let mut kind = ValueType::of(&value).unwrap_or(ValueType::Float);
     let before = kind;

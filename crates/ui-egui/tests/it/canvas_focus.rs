@@ -1,24 +1,24 @@
 //! The graph canvas as a Tab stop: it keeps the focus Tab gives it, a press and an opening graph give it the focus, Tab
 //! over it opens the node search, and its keys work as with nothing focused
 
+use add_material_ui_egui::framework::{canvas_id, install_headless};
+use add_material_ui_egui::{AddMaterialApp, UiState, menus};
 use egui::accesskit::Role;
 use egui::{Event, Id, Key, Modifiers, PointerButton, vec2};
 use egui_kittest::{
     Harness,
     kittest::{By, Queryable},
 };
-use materialcraft_ui_egui::framework::{canvas_id, install_headless};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState, menus};
 
-type AppHarness = Harness<'static, MaterialCraftApp>;
+type AppHarness = Harness<'static, AddMaterialApp>;
 
-fn harness(session: materialcraft_engine::Session) -> AppHarness {
+fn harness(session: add_material_engine::Session) -> AppHarness {
     let mut h = Harness::builder().with_context_setup(install_headless).with_size(vec2(1600.0, 960.0)).build_ui_state(
-        |ui, app: &mut MaterialCraftApp| {
+        |ui, app: &mut AddMaterialApp| {
             app.step(&ui.ctx().clone());
             app.draw(ui);
         },
-        MaterialCraftApp::headless(session, UiState::default()),
+        AddMaterialApp::headless(session, UiState::default()),
     );
     h.run_steps(8);
     h
@@ -45,7 +45,7 @@ fn hover_canvas(h: &mut AppHarness) {
 
 #[test]
 fn tab_walks_over_the_canvas_to_the_stops_after_it_and_back() {
-    let mut h = harness(materialcraft_engine::new_session());
+    let mut h = harness(add_material_engine::new_session());
     let canvas = Some(canvas_id());
     assert_eq!(focused(&h), canvas, "an opened graph has the keyboard");
 
@@ -61,7 +61,7 @@ fn tab_walks_over_the_canvas_to_the_stops_after_it_and_back() {
 
 #[test]
 fn tab_with_the_pointer_over_the_canvas_opens_the_search_and_shift_tab_leaves_it() {
-    let mut h = harness(materialcraft_engine::new_session());
+    let mut h = harness(add_material_engine::new_session());
     let canvas = Some(canvas_id());
     hover_canvas(&mut h);
     let left = press(&mut h, Modifiers::SHIFT, Key::Tab);
@@ -79,7 +79,7 @@ fn tab_with_the_pointer_over_the_canvas_opens_the_search_and_shift_tab_leaves_it
 
 #[test]
 fn escape_releases_the_keyboard_from_the_dock_controls_after_the_canvas() {
-    let mut h = harness(materialcraft_engine::new_session());
+    let mut h = harness(add_material_engine::new_session());
     // The 3D view's tab row and its drag band
     for stop in 1..=2 {
         h.ctx.memory_mut(|memory| memory.request_focus(canvas_id()));
@@ -94,7 +94,7 @@ fn escape_releases_the_keyboard_from_the_dock_controls_after_the_canvas() {
 
 #[test]
 fn a_press_in_the_canvas_takes_the_keyboard_from_a_toolbar_button() {
-    let mut h = harness(materialcraft_engine::new_session());
+    let mut h = harness(add_material_engine::new_session());
     h.get_by_label("Open package... (Ctrl+O)").focus();
     h.run_steps(2);
     press(&mut h, Modifiers::SHIFT, Key::Tab);
@@ -115,7 +115,7 @@ fn a_press_in_the_canvas_takes_the_keyboard_from_a_toolbar_button() {
 
 #[test]
 fn enter_in_the_canvas_menu_adds_the_node_its_letter_filters() {
-    let mut h = harness(materialcraft_engine::new_session());
+    let mut h = harness(add_material_engine::new_session());
     hover_canvas(&mut h);
     let pos = h.state().graph.view.center();
     for pressed in [true, false] {
@@ -134,7 +134,7 @@ fn enter_in_the_canvas_menu_adds_the_node_its_letter_filters() {
 
 #[test]
 fn a_graph_created_by_keyboard_in_a_dialog_gets_the_focus() {
-    let mut h = harness(materialcraft_engine::sample_session());
+    let mut h = harness(add_material_engine::sample_session());
     let ctx = h.ctx.clone();
     menus::invoke(h.state_mut(), &ctx, "ui.newFunctionGraph");
     h.run_steps(4);
@@ -151,7 +151,7 @@ fn a_graph_created_by_keyboard_in_a_dialog_gets_the_focus() {
 
 #[test]
 fn shortcuts_run_with_the_canvas_focused() {
-    let mut h = harness(materialcraft_engine::sample_session());
+    let mut h = harness(add_material_engine::sample_session());
     assert_eq!(focused(&h), Some(canvas_id()));
     let nodes = |h: &AppHarness| h.state().session.graph().unwrap().nodes.len();
     let before = nodes(&h);

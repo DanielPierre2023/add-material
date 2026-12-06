@@ -1,16 +1,16 @@
 use super::node_card;
 use crate::i18n::tr;
-use egui::{Color32, Rect};
-use materialcraft_engine::{
+use add_material_engine::{
     core::{Node, Value},
     nodes::PortKind,
 };
+use egui::{Color32, Rect};
 pub const NODE_W: f32 = node_card::WIDTH;
 pub(super) const PORT_RADIUS: f32 = 4.5;
 
 /// Header strip color of a node by its library category
 pub fn header_color(def: &str) -> Color32 {
-    let cat = materialcraft_engine::nodes::find(def).map_or("", |d| d.category);
+    let cat = add_material_engine::nodes::find(def).map_or("", |d| d.category);
     match def {
         "output" => Color32::from_rgb(0x2c, 0x8f, 0x5e),
         "input_color" | "input_grayscale" | "input_value" => Color32::from_rgb(0x6d, 0x52, 0xb5),
@@ -48,9 +48,9 @@ pub fn node_label(n: &Node) -> String {
             Some(Value::Text(g)) => g.clone(),
             _ => tr("Graph instance").into(),
         },
-        "output" | "input_color" | "input_grayscale" | "input_value" => materialcraft_engine::eval::identifier(n),
+        "output" | "input_color" | "input_grayscale" | "input_value" => add_material_engine::eval::identifier(n),
         d => {
-            if let Some(definition) = materialcraft_engine::nodes::find(d) {
+            if let Some(definition) = add_material_engine::nodes::find(d) {
                 return tr(definition.label).into();
             }
 
@@ -73,7 +73,7 @@ pub fn node_label(n: &Node) -> String {
 }
 
 /// Whether a node with these outputs has a picture to show; a node that only outputs values shows its number in a short body
-pub fn shows_preview(outputs: &[materialcraft_engine::eval::Port]) -> bool {
+pub fn shows_preview(outputs: &[add_material_engine::eval::Port]) -> bool {
     outputs.is_empty() || outputs.iter().any(|port| port.kind != PortKind::Value)
 }
 
@@ -85,7 +85,7 @@ pub fn node_rect(node: &Node, inputs: usize, outputs: usize, previews: bool) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use materialcraft_engine::core::NodeId;
+    use add_material_engine::core::NodeId;
 
     #[test]
     fn default_labels_are_capitalized_without_changing_identifiers_or_custom_labels() {
@@ -93,7 +93,7 @@ mod tests {
             let mut node = Node::new(NodeId(1), definition, [0.0; 2]);
             node.params.insert("identifier".into(), Value::Text("échantillon_value".into()));
             assert_eq!(node_label(&node), "Échantillon Value");
-            assert_eq!(materialcraft_engine::eval::identifier(&node), "échantillon_value");
+            assert_eq!(add_material_engine::eval::identifier(&node), "échantillon_value");
             node.label = "my exact_label".into();
             assert_eq!(node_label(&node), "my exact_label");
         }

@@ -1,10 +1,10 @@
 //! Preferences ▸ 3D View: what a new 3D view shows and how its camera moves
 
+use add_material_engine::geom::view::Background;
 use egui::Ui;
-use materialcraft_engine::geom::view::Background;
 
 use super::heading;
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 
 /// The renderer's rays per pixel side, with the names the sample count list shows
@@ -12,7 +12,7 @@ const SAMPLE_COUNTS: [(u32, &str); 4] = [(1, "Low (1 spp)"), (2, "Medium (4 spp)
 /// The furthest the 3D camera's target may move from the mesh, in mesh radii
 const MAX_PAN_LIMIT: f32 = 20.0;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     let prefs = &mut app.ui.prefs;
     let mut view = prefs.default_view3d.clone().unwrap_or_default();
 

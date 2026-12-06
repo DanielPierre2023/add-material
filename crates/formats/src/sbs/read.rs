@@ -1,6 +1,6 @@
 use super::{constant::MAX_GRAPHS, placeholder::report_placeholders, sbs_read::SbsRead, sbs_reader::SbsReader, warnings::Warnings, xml::child_value};
 use crate::Result;
-use materialcraft_core::Package;
+use add_material_core::Package;
 use roxmltree::Node as XmlNode;
 use std::collections::{HashMap, HashSet};
 

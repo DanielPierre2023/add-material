@@ -42,9 +42,9 @@ pub mod web_files;
 pub mod widgets;
 pub mod windows;
 
+mod add_material_app;
 #[cfg(not(target_arch = "wasm32"))]
 mod autosave_versions;
-mod material_craft_app;
 #[cfg(not(target_arch = "wasm32"))]
 mod native_dialogs;
 pub mod pattern;
@@ -64,14 +64,16 @@ mod window_controls;
 /// update prompt shows
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.materialcraft.png")),
-    accent: Some([0x17, 0x8a, 0x9c]),
-    ..craft_update::app::App::new("materialcraft", "MaterialCraft", "Procedural material design", "storytold/materialcraft")
+    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.addindividualsolutions.add-material.png")),
+    accent: Some([0x05, 0x04, 0xaa]),
+    developer: "ADD Individual Solutions Ltd",
+    bundle_id_override: Some("com.addindividualsolutions.add-material"),
+    ..craft_update::app::App::new("add-material", "ADD Material", "Procedural material design", "DanielPierre2023/add-material")
 };
 
+pub use add_material_app::AddMaterialApp;
+pub use add_material_engine::eval::now_ms;
 pub use control::ControlRequest;
-pub use material_craft_app::MaterialCraftApp;
-pub use materialcraft_engine::eval::now_ms;
 pub use state::UiState;
 pub use toast::Toast;
 #[cfg(not(target_arch = "wasm32"))]

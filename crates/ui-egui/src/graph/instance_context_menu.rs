@@ -1,11 +1,11 @@
-use crate::{MaterialCraftApp, i18n::tr};
+use crate::{AddMaterialApp, i18n::tr};
+use add_material_engine::core::NodeId;
 use egui::{Pos2, Ui};
-use materialcraft_engine::core::NodeId;
 use serde_json::{Value, json};
 
 use super::context_menu::{action, add_nodes, outputs};
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, at: Pos2, node: NodeId) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui, at: Pos2, node: NodeId) {
     outputs(app, ui, Some(node));
     if let Some(parameters) = crate::material_preview_menu::show(ui, &app.session, app.session.graph, node) {
         app.run("view.3d.assign", parameters);

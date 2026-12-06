@@ -1,5 +1,5 @@
 use super::*;
-use materialcraft_core::{Graph, GraphInstance, Package, Resource, ResourceBytes};
+use add_material_core::{Graph, GraphInstance, Package, Resource, ResourceBytes};
 use std::sync::Arc;
 
 fn library() -> NodeLibrary {

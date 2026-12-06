@@ -1,4 +1,4 @@
-use materialcraft_engine::{Session, core::Package, execute, file_cmds};
+use add_material_engine::{Session, core::Package, execute, file_cmds};
 use serde_json::json;
 
 const SVG: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="red"/></svg>"#;
@@ -11,7 +11,7 @@ fn byte_only_sbs_import_resolves_library_resource_substitutes() {
         </content></package>"#;
     let mut session = Session::new(Package::new("Empty"));
     file_cmds::open_bytes(&mut session, xml, Some("example.sbs".into())).unwrap();
-    let fallback = materialcraft_engine::formats::sbs::library::read(materialcraft_engine::formats::sbs::library::FALLBACK_FONT);
+    let fallback = add_material_engine::formats::sbs::library::read(add_material_engine::formats::sbs::library::FALLBACK_FONT);
     if fallback.is_ok() {
         assert!(session.load_warnings.is_empty(), "{:?}", session.load_warnings);
     } else {
@@ -23,7 +23,7 @@ fn byte_only_sbs_import_resolves_library_resource_substitutes() {
         let resource = session.pkg.resource(name).unwrap();
 
         assert_eq!(resource.file, filename);
-        assert_eq!(resource.bytes.as_slice(), materialcraft_engine::formats::sbs::library::read(&format!("sbs://resources/{filename}")).unwrap_or_default());
+        assert_eq!(resource.bytes.as_slice(), add_material_engine::formats::sbs::library::read(&format!("sbs://resources/{filename}")).unwrap_or_default());
     }
 
     let saved = String::from_utf8(file_cmds::save_bytes(&session).unwrap()).unwrap();
@@ -34,7 +34,7 @@ fn byte_only_sbs_import_resolves_library_resource_substitutes() {
 
 #[test]
 fn imports_remain_undoable_in_packages_with_many_resources() {
-    use materialcraft_engine::core::{Resource, ResourceBytes};
+    use add_material_engine::core::{Resource, ResourceBytes};
     let mut package = Package::new("Resources");
     let bytes = ResourceBytes::new(SVG.to_vec());
     for index in 0..4096 {
@@ -55,7 +55,7 @@ fn imports_remain_undoable_in_packages_with_many_resources() {
 
 #[test]
 fn resource_nodes_use_the_source_package_and_undo_as_one_edit() {
-    use materialcraft_engine::core::Value;
+    use add_material_engine::core::Value;
     let mut session = Session::new(Package::new("Source"));
     execute(&mut session, "file.new", &json!({"template": "empty"})).unwrap();
     file_cmds::add_resource(&mut session, "mask.svg", SVG.to_vec(), Some("Mask")).unwrap();
@@ -96,7 +96,7 @@ fn resource_nodes_use_the_source_package_and_undo_as_one_edit() {
 
 #[test]
 fn asset_subfolders_and_attributes_persist_in_both_project_formats() {
-    let root = std::env::temp_dir().join(format!("materialcraft-resource-folders-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("add-material-resource-folders-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
     let mut session = Session::new(Package::new("Folders"));
     execute(&mut session, "file.new", &json!({"template": "empty"})).unwrap();
@@ -223,7 +223,7 @@ fn resources_is_reserved_for_assets() {
 
 #[test]
 fn unsaved_resources_save_independently_as_sbs_and_mcraft() {
-    let root = std::env::temp_dir().join(format!("materialcraft-resources-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("add-material-resources-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
     let mut session = Session::new(Package::new("Wood"));
     file_cmds::add_resource(&mut session, "mask.svg", SVG.to_vec(), Some("Mask")).unwrap();
@@ -286,7 +286,7 @@ fn unsaved_resources_save_independently_as_sbs_and_mcraft() {
 
 #[test]
 fn vector_import_is_undoable_and_does_not_require_a_graph_or_a_saved_package() {
-    let root = std::env::temp_dir().join(format!("materialcraft-vector-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("add-material-vector-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
     let path = root.join("shape.SVG");
     std::fs::write(&path, SVG).unwrap();
@@ -314,7 +314,7 @@ fn vector_import_is_undoable_and_does_not_require_a_graph_or_a_saved_package() {
 
 #[test]
 fn failed_save_keeps_the_document_and_existing_sbs_intact() {
-    let root = std::env::temp_dir().join(format!("materialcraft-failed-save-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("add-material-failed-save-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
     let path = root.join("safe.sbs");
     let mut session = Session::new(Package::new("Safe"));
@@ -335,11 +335,11 @@ fn failed_save_keeps_the_document_and_existing_sbs_intact() {
 
 #[test]
 fn reload_refreshes_assets_in_archived_dependencies() {
-    use materialcraft_engine::{
+    use add_material_engine::{
         core::{Graph, GraphInstance, Resource, ResourceBytes},
         formats::project::ProjectFiles,
     };
-    let root = std::env::temp_dir().join(format!("materialcraft-reload-archive-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("add-material-reload-archive-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
     let path = root.join("linked.mcraft");
     let mut source = Package::new("Source");

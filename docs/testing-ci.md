@@ -9,7 +9,7 @@ folder's `main.rs` so Cargo runs it.
 Run a feature module with a test-name filter, for example:
 
 ```sh
-cargo test -p materialcraft-engine --test it graph_edit::
+cargo test -p add-material-engine --test it graph_edit::
 ```
 
 For faster optimized local verification, run the same workspace tests and doctests

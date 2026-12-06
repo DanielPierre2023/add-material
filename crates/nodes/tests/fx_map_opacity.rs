@@ -1,5 +1,5 @@
-use materialcraft_core::{PatternGraph, PatternNodeKind, Value};
-use materialcraft_nodes::{CookContext, find, resolve_params};
+use add_material_core::{PatternGraph, PatternNodeKind, Value};
+use add_material_nodes::{CookContext, find, resolve_params};
 use std::collections::BTreeMap;
 
 fn render(depth: usize, roughness: f32, stack: bool, color: Option<[f32; 4]>) -> craft_texture::Image {
@@ -24,7 +24,7 @@ fn render(depth: usize, roughness: f32, stack: bool, color: Option<[f32; 4]>) ->
         ]),
     );
     let context = CookContext {
-        format: materialcraft_core::OutputFormat::F32,
+        format: add_material_core::OutputFormat::F32,
         w: 64,
         h: 64,
         seed: 0,

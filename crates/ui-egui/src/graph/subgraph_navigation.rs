@@ -1,5 +1,5 @@
 use crate::{
-    MaterialCraftApp,
+    AddMaterialApp,
     docking::Panel,
     function::{FunctionEditor, FunctionTarget},
 };
@@ -7,11 +7,11 @@ use serde_json::json;
 
 use super::graph_parent::GraphParent;
 
-pub(crate) fn can_return(app: &MaterialCraftApp) -> bool {
+pub(crate) fn can_return(app: &AddMaterialApp) -> bool {
     app.function_editor.as_ref().is_some_and(|editor| editor.target != FunctionTarget::Graph) || crate::pattern::active(app) || !app.graph_parents.is_empty()
 }
 
-pub(crate) fn parent(app: &mut MaterialCraftApp) {
+pub(crate) fn parent(app: &mut AddMaterialApp) {
     if app.function_editor.as_ref().is_some_and(|editor| editor.target != FunctionTarget::Graph) {
         app.function_editor = None;
     } else if crate::pattern::active(app) {
@@ -41,7 +41,7 @@ pub(crate) fn parent(app: &mut MaterialCraftApp) {
     app.ui.dock.focus(Panel::Graph);
 }
 
-pub(crate) fn open_function(app: &mut MaterialCraftApp, node: materialcraft_engine::core::NodeId, target: FunctionTarget) {
+pub(crate) fn open_function(app: &mut AddMaterialApp, node: add_material_engine::core::NodeId, target: FunctionTarget) {
     if !matches!(target, FunctionTarget::Pattern { .. }) {
         app.pattern_editor = None;
     }
@@ -50,7 +50,7 @@ pub(crate) fn open_function(app: &mut MaterialCraftApp, node: materialcraft_engi
     app.ui.dock.focus(Panel::Graph);
 }
 
-pub(crate) fn open_instance(app: &mut MaterialCraftApp, graph: usize) {
+pub(crate) fn open_instance(app: &mut AddMaterialApp, graph: usize) {
     let parent = GraphParent::capture(app);
     if open_graph(app, graph) {
         app.graph_parents.push(parent);
@@ -58,7 +58,7 @@ pub(crate) fn open_instance(app: &mut MaterialCraftApp, graph: usize) {
     }
 }
 
-pub(crate) fn open_external_instance(app: &mut MaterialCraftApp, result: &serde_json::Value, graph: usize) {
+pub(crate) fn open_external_instance(app: &mut AddMaterialApp, result: &serde_json::Value, graph: usize) {
     let parent = GraphParent::capture(app);
     let parents = std::mem::take(&mut app.graph_parents);
     let opened = if let Some(document) = result.get("document").and_then(serde_json::Value::as_u64) {
@@ -77,14 +77,14 @@ pub(crate) fn open_external_instance(app: &mut MaterialCraftApp, result: &serde_
     }
 }
 
-fn open_document_graph(app: &mut MaterialCraftApp, document: u64, graph: usize) -> bool {
+fn open_document_graph(app: &mut AddMaterialApp, document: u64, graph: usize) -> bool {
     let parents = std::mem::take(&mut app.graph_parents);
     let opened = (document == app.session.document_id || app.run("package.activate", json!({"document": document})).is_some()) && open_graph(app, graph);
     app.graph_parents = parents;
     opened
 }
 
-fn open_graph(app: &mut MaterialCraftApp, index: usize) -> bool {
+fn open_graph(app: &mut AddMaterialApp, index: usize) -> bool {
     let parents = std::mem::take(&mut app.graph_parents);
     let material = app.session.material_preview.clone();
     let opened = app.run("graph.open", json!({"graph": index})).is_some();
@@ -93,7 +93,7 @@ fn open_graph(app: &mut MaterialCraftApp, index: usize) -> bool {
     opened
 }
 
-pub(crate) fn breadcrumb(app: &MaterialCraftApp) -> String {
+pub(crate) fn breadcrumb(app: &AddMaterialApp) -> String {
     let mut path: Vec<String> = app
         .graph_parents
         .iter()
@@ -131,7 +131,7 @@ pub(crate) fn breadcrumb(app: &MaterialCraftApp) -> String {
                 let descriptor = editor
                     .node
                     .and_then(|id| app.session.graph().ok()?.node(id).ok())
-                    .and_then(|node| materialcraft_engine::nodes::ParameterDescriptor::for_node(&app.session.pkg, node, parameter));
+                    .and_then(|node| add_material_engine::nodes::ParameterDescriptor::for_node(&app.session.pkg, node, parameter));
                 path.push(descriptor.map_or_else(|| parameter.clone(), |descriptor| descriptor.label));
             }
             FunctionTarget::Base(parameter) => path.push(parameter.label().into()),

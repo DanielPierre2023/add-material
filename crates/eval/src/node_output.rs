@@ -1,5 +1,5 @@
+use add_material_core::Value;
 use craft_texture::Image;
-use materialcraft_core::Value;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum NodeOutput {

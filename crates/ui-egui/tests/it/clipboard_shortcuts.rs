@@ -1,22 +1,22 @@
 //! Copy, Cut and Paste of graph nodes through the platform's clipboard events and key presses
 
+use add_material_ui_egui::{AddMaterialApp, UiState, menus};
 use egui::{Event, Key, Modifiers, OutputCommand, vec2};
 use egui_kittest::{Harness, kittest::Queryable};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState, menus};
 use serde_json::json;
 
 /// Two wired nodes, both selected
-fn harness(render: bool) -> Harness<'static, MaterialCraftApp> {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+fn harness(render: bool) -> Harness<'static, AddMaterialApp> {
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
     app.session.preview_size = Some(32);
     let source = app.run("graph.node.add", json!({"def": "uniform", "at": [0, 0]})).unwrap()["id"].as_u64().unwrap();
     let levels = app.run("graph.node.add", json!({"def": "levels", "connectFrom": {"node": source}})).unwrap()["id"].as_u64().unwrap();
     app.run("graph.select", json!({"ids": [source, levels]})).unwrap();
 
-    let builder = Harness::builder().with_context_setup(materialcraft_ui_egui::framework::install_headless).with_size(vec2(1600.0, 960.0));
+    let builder = Harness::builder().with_context_setup(add_material_ui_egui::framework::install_headless).with_size(vec2(1600.0, 960.0));
     let builder = if render { builder.wgpu() } else { builder };
     let mut harness = builder.build_ui_state(
-        |ui, app: &mut MaterialCraftApp| {
+        |ui, app: &mut AddMaterialApp| {
             app.step(&ui.ctx().clone());
             app.draw(ui);
         },
@@ -27,7 +27,7 @@ fn harness(render: bool) -> Harness<'static, MaterialCraftApp> {
 }
 
 /// The text the last frame put on the system clipboard
-fn copied_text(harness: &Harness<'static, MaterialCraftApp>) -> String {
+fn copied_text(harness: &Harness<'static, AddMaterialApp>) -> String {
     harness
         .output()
         .platform_output
@@ -37,11 +37,11 @@ fn copied_text(harness: &Harness<'static, MaterialCraftApp>) -> String {
         .expect("a node copy fills the system clipboard, so the desktop's Paste key sends an event")
 }
 
-fn node_count(harness: &Harness<'static, MaterialCraftApp>) -> usize {
+fn node_count(harness: &Harness<'static, AddMaterialApp>) -> usize {
     harness.state().session.graph().unwrap().nodes.len()
 }
 
-fn wire_count(harness: &Harness<'static, MaterialCraftApp>) -> usize {
+fn wire_count(harness: &Harness<'static, AddMaterialApp>) -> usize {
     harness.state().session.graph().unwrap().connections.len()
 }
 
@@ -49,7 +49,7 @@ fn chord(key: Key) -> Event {
     Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::COMMAND }
 }
 
-fn copy_paste_cut(harness: &mut Harness<'static, MaterialCraftApp>) {
+fn copy_paste_cut(harness: &mut Harness<'static, AddMaterialApp>) {
     harness.event(Event::Copy);
     harness.step();
     assert!(harness.state().session.clipboard.is_some(), "the desktop's Copy event copies the nodes");
@@ -147,7 +147,7 @@ fn clipboard_events_edit_a_focused_text_field_and_leave_the_nodes() {
     harness.get_by_label("Node label").click();
     harness.step();
     let selected = *harness.state().session.selection.last().unwrap();
-    let label = |harness: &Harness<'static, MaterialCraftApp>| harness.state().session.graph().unwrap().node(selected).unwrap().label.clone();
+    let label = |harness: &Harness<'static, AddMaterialApp>| harness.state().session.graph().unwrap().node(selected).unwrap().label.clone();
 
     harness.key_press_modifiers(Modifiers::COMMAND, Key::A);
     harness.step();

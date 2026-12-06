@@ -1,10 +1,10 @@
+use add_material_engine::core::{Node, NodeId, Value};
+use add_material_engine::image::{Image, Kind};
+use add_material_engine::nodes::atomic::levels_fn;
 use egui::{Color32, Pos2, Rect, Sense, Shape, Stroke, StrokeKind, Ui, pos2, vec2};
-use materialcraft_engine::core::{Node, NodeId, Value};
-use materialcraft_engine::image::{Image, Kind};
-use materialcraft_engine::nodes::atomic::levels_fn;
 use serde_json::json;
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::theme::Tokens;
 
@@ -65,7 +65,7 @@ pub fn drag_value(v: &[f32; 5], k: usize, x: f32) -> f32 {
 }
 
 /// The histogram of what feeds the node's input, computed once per cooked result
-fn input_histogram(app: &MaterialCraftApp, ui: &Ui, node: NodeId) -> Option<std::sync::Arc<Vec<[u32; BINS]>>> {
+fn input_histogram(app: &AddMaterialApp, ui: &Ui, node: NodeId) -> Option<std::sync::Arc<Vec<[u32; BINS]>>> {
     let g = app.session.graph().ok()?;
     let c = g.input_of(node, "input")?;
     let port = app.session.output_ports(c.from).iter().position(|p| *p == c.from_port)?;
@@ -88,7 +88,7 @@ fn handle(p: &egui::Painter, x: f32, top: f32, fill: Color32, active: bool, tk: 
 }
 
 /// The editor for Levels node `n`
-pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui, n: &Node) {
+pub fn show(app: &mut AddMaterialApp, ui: &mut Ui, n: &Node) {
     let tk = Tokens::get(ui.ctx());
     let v = values(n);
     // Handles of parameters driven by an input or a function are left alone

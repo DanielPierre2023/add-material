@@ -1,21 +1,21 @@
 //! The Library's draggable divider and the faces of function nodes
 
+use add_material_ui_egui::{AddMaterialApp, UiState};
 use egui::accesskit::Role;
 use egui::{Event, Modifiers, PointerButton, Pos2, vec2};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{By, Queryable};
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
 use serde_json::json;
 
-fn harness(app: MaterialCraftApp) -> Harness<'static, MaterialCraftApp> {
+fn harness(app: AddMaterialApp) -> Harness<'static, AddMaterialApp> {
     // Short steps keep two clicks within the double-click delay
     let mut harness = Harness::builder()
-        .with_context_setup(materialcraft_ui_egui::framework::install_headless)
+        .with_context_setup(add_material_ui_egui::framework::install_headless)
         .with_size(vec2(1600.0, 960.0))
         .with_pixels_per_point(1.0)
         .with_step_dt(0.05)
         .build_ui_state(
-            |ui, app: &mut MaterialCraftApp| {
+            |ui, app: &mut AddMaterialApp| {
                 app.step(&ui.ctx().clone());
                 app.draw(ui);
             },
@@ -25,18 +25,18 @@ fn harness(app: MaterialCraftApp) -> Harness<'static, MaterialCraftApp> {
     harness
 }
 
-fn press(harness: &mut Harness<'static, MaterialCraftApp>, at: Pos2, pressed: bool) {
+fn press(harness: &mut Harness<'static, AddMaterialApp>, at: Pos2, pressed: bool) {
     harness.event(Event::PointerButton { pos: at, button: PointerButton::Primary, pressed, modifiers: Modifiers::NONE });
     harness.step();
 }
 
-fn divider(harness: &Harness<'static, MaterialCraftApp>) -> Pos2 {
+fn divider(harness: &Harness<'static, AddMaterialApp>) -> Pos2 {
     harness.get(By::new().role(Role::Splitter).label("Library divider")).rect().center()
 }
 
 #[test]
 fn the_library_divider_drags_the_tree_narrower_and_a_double_click_resets_it() {
-    let mut harness = harness(MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default()));
+    let mut harness = harness(AddMaterialApp::headless(add_material_engine::new_session(), UiState::default()));
 
     assert_eq!(harness.state().ui.library_tree_width, 0.0, "the tree starts at its automatic width");
 
@@ -74,7 +74,7 @@ fn the_library_divider_drags_the_tree_narrower_and_a_double_click_resets_it() {
 
 #[test]
 fn a_constant_node_fits_a_field_for_each_component() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
     app.run("file.new", json!({"kind": "function", "name": "Faces"})).unwrap();
     app.run("graph.function.edit", json!({"edit": {"action": "add", "operation": "const_float4", "at": [0, 0]}})).unwrap();
     app.run("graph.function.edit", json!({"edit": {"action": "add", "operation": "add", "at": [200, 0]}})).unwrap();

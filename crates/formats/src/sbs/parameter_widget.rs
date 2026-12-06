@@ -1,5 +1,5 @@
 use super::xml::{child_element, child_value, children_named, format_float, xml_escape};
-use materialcraft_core::{ExposedParameter, ParameterEditor, Value};
+use add_material_core::{ExposedParameter, ParameterEditor, Value};
 use roxmltree::Node;
 use std::fmt::Write;
 

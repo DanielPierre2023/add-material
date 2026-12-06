@@ -1,7 +1,7 @@
 use super::ATOMIC;
 use crate::{CookContext, CookResult, NodeDefinition, node};
+use add_material_core::Value;
 use craft_texture::{Image, Kind};
-use materialcraft_core::Value;
 
 pub(super) fn definition() -> NodeDefinition {
     node("channels_shuffle", "Channels shuffle", ATOMIC)

@@ -1,6 +1,6 @@
 # Primitive editing and native SBS
 
-MaterialCraft is a clean-room implementation. The Rust catalog contains only native primitives
+ADD Material is a clean-room implementation. The Rust catalog contains only native primitives
 and graph input/output items. SBS library nodes belong in SBS graphs; their former Rust
 implementations have been removed.
 
@@ -54,7 +54,7 @@ File commands.
 The same sample is available through `file.newAtomicSample`. Regenerate the file with:
 
 ```sh
-cargo +1.96.0 run -p materialcraft-engine --release --example atomic_sample -- examples/atomic_sample.sbs
+cargo +1.96.0 run -p add-material-engine --release --example atomic_sample -- examples/atomic_sample.sbs
 ```
 
 ## Catalog
@@ -66,7 +66,7 @@ cargo +1.96.0 run -p materialcraft-engine --release --example atomic_sample -- e
 | FX-Map graph | Quadrant (`paramset`), Switch (`markov2`), Iterate (`addnode`), Dot (`passthrough`) |
 
 The former count of 26 primitives included `motion_blur`, removed in commit `a0032d6`.
-It was a MaterialCraft wrapper around Directional Blur. The count of 25 includes Dot/reroute.
+It was an ADD Material wrapper around Directional Blur. The count of 25 includes Dot/reroute.
 The [catalog status](node-catalog-parity.md) records the current 25 primitives plus four
 input/output entries.
 
@@ -126,7 +126,7 @@ pins by one shared offset, with one undo step. Resizing changes only the frame b
 
 New graph creation offers **Graph** and **Function Graph**. Function Graphs are package items with
 a flat operation menu, editable constants, typed native operations, wiring and a designated output
-node. They save as native SBS `<function>` items and reopen in MaterialCraft. Calling other SBS
+node. They save as native SBS `<function>` items and reopen in ADD Material. Calling other SBS
 function graphs remains outside this change. The reference application's ability to reopen the
 saved files still needs external verification.
 

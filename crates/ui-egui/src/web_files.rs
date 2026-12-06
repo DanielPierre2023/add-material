@@ -1,6 +1,6 @@
 use std::sync::{Mutex, PoisonError};
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 
 #[cfg(any(test, target_arch = "wasm32"))]
@@ -13,26 +13,26 @@ pub use package_save::PackageSave;
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 enum Pick {
     Package,
-    Bitmap { target: materialcraft_engine::GraphTarget, path: Option<String> },
+    Bitmap { target: add_material_engine::GraphTarget, path: Option<String> },
     Resource { document: u64, vector: bool, folder: String },
     Mesh { document: u64 },
 }
 
 #[cfg(any(test, target_arch = "wasm32"))]
 impl Pick {
-    fn bitmap(app: &MaterialCraftApp) -> Self {
-        Self::Bitmap { target: materialcraft_engine::GraphTarget::active(&app.session), path: app.session.graph().ok().map(|graph| graph.sbs_path()) }
+    fn bitmap(app: &AddMaterialApp) -> Self {
+        Self::Bitmap { target: add_material_engine::GraphTarget::active(&app.session), path: app.session.graph().ok().map(|graph| graph.sbs_path()) }
     }
 
-    fn mesh(app: &MaterialCraftApp) -> Self {
+    fn mesh(app: &AddMaterialApp) -> Self {
         Self::Mesh { document: app.session.document_id }
     }
 
-    fn dropped(app: &MaterialCraftApp, name: &str) -> Self {
+    fn dropped(app: &AddMaterialApp, name: &str) -> Self {
         let extension = name.rsplit_once('.').map(|(_, extension)| extension.to_ascii_lowercase()).unwrap_or_default();
-        if materialcraft_engine::formats::mesh::MESH_EXTENSIONS.contains(&extension.as_str()) {
+        if add_material_engine::formats::mesh::MESH_EXTENSIONS.contains(&extension.as_str()) {
             Self::mesh(app)
-        } else if materialcraft_engine::formats::IMAGE_EXTENSIONS.contains(&extension.as_str()) {
+        } else if add_material_engine::formats::IMAGE_EXTENSIONS.contains(&extension.as_str()) {
             Self::bitmap(app)
         } else {
             Self::Package
@@ -44,17 +44,17 @@ impl Pick {
 static INBOX: Mutex<Vec<(String, Vec<u8>, Pick)>> = Mutex::new(Vec::new());
 
 /// Load files that arrived since the last frame. Call once per frame
-pub fn poll(app: &mut MaterialCraftApp) {
+pub fn poll(app: &mut AddMaterialApp) {
     let picked = std::mem::take(&mut *INBOX.lock().unwrap_or_else(PoisonError::into_inner));
     for (name, bytes, pick) in picked {
         apply_pick(app, &name, bytes, pick);
     }
 }
 
-fn apply_pick(app: &mut MaterialCraftApp, name: &str, bytes: Vec<u8>, pick: Pick) {
+fn apply_pick(app: &mut AddMaterialApp, name: &str, bytes: Vec<u8>, pick: Pick) {
     match pick {
         Pick::Resource { document, vector, folder } => {
-            if let Err(error) = materialcraft_engine::file_cmds::validate_resource_extension(name, vector) {
+            if let Err(error) = add_material_engine::file_cmds::validate_resource_extension(name, vector) {
                 app.toast(error.to_string(), true);
             } else {
                 import_resource_bytes(app, document, name, bytes, &folder);
@@ -62,7 +62,7 @@ fn apply_pick(app: &mut MaterialCraftApp, name: &str, bytes: Vec<u8>, pick: Pick
         }
         Pick::Bitmap { target, path } => {
             // An index can belong to a different graph after deletion, so compare its qualified path too
-            if target == materialcraft_engine::GraphTarget::active(&app.session) && path == app.session.graph().ok().map(|graph| graph.sbs_path()) {
+            if target == add_material_engine::GraphTarget::active(&app.session) && path == app.session.graph().ok().map(|graph| graph.sbs_path()) {
                 load(app, name, bytes, true);
             } else {
                 not_applied(app);
@@ -79,24 +79,24 @@ fn apply_pick(app: &mut MaterialCraftApp, name: &str, bytes: Vec<u8>, pick: Pick
     }
 }
 
-fn not_applied(app: &mut MaterialCraftApp) {
+fn not_applied(app: &mut AddMaterialApp) {
     app.toast(tr("Not applied: the active graph or package changed while the file dialog was open"), true);
 }
 
-fn import_resource_bytes(app: &mut MaterialCraftApp, document: u64, name: &str, bytes: Vec<u8>, folder: &str) {
+fn import_resource_bytes(app: &mut AddMaterialApp, document: u64, name: &str, bytes: Vec<u8>, folder: &str) {
     // A browser picker can finish after the user activates or closes its originating package
     if app.run("package.activate", serde_json::json!({"document": document})).is_none() {
         return;
     }
 
-    match materialcraft_engine::file_cmds::add_resource_into(&mut app.session, name, bytes, None, folder) {
+    match add_material_engine::file_cmds::add_resource_into(&mut app.session, name, bytes, None, folder) {
         Ok(name) => app.toast(format!("{} {name}", tr("Imported")), false),
         Err(error) => app.toast(error.to_string(), true),
     }
 }
 
 /// Show a mesh file's bytes in the 3D view
-fn mesh(app: &mut MaterialCraftApp, name: &str, bytes: &[u8]) {
+fn mesh(app: &mut AddMaterialApp, name: &str, bytes: &[u8]) {
     match app.session.load_mesh_bytes(name, bytes) {
         Ok(()) => app.toast(format!("{} {name}", tr("Showing")), false),
         Err(e) => app.toast(format!("{} {name}: {e}", tr("Couldn't load")), true),
@@ -104,11 +104,11 @@ fn mesh(app: &mut MaterialCraftApp, name: &str, bytes: &[u8]) {
 }
 
 /// 3D view ▸ Scene ▸ Load mesh: a native dialog on the desktop, the file picker in the browser
-pub fn load_mesh(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+pub fn load_mesh(app: &mut AddMaterialApp, ctx: &egui::Context) {
     #[cfg(not(target_arch = "wasm32"))]
     {
         let _ = ctx;
-        let dialog = craft_dialogs::FileDialog::open().filter("Meshes", materialcraft_engine::formats::mesh::MESH_EXTENSIONS);
+        let dialog = craft_dialogs::FileDialog::open().filter("Meshes", add_material_engine::formats::mesh::MESH_EXTENSIONS);
         let then = crate::native_dialogs::Then::LoadMesh { document: app.session.document_id };
         crate::native_dialogs::ask(app, dialog, then);
     }
@@ -119,13 +119,13 @@ pub fn load_mesh(app: &mut MaterialCraftApp, ctx: &egui::Context) {
 }
 
 /// Open a package or import an image (by extension unless `bitmap` forces an image)
-pub fn load(app: &mut MaterialCraftApp, name: &str, bytes: Vec<u8>, bitmap: bool) {
+pub fn load(app: &mut AddMaterialApp, name: &str, bytes: Vec<u8>, bitmap: bool) {
     let ext = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
-    if materialcraft_engine::formats::mesh::MESH_EXTENSIONS.contains(&ext.as_str()) {
+    if add_material_engine::formats::mesh::MESH_EXTENSIONS.contains(&ext.as_str()) {
         mesh(app, name, &bytes);
         return;
     }
-    if bitmap || materialcraft_engine::formats::IMAGE_EXTENSIONS.contains(&ext.as_str()) {
+    if bitmap || add_material_engine::formats::IMAGE_EXTENSIONS.contains(&ext.as_str()) {
         crate::graph::import_bitmap_bytes(app, name, bytes);
         return;
     }
@@ -135,12 +135,12 @@ pub fn load(app: &mut MaterialCraftApp, name: &str, bytes: Vec<u8>, bitmap: bool
     load_now(app, name, &bytes);
 }
 
-pub(crate) fn load_now(app: &mut MaterialCraftApp, name: &str, bytes: &[u8]) {
+pub(crate) fn load_now(app: &mut AddMaterialApp, name: &str, bytes: &[u8]) {
     crate::properties::GraphPropertyDraft::commit(app);
 
     // Browser SBS downloads contain the same directory layout in a transport ZIP
     let path = name.strip_suffix("_sbs.zip").map_or_else(|| name.to_string(), |stem| format!("{stem}.sbs"));
-    match materialcraft_engine::file_cmds::open_bytes(&mut app.session, bytes, Some(path)) {
+    match add_material_engine::file_cmds::open_bytes(&mut app.session, bytes, Some(path)) {
         Ok(()) => {
             app.close_subgraph_after("file.open");
             app.ui.frame_all = true;
@@ -152,7 +152,7 @@ pub(crate) fn load_now(app: &mut MaterialCraftApp, name: &str, bytes: &[u8]) {
 }
 
 /// A file dropped on the window: a package opens, an image becomes a Bitmap node (in the browser the bytes arrive on a later frame)
-pub fn dropped(app: &mut MaterialCraftApp, ctx: &egui::Context, file: &egui::DroppedFileHandle) {
+pub fn dropped(app: &mut AddMaterialApp, ctx: &egui::Context, file: &egui::DroppedFileHandle) {
     let name = file.path().file_name().and_then(|n| n.to_str()).unwrap_or("dropped").to_string();
     #[cfg(not(target_arch = "wasm32"))]
     {
@@ -207,7 +207,7 @@ mod web {
     use std::sync::PoisonError;
 
     use super::{INBOX, Pick, zip_files};
-    use crate::MaterialCraftApp;
+    use crate::AddMaterialApp;
     use crate::i18n::tr;
 
     fn pick(ctx: &egui::Context, filter: &'static str, exts: &'static [&'static str], kind: Pick) {
@@ -241,12 +241,12 @@ mod web {
     }
 
     /// 3D view ▸ Scene ▸ Load mesh
-    pub fn pick_mesh(app: &MaterialCraftApp, ctx: &egui::Context) {
-        pick(ctx, "Meshes", materialcraft_engine::formats::mesh::MESH_EXTENSIONS, Pick::mesh(app));
+    pub fn pick_mesh(app: &AddMaterialApp, ctx: &egui::Context) {
+        pick(ctx, "Meshes", add_material_engine::formats::mesh::MESH_EXTENSIONS, Pick::mesh(app));
     }
 
     /// File ▸ Import bitmap
-    pub fn import_bitmap(app: &MaterialCraftApp, ctx: &egui::Context) {
+    pub fn import_bitmap(app: &AddMaterialApp, ctx: &egui::Context) {
         pick_image(ctx, Pick::bitmap(app), false);
     }
 
@@ -270,31 +270,31 @@ mod web {
     }
 
     /// File ▸ Save: download either the native archive or SBS with its resources.
-    pub fn save(app: &mut MaterialCraftApp) {
+    pub fn save(app: &mut AddMaterialApp) {
         super::PackageSave::save(app, download);
     }
 
-    pub fn save_copy(app: &mut MaterialCraftApp) {
+    pub fn save_copy(app: &mut AddMaterialApp) {
         save_as(app, true);
     }
 
-    pub fn save_as(app: &mut MaterialCraftApp, copy: bool) {
+    pub fn save_as(app: &mut AddMaterialApp, copy: bool) {
         super::PackageSave::request(app, copy);
     }
 
-    pub fn save_dialog(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+    pub fn save_dialog(app: &mut AddMaterialApp, ctx: &egui::Context) {
         super::PackageSave::show(app, ctx, download);
     }
 
-    pub(crate) fn save_then(app: &mut MaterialCraftApp, action: crate::unsaved::Guarded) {
+    pub(crate) fn save_then(app: &mut AddMaterialApp, action: crate::unsaved::Guarded) {
         super::PackageSave::save_then(app, action, download);
     }
 
     /// Export outputs: one file downloads as is, several as `<graph>_outputs.zip`
-    pub fn export(app: &mut MaterialCraftApp, params: &serde_json::Value) {
-        let result = materialcraft_engine::ExportRequest::from_params(&app.session, params)
+    pub fn export(app: &mut AddMaterialApp, params: &serde_json::Value) {
+        let result = add_material_engine::ExportRequest::from_params(&app.session, params)
             .and_then(|request| {
-                let files = materialcraft_engine::file_cmds::export_outputs(&app.session, &request)?;
+                let files = add_material_engine::file_cmds::export_outputs(&app.session, &request)?;
                 let graph = app.session.pkg.graph(request.graph)?.name.clone();
                 Ok((graph, files))
             })
@@ -331,10 +331,10 @@ mod web {
 mod tests {
     use super::*;
 
-    fn app(modified: bool) -> MaterialCraftApp {
-        let mut s = materialcraft_engine::sample_session();
+    fn app(modified: bool) -> AddMaterialApp {
+        let mut s = add_material_engine::sample_session();
         s.modified = modified;
-        MaterialCraftApp::headless(s, crate::state::UiState::default())
+        AddMaterialApp::headless(s, crate::state::UiState::default())
     }
 
     #[test]
@@ -371,8 +371,8 @@ mod tests {
 
     #[test]
     fn delayed_bitmap_picks_and_drops_do_not_follow_a_changed_graph() {
-        use materialcraft_engine::formats::{Depth, encode};
-        use materialcraft_engine::image::{Image, Kind};
+        use add_material_engine::formats::{Depth, encode};
+        use add_material_engine::image::{Image, Kind};
 
         let bytes = encode(&Image::filled(2, 2, Kind::Gray, [0.5; 4]), "png", Depth::U8, false).unwrap();
         for dropped in [false, true] {
@@ -416,8 +416,8 @@ mod tests {
 
     #[test]
     fn bitmap_and_mesh_picks_and_drops_apply_when_the_target_is_unchanged() {
-        use materialcraft_engine::formats::{Depth, encode};
-        use materialcraft_engine::image::{Image, Kind};
+        use add_material_engine::formats::{Depth, encode};
+        use add_material_engine::image::{Image, Kind};
 
         let bytes = encode(&Image::filled(2, 2, Kind::Gray, [0.5; 4]), "png", Depth::U8, false).unwrap();
         for dropped in [false, true] {

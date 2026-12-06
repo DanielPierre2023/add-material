@@ -1,18 +1,18 @@
-use egui::{Rect, vec2};
-use egui_kittest::{Harness, kittest::Queryable};
-use materialcraft_ui_egui::{
-    MaterialCraftApp, UiState,
+use add_material_ui_egui::{
+    AddMaterialApp, UiState,
     unsaved::{self, Guarded},
 };
+use egui::{Rect, vec2};
+use egui_kittest::{Harness, kittest::Queryable};
 
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
 fn unsaved_dialog_snapshot_and_cancel() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+    let mut app = AddMaterialApp::headless(add_material_engine::sample_session(), UiState::default());
     app.session.modified = true;
     unsaved::guard(&mut app, Guarded::Menu { id: "ui.closeAll".into() });
-    let mut h = Harness::builder().with_context_setup(materialcraft_ui_egui::framework::install_headless).with_size(vec2(1600.0, 960.0)).wgpu().build_ui_state(
-        |ui, app: &mut MaterialCraftApp| {
+    let mut h = Harness::builder().with_context_setup(add_material_ui_egui::framework::install_headless).with_size(vec2(1600.0, 960.0)).wgpu().build_ui_state(
+        |ui, app: &mut AddMaterialApp| {
             app.step(&ui.ctx().clone());
             app.draw(ui);
         },

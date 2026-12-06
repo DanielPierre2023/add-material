@@ -1,14 +1,14 @@
 //! Clicking anywhere across a search result's row should insert that result.
+use add_material_ui_egui::AddMaterialApp;
 use egui::{Event, Modifiers, PointerButton, Pos2, pos2, vec2};
 use egui_kittest::Harness;
-use materialcraft_ui_egui::MaterialCraftApp;
 
-fn right_side(h: &Harness<'static, MaterialCraftApp>) -> Pos2 {
+fn right_side(h: &Harness<'static, AddMaterialApp>) -> Pos2 {
     let y = super::label_position(h, "Bitmap").unwrap().y;
     let popup = h.ctx.memory(|m| m.area_rect(egui::Id::unique("node-search"))).unwrap();
     pos2(popup.right() - 24.0, y)
 }
-fn click(h: &mut Harness<'static, MaterialCraftApp>, pos: Pos2) {
+fn click(h: &mut Harness<'static, AddMaterialApp>, pos: Pos2) {
     h.event(Event::PointerMoved(pos));
     h.step();
     for pressed in [true, false] {

@@ -1,5 +1,5 @@
+use add_material_core::Value;
 use craft_texture::Image;
-use materialcraft_core::Value;
 use std::collections::BTreeMap;
 
 pub(crate) fn evaluate_value(
@@ -10,7 +10,7 @@ pub(crate) fn evaluate_value(
     images: &[Option<Image>],
     tile: bool,
 ) -> Result<Value, String> {
-    use materialcraft_nodes::function::{EvaluationContext, EvaluationState, compile};
+    use add_material_nodes::function::{EvaluationContext, EvaluationState, compile};
 
     let Some(Value::Function(graph)) = parameters.get("function") else {
         return Err("missing value function".into());

@@ -1,11 +1,11 @@
-use super::{By, MaterialCraftApp, NodeT, Queryable, UiState, harness, save, settle};
+use super::{AddMaterialApp, By, NodeT, Queryable, UiState, harness, save, settle};
 use egui::accesskit::{Role, Toggled};
 
 /// A menu toggle keeps the row neutral and exposes its state with a checkmark.
 fn check_menu_toggle(menu: &str, label: &str) {
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").unwrap());
     std::fs::create_dir_all(&directory).unwrap();
-    let app = MaterialCraftApp::headless(materialcraft_engine::new_session(), UiState::default());
+    let app = AddMaterialApp::headless(add_material_engine::new_session(), UiState::default());
     let mut harness = harness(app, 1600.0, 960.0);
     settle(&mut harness, 4);
     let button = |label| By::new().role(Role::Button).label(label);

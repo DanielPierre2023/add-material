@@ -1,4 +1,4 @@
-use materialcraft_geom::view::PointLight;
+use add_material_geom::view::PointLight;
 
 /// A point light as the renderer uses it
 #[derive(Clone, Copy, Debug, PartialEq)]

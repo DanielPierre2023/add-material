@@ -1,6 +1,6 @@
 use crate::{Cache, identifier};
+use add_material_core::{Node, Package, Value};
 use craft_texture::Image;
-use materialcraft_core::{Node, Package, Value};
 use std::collections::{BTreeMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::{Arc, Mutex};

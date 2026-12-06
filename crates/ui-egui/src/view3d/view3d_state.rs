@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
+use add_material_render::{Lighting, Scene};
 use egui::TextureHandle;
-use materialcraft_render::{Lighting, Scene};
 
 use super::frame_job::FrameJob;
 use super::frame_scene::FrameScene;

@@ -18,11 +18,11 @@ pub use gradient::gradient_editor;
 pub(crate) use graph_property_draft::GraphPropertyDraft;
 pub(crate) use section::section;
 
-use crate::{MaterialCraftApp, graph::editor_target::EditorTarget, i18n::tr};
+use crate::{AddMaterialApp, graph::editor_target::EditorTarget, i18n::tr};
 use egui::Ui;
 
 /// The panel title: "<node> - Properties" or "<graph> - Properties"
-pub fn title(app: &MaterialCraftApp) -> String {
+pub fn title(app: &AddMaterialApp) -> String {
     if let Some(title) = crate::view3d::properties::title(app) {
         return title;
     }
@@ -58,9 +58,9 @@ pub fn title(app: &MaterialCraftApp) -> String {
 
     if let Some(selection) = app.session.annotation_selection {
         let name = match selection {
-            materialcraft_engine::AnnotationSelection::Frame(_) => tr("Frame"),
-            materialcraft_engine::AnnotationSelection::Comment(_) => tr("Comment"),
-            materialcraft_engine::AnnotationSelection::Pin(_) => tr("Navigation Pin"),
+            add_material_engine::AnnotationSelection::Frame(_) => tr("Frame"),
+            add_material_engine::AnnotationSelection::Comment(_) => tr("Comment"),
+            add_material_engine::AnnotationSelection::Pin(_) => tr("Navigation Pin"),
         };
         return format!("{name} - {}", tr("Properties"));
     }
@@ -71,7 +71,7 @@ pub fn title(app: &MaterialCraftApp) -> String {
     format!("{name} - {}", tr("Properties"))
 }
 
-pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
         ui.set_width(ui.available_width());
         if crate::view3d::properties::show(app, ui) {
@@ -100,7 +100,7 @@ pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
             EditorTarget::Function if !EditorTarget::annotation_active(app) => {
                 if !crate::function::properties::show(app, ui) {
                     if app.function_editor.as_ref().is_some_and(|editor| matches!(editor.target, crate::function::FunctionTarget::Graph)) {
-                        graph::show(app, ui, materialcraft_engine::GraphTarget::active(&app.session));
+                        graph::show(app, ui, add_material_engine::GraphTarget::active(&app.session));
                     } else if let Some(owner) =
                         app.function_editor.as_ref().and_then(|editor| editor.node).and_then(|id| app.session.graph().ok()?.node(id).ok()).cloned()
                     {
@@ -123,7 +123,7 @@ pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
             .and_then(|id| app.session.graph().ok()?.node(id).ok().cloned());
         ui.push_id((app.session.graph, node.as_ref().map(|n| n.id)), |ui| match node {
             Some(n) => node::show(app, ui, &n),
-            None => graph::show(app, ui, materialcraft_engine::GraphTarget::active(&app.session)),
+            None => graph::show(app, ui, add_material_engine::GraphTarget::active(&app.session)),
         });
     });
 }

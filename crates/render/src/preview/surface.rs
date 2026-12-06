@@ -1,4 +1,4 @@
-use materialcraft_geom::glam::Vec3;
+use add_material_geom::glam::Vec3;
 
 /// The surface at a ray's hit, ready for a shading model
 pub(super) struct Surface {

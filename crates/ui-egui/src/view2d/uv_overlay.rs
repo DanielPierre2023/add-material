@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use egui::{Color32, Painter, Pos2, Rect, Shape, Stroke, pos2};
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 
 /// The most edges drawn; a denser mesh shows every nth triangle so a frame stays cheap
 const MAX_EDGES: usize = 40_000;
@@ -13,7 +13,7 @@ const MAX_EDGES: usize = 40_000;
 const EDGE_OPACITY: f32 = 0.4;
 
 /// The UV edges of the mesh the 3D view shows, as fractions of the image, built once per mesh
-pub(super) fn edges(app: &mut MaterialCraftApp) -> Arc<Vec<[Pos2; 2]>> {
+pub(super) fn edges(app: &mut AddMaterialApp) -> Arc<Vec<[Pos2; 2]>> {
     let scene = app.session.view3d.scene.clone();
     let custom = app.session.custom_mesh.as_ref().filter(|_| scene == "custom");
     let key = match custom {
@@ -29,7 +29,7 @@ pub(super) fn edges(app: &mut MaterialCraftApp) -> Arc<Vec<[Pos2; 2]>> {
     let edges = Arc::new(match custom {
         Some((_, mesh)) => triangle_edges(|corner| mesh.uvs.get(corner).map(|uv| [uv.x, uv.y]), &mesh.indices),
         None => {
-            let mesh = materialcraft_render::builtin_mesh(&scene);
+            let mesh = add_material_render::builtin_mesh(&scene);
             triangle_edges(|corner| mesh.uvs.get(corner).map(|uv| [uv.x, uv.y]), &mesh.indices)
         }
     });
@@ -75,7 +75,7 @@ mod tests {
 
     #[test]
     fn reloading_a_mesh_with_new_uvs_rebuilds_the_overlay() {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), crate::UiState::default());
+        let mut app = AddMaterialApp::headless(add_material_engine::new_session(), crate::UiState::default());
         let first = b"v 0 0 0\nv 1 0 0\nv 0 1 0\nvt 0 0\nvt 1 0\nvt 0 1\nf 1/1 2/2 3/3\n";
         let second = b"v 0 0 0\nv 1 0 0\nv 0 1 0\nvt 0 0\nvt 0.5 0\nvt 0 0.5\nf 1/1 2/2 3/3\n";
 

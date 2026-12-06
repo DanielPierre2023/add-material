@@ -4,7 +4,7 @@
 use egui::{RichText, Ui, vec2};
 use egui_phosphor::regular as icon;
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::shell::modality::Modality;
 use crate::template_card::{CARD_SIZE, TemplateCard};
@@ -16,12 +16,10 @@ const CARD_GAP: f32 = 14.0;
 const RAIL_PADDING: f32 = 12.0;
 const STARTUP_BAR_HEIGHT: f32 = 32.0;
 /// The links down the left side, under their headings: (heading, [(label, Help menu id)])
-const LINKS: [(&str, &[(&str, &str)]); 2] = [
-    ("Learn", &[("Tutorials", "ui.help.tutorials"), ("Documentation", "ui.help.docs"), ("What's new", "ui.help.news")]),
-    ("Community", &[("Community (Discord)", "ui.help.discord"), ("Report a bug", "ui.help.bug"), ("All Craft apps", "ui.help.apps")]),
-];
+const LINKS: [(&str, &[(&str, &str)]); 2] =
+    [("Learn", &[("Documentation", "ui.help.docs"), ("What's new", "ui.help.news")]), ("Help", &[("Report a bug", "ui.help.bug")])];
 
-pub(crate) fn show(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+pub(crate) fn show(app: &mut AddMaterialApp, ctx: &egui::Context) {
     let size = crate::windows::dialog_size(ctx, WINDOW_SIZE);
     let mut open = true;
     crate::windows::modal(ctx, "home", tr("Home"), &mut open, size, |ui| {
@@ -46,7 +44,7 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ctx: &egui::Context) {
 }
 
 /// The app's name, the two ways to begin, the links and the startup switch
-fn left_rail(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn left_rail(app: &mut AddMaterialApp, ui: &mut Ui) {
     let tokens = Tokens::get(ui.ctx());
     let modality = Modality::capture(app, ui.ctx());
     ui.painter().rect_filled(ui.max_rect(), 6.0, tokens.row);
@@ -55,15 +53,15 @@ fn left_rail(app: &mut MaterialCraftApp, ui: &mut Ui) {
     ui.horizontal(|ui| {
         ui.add_space(RAIL_PADDING);
         ui.vertical(|ui| {
-            ui.label(RichText::new("MaterialCraft").size(22.0).strong().color(tokens.accent));
-            ui.label(RichText::new(format!("{} {}", tr("Version"), materialcraft_engine::VERSION)).small().color(tokens.text_dim));
+            ui.label(RichText::new("ADD Material").size(22.0).strong().color(tokens.accent));
+            ui.label(RichText::new(format!("{} {}", tr("Version"), add_material_engine::VERSION)).small().color(tokens.text_dim));
             ui.add_space(16.0);
 
             let width = (ui.available_width() - RAIL_PADDING).max(0.0);
             let new_graph = crate::widgets::primary_button(ui, &format!("{}  {}", icon::FILE_PLUS, tr("New graph...")));
             if ui.add_enabled_ui(!modality.is_blocked(), |ui| ui.add_sized([width, 30.0], new_graph)).inner.clicked() {
                 app.ui.windows.home = false;
-                crate::new_graph_dialog::open(app, materialcraft_engine::core::GraphKind::Material);
+                crate::new_graph_dialog::open(app, add_material_engine::core::GraphKind::Material);
             }
             let open_package = egui::Button::new(format!("{}  {}", icon::FOLDER_OPEN, tr("Open package...")));
             if ui.add_enabled_ui(modality.allows("file.open"), |ui| ui.add_sized([width, 30.0], open_package)).inner.clicked() {
@@ -85,10 +83,10 @@ fn left_rail(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// The welcome, the template cards and the recent packages
-fn start(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn start(app: &mut AddMaterialApp, ui: &mut Ui) {
     let tokens = Tokens::get(ui.ctx());
     let free = !Modality::capture(app, ui.ctx()).is_blocked();
-    ui.label(RichText::new(tr("Welcome to MaterialCraft")).size(20.0).strong().color(tokens.text_strong));
+    ui.label(RichText::new(tr("Welcome to ADD Material")).size(20.0).strong().color(tokens.text_strong));
     ui.label(
         RichText::new(tr("Build tileable materials from noises, patterns and filters, see them live in 2D and 3D, and export the maps for any engine."))
             .color(tokens.text_dim),
@@ -121,14 +119,14 @@ fn start(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// A card opens the New graph dialog with its template chosen
-fn begin_with(app: &mut MaterialCraftApp, card: &TemplateCard) {
+fn begin_with(app: &mut AddMaterialApp, card: &TemplateCard) {
     app.ui.windows.home = false;
     crate::new_graph_dialog::open(app, card.kind);
     app.ui.new_graph_template = card.id.to_string();
 }
 
 /// The recently opened packages, newest first: the file's name, then where it is
-fn recent(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn recent(app: &mut AddMaterialApp, ui: &mut Ui) {
     let tokens = Tokens::get(ui.ctx());
     if app.ui.recent.is_empty() {
         ui.label(RichText::new(tr("No recent packages")).color(tokens.text_dim));

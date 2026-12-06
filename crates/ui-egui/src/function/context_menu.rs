@@ -1,10 +1,10 @@
 use super::FunctionEditor;
-use crate::{MaterialCraftApp, graph::edit_menu, i18n::tr, menus};
+use crate::{AddMaterialApp, graph::edit_menu, i18n::tr, menus};
+use add_material_engine::FunctionEdit;
 use egui::Ui;
-use materialcraft_engine::FunctionEdit;
 use serde_json::json;
 
-pub(super) fn show(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui: &mut Ui, node: Option<u32>) {
+pub(super) fn show(app: &mut AddMaterialApp, editor: &mut FunctionEditor, ui: &mut Ui, node: Option<u32>) {
     ui.set_min_width(290.0);
     if let Some(node) = node {
         node_actions(app, editor, ui, node);
@@ -14,7 +14,7 @@ pub(super) fn show(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui: 
     selection_actions(app, editor, ui);
 }
 
-fn node_actions(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui: &mut Ui, node: u32) {
+fn node_actions(app: &mut AddMaterialApp, editor: &mut FunctionEditor, ui: &mut Ui, node: u32) {
     annotations(app, editor, ui);
     if ui.button(tr("Copy info to clipboard")).clicked() {
         if let Some(info) = app.run("graph.function.node.info", json!({"target": editor.command_target(), "id": node}))
@@ -30,13 +30,13 @@ fn node_actions(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui: &mu
         ui.close();
     }
     if let Some(graph) = editor.current(app)
-        && graph.node(node).is_some_and(|node| materialcraft_engine::nodes::function::can_be_output(&node.op))
+        && graph.node(node).is_some_and(|node| add_material_engine::nodes::function::can_be_output(&node.op))
     {
         let output = graph.output == Some(node);
         let compatible = editor
             .command_target()
             .zip(app.session.graph().ok())
-            .is_some_and(|(target, document)| materialcraft_engine::function_output::validate(document, &target, graph, node).is_ok());
+            .is_some_and(|(target, document)| add_material_engine::function_output::validate(document, &target, graph, node).is_ok());
         if ui.add_enabled(editor.selection.len() == 1 && !output && compatible, egui::Button::new(tr("Set as output node"))).clicked() {
             editor.edit(app, FunctionEdit::Output { id: node }, false);
             ui.close();
@@ -50,7 +50,7 @@ fn node_actions(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui: &mu
     }
 }
 
-fn background_actions(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui: &mut Ui) {
+fn background_actions(app: &mut AddMaterialApp, editor: &mut FunctionEditor, ui: &mut Ui) {
     let Some(target) = editor.command_target() else { return };
 
     let mut add = None;
@@ -87,7 +87,7 @@ fn background_actions(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, u
     }
 }
 
-fn annotations(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui: &mut Ui) {
+fn annotations(app: &mut AddMaterialApp, editor: &mut FunctionEditor, ui: &mut Ui) {
     for (label, command, parameters) in [
         ("Add Comment", "graph.comment.add", json!({"at": [editor.menu_at.x, editor.menu_at.y]})),
         ("Add Frame", "graph.frame.add", json!({"rect": [editor.menu_at.x, editor.menu_at.y, 400, 260]})),
@@ -99,7 +99,7 @@ fn annotations(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui: &mut
     }
 }
 
-fn selection_actions(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui: &mut Ui) {
+fn selection_actions(app: &mut AddMaterialApp, editor: &mut FunctionEditor, ui: &mut Ui) {
     for (label, command) in [
         ("Copy selection", "edit.copy"),
         ("Delete selection", "edit.delete"),
@@ -111,7 +111,7 @@ fn selection_actions(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui
     ] {
         selection_action(app, editor, ui, label, command);
     }
-    let target = editor.command_target().map(materialcraft_engine::SelectionTarget::Function);
+    let target = editor.command_target().map(add_material_engine::SelectionTarget::Function);
     if crate::graph::wire_actions::swap_button(app, ui, &editor.selected_wires, target.as_ref()) {
         crate::graph::wire_actions::edit(app, &mut editor.selected_wires, target, "graph.wire.swap");
         ui.close();
@@ -119,7 +119,7 @@ fn selection_actions(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui
     selection_action(app, editor, ui, "Disable selection", "graph.node.disable");
 }
 
-fn selection_action(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui: &mut Ui, label: &str, command: &str) {
+fn selection_action(app: &mut AddMaterialApp, editor: &mut FunctionEditor, ui: &mut Ui, label: &str, command: &str) {
     let enabled = super::actions::editor_enabled(app, editor, command).unwrap_or_else(|| menus::enabled(app, command));
     if edit_menu::button(ui, label, command, enabled) && !super::actions::invoke_editor(app, editor, command) {
         app.run(command, json!({}));

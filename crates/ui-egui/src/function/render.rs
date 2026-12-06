@@ -2,11 +2,11 @@ use super::geometry::{in_port, node_rect, out_port, preview_rect};
 use super::{FunctionDrag, FunctionEditor, port_label::port_label};
 use super::{function_canvas::FunctionCanvas, function_port::FunctionPort};
 use crate::graph::canvas_geometry::CanvasGeometry;
-use crate::{MaterialCraftApp, graph::node_card, theme::Tokens};
+use crate::{AddMaterialApp, graph::node_card, theme::Tokens};
 use egui::{Align2, Color32, Rect, Sense, Stroke, Ui, Vec2, pos2, vec2};
 use std::collections::{BTreeMap, BTreeSet};
 
-pub(super) fn paint(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui: &mut Ui) -> Option<FunctionCanvas> {
+pub(super) fn paint(app: &mut AddMaterialApp, editor: &mut FunctionEditor, ui: &mut Ui) -> Option<FunctionCanvas> {
     let size = ui.available_size().max(vec2(200.0, 200.0));
     let (canvas_bounds, response) = crate::graph::canvas_focus::allocate(app, ui, size);
     app.graph.view = canvas_bounds;
@@ -72,8 +72,8 @@ pub(super) fn paint(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui:
                 let source_position = camera.to_screen(out_port(source, *source_bounds));
                 let destination = camera.to_screen(in_port(node, *bounds, input_index));
                 let points = crate::graph::wire_geometry::bezier_points(source_position, destination);
-                geometry.wires.push(((materialcraft_engine::core::NodeId(u64::from(node.id)), input_index.to_string()), points));
-                let selected = editor.selected_wires.contains(&(materialcraft_engine::core::NodeId(u64::from(node.id)), input_index.to_string()));
+                geometry.wires.push(((add_material_engine::core::NodeId(u64::from(node.id)), input_index.to_string()), points));
+                let selected = editor.selected_wires.contains(&(add_material_engine::core::NodeId(u64::from(node.id)), input_index.to_string()));
                 painter.add(egui::epaint::CubicBezierShape::from_points_stroke(
                     points,
                     false,
@@ -91,18 +91,18 @@ pub(super) fn paint(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui:
 
         let bounds = *bounds;
         let screen_rect = Rect::from_min_max(camera.to_screen(bounds.min), camera.to_screen(bounds.max));
-        geometry.rects.push((materialcraft_engine::core::NodeId(u64::from(id)), screen_rect));
+        geometry.rects.push((add_material_engine::core::NodeId(u64::from(id)), screen_rect));
 
-        let definition = materialcraft_engine::nodes::function::definition(&node.op);
-        let label = materialcraft_engine::nodes::function::node_label(node);
+        let definition = add_material_engine::nodes::function::definition(&node.op);
+        let label = add_material_engine::nodes::function::node_label(node);
         let dot = node.op == "passthrough";
         let show_labels = crate::graph::port_label::visible(ui, screen_rect);
         super::node_canvas::paint(&painter, screen_rect, editor.zoom, node, definition, selected.contains(&id), graph.output == Some(id), &tokens);
 
         let port_radius = (4.5 * editor.zoom).clamp(2.5, 7.0);
-        let port_color = crate::graph::port_color(materialcraft_engine::nodes::PortKind::Value);
+        let port_color = crate::graph::port_color(add_material_engine::nodes::PortKind::Value);
         {
-            for (input_index, identifier) in materialcraft_engine::nodes::function::input_identifiers(node).enumerate() {
+            for (input_index, identifier) in add_material_engine::nodes::function::input_identifiers(node).enumerate() {
                 let position = camera.to_screen(in_port(node, bounds, input_index));
                 painter.circle(position, port_radius, port_color, Stroke::new(1.0, Color32::from_gray(0x18)));
                 if show_labels {
@@ -181,11 +181,11 @@ pub(super) fn paint(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, ui:
     geometry.ports = ports
         .iter()
         .map(|port| crate::graph::PortHit {
-            node: materialcraft_engine::core::NodeId(u64::from(port.node)),
+            node: add_material_engine::core::NodeId(u64::from(port.node)),
             port: port.slot.map_or_else(|| "output".into(), |slot| slot.to_string()),
             label: port.label.clone(),
             output: port.slot.is_none(),
-            kind: materialcraft_engine::nodes::PortKind::Value,
+            kind: add_material_engine::nodes::PortKind::Value,
             pos: port.position,
         })
         .collect();

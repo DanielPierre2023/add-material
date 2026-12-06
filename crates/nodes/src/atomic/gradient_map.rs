@@ -1,7 +1,7 @@
 use super::ATOMIC;
 use crate::{CookContext, CookResult, NodeDefinition, node};
+use add_material_core::{Gradient, OutputFormat};
 use craft_texture::{Kind, luminance};
-use materialcraft_core::{Gradient, OutputFormat};
 
 pub(super) fn definition() -> NodeDefinition {
     node("gradient_map", "Gradient map", ATOMIC)

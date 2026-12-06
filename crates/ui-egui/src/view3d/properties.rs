@@ -1,17 +1,17 @@
 //! The 3D view in the Properties panel: the material model and its parameters, the lights, the
 //! camera, the environment or the renderer, whichever was last asked for from the view
 
-use egui::{RichText, Ui};
-use egui_phosphor::regular as icon;
-use materialcraft_engine::View3d;
-use materialcraft_engine::geom::view::{
+use add_material_engine::View3d;
+use add_material_engine::geom::view::{
     Background, HeightTechnique, MaterialParameter, MaterialValue, MeshInfo, PARAMETERS, ParameterKind, PointLight, Projection, Shader,
 };
-use materialcraft_engine::view_cmds::ENVIRONMENTS;
+use add_material_engine::view_cmds::ENVIRONMENTS;
+use egui::{RichText, Ui};
+use egui_phosphor::regular as icon;
 use serde_json::{Value, json};
 
 use super::Subject;
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::properties::section;
 use crate::theme::Tokens;
@@ -23,12 +23,12 @@ const TILING_SLIDER_LIMIT: f32 = 16.0;
 const SUBJECTS: [Subject; 5] = [Subject::Material, Subject::Lights, Subject::Camera, Subject::Environment, Subject::Renderer];
 
 /// The panel's title while it shows a part of the 3D view
-pub(crate) fn title(app: &MaterialCraftApp) -> Option<String> {
+pub(crate) fn title(app: &AddMaterialApp) -> Option<String> {
     Some(format!("{} - {}", tr(super::inspected(app)?.label()), tr("Properties")))
 }
 
 /// Draw the inspected part of the 3D view. Returns false when the panel shows something else
-pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) -> bool {
+pub(crate) fn show(app: &mut AddMaterialApp, ui: &mut Ui) -> bool {
     let Some(subject) = super::inspected(app) else { return false };
 
     ui.push_id(("view3d-properties", subject.label()), |ui| {
@@ -45,7 +45,7 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) -> bool {
 }
 
 /// The parts of the 3D view to switch between, and a button that gives the panel back to the graph
-fn header(app: &mut MaterialCraftApp, ui: &mut Ui, subject: Subject) {
+fn header(app: &mut AddMaterialApp, ui: &mut Ui, subject: Subject) {
     ui.horizontal_wrapped(|ui| {
         ui.label(RichText::new(tr("3D View")).strong());
         for other in SUBJECTS {
@@ -61,17 +61,17 @@ fn header(app: &mut MaterialCraftApp, ui: &mut Ui, subject: Subject) {
 }
 
 /// Change one `view.3d` setting
-fn set(app: &mut MaterialCraftApp, parameter: &str, value: impl Into<Value>) {
+fn set(app: &mut AddMaterialApp, parameter: &str, value: impl Into<Value>) {
     app.run("view.3d", json!({parameter: value.into()}));
 }
 
-fn checkbox(app: &mut MaterialCraftApp, ui: &mut Ui, label: &str, parameter: &str, mut on: bool) {
+fn checkbox(app: &mut AddMaterialApp, ui: &mut Ui, label: &str, parameter: &str, mut on: bool) {
     if ui.checkbox(&mut on, tr(label)).changed() {
         set(app, parameter, on);
     }
 }
 
-fn slider(app: &mut MaterialCraftApp, ui: &mut Ui, label: &str, parameter: &str, mut value: f32, range: std::ops::RangeInclusive<f32>, decimals: usize) {
+fn slider(app: &mut AddMaterialApp, ui: &mut Ui, label: &str, parameter: &str, mut value: f32, range: std::ops::RangeInclusive<f32>, decimals: usize) {
     if crate::widgets::slider(ui, tr(label), &mut value, range, decimals).changed() {
         set(app, parameter, value);
     }
@@ -102,7 +102,7 @@ fn number_row(ui: &mut Ui, label: &str, mut value: f32, range: std::ops::RangeIn
     .then_some(value)
 }
 
-fn camera(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn camera(app: &mut AddMaterialApp, ui: &mut Ui) {
     let view = app.session.view3d.clone();
 
     section(ui, "view3d-camera", tr("Camera"), |ui| {
@@ -165,7 +165,7 @@ fn camera(app: &mut MaterialCraftApp, ui: &mut Ui) {
     });
 }
 
-fn lights(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn lights(app: &mut AddMaterialApp, ui: &mut Ui) {
     let view = app.session.view3d.clone();
 
     section(ui, "view3d-ambient", tr("Ambient Light"), |ui| {
@@ -184,7 +184,7 @@ fn lights(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// The controls of one point light; `parameter` is its name in `view.3d`
-fn point_light(app: &mut MaterialCraftApp, ui: &mut Ui, parameter: &str, light: &PointLight) {
+fn point_light(app: &mut AddMaterialApp, ui: &mut Ui, parameter: &str, light: &PointLight) {
     let mut enabled = light.enabled;
     if ui.checkbox(&mut enabled, tr("Enabled")).changed() {
         set(app, parameter, json!({"enabled": enabled}));
@@ -206,7 +206,7 @@ fn point_light(app: &mut MaterialCraftApp, ui: &mut Ui, parameter: &str, light: 
     }
 }
 
-fn environment(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn environment(app: &mut AddMaterialApp, ui: &mut Ui) {
     let view = app.session.view3d.clone();
 
     section(ui, "view3d-environment", tr("Environment"), |ui| {
@@ -225,7 +225,7 @@ fn environment(app: &mut MaterialCraftApp, ui: &mut Ui) {
     });
 }
 
-fn renderer(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn renderer(app: &mut AddMaterialApp, ui: &mut Ui) {
     let view = app.session.view3d.clone();
 
     section(ui, "view3d-renderer", tr("Renderer"), |ui| {
@@ -247,7 +247,7 @@ fn renderer(app: &mut MaterialCraftApp, ui: &mut Ui) {
     });
 }
 
-fn material(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn material(app: &mut AddMaterialApp, ui: &mut Ui) {
     let view = app.session.view3d.clone();
     let tokens = Tokens::get(ui.ctx());
 
@@ -344,7 +344,7 @@ fn material(app: &mut MaterialCraftApp, ui: &mut Ui) {
 
 /// One material parameter: a check box that switches it on, its name and its control. One fed
 /// by a graph output shows that in place of the control, since the image replaces the value
-fn parameter_row(app: &mut MaterialCraftApp, ui: &mut Ui, view: &View3d, parameter: &MaterialParameter, from_graph: bool) {
+fn parameter_row(app: &mut AddMaterialApp, ui: &mut Ui, view: &View3d, parameter: &MaterialParameter, from_graph: bool) {
     let tokens = Tokens::get(ui.ctx());
     let mut enabled = !view.disabled.contains(parameter.id);
     let value = view.value(parameter.id).unwrap_or_else(|| parameter.kind.default());

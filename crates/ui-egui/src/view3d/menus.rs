@@ -1,17 +1,17 @@
 //! The 3D view's menu bar: Scene, Materials, Lights, Camera, Environment, Display and Renderer
 
+use add_material_engine::Viewpoint;
+use add_material_engine::geom::view::{HeightTechnique, MeshInfo, Shader};
+use add_material_engine::view_cmds::{PLAIN_SCENES, SCENES};
 use egui::Ui;
-use materialcraft_engine::Viewpoint;
-use materialcraft_engine::geom::view::{HeightTechnique, MeshInfo, Shader};
-use materialcraft_engine::view_cmds::{PLAIN_SCENES, SCENES};
 use serde_json::json;
 
 use super::Subject;
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::theme::Tokens;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     let tokens = Tokens::get(ui.ctx());
     egui::Frame::NONE.fill(tokens.panel).inner_margin(egui::Margin::symmetric(4, 1)).show(ui, |ui| {
         egui::MenuBar::new().ui(ui, |ui| {
@@ -42,7 +42,7 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// A menu item that runs a command without parameters
-fn command(app: &mut MaterialCraftApp, ui: &mut Ui, label: &str, shortcut: Option<&str>, id: &str) {
+fn command(app: &mut AddMaterialApp, ui: &mut Ui, label: &str, shortcut: Option<&str>, id: &str) {
     let button = egui::Button::new(tr(label));
     let button = match shortcut {
         Some(keys) => button.shortcut_text(keys),
@@ -55,7 +55,7 @@ fn command(app: &mut MaterialCraftApp, ui: &mut Ui, label: &str, shortcut: Optio
 }
 
 /// The item that shows a part of the view in the Properties panel
-fn edit_properties(app: &mut MaterialCraftApp, ui: &mut Ui, subject: Subject) {
+fn edit_properties(app: &mut AddMaterialApp, ui: &mut Ui, subject: Subject) {
     if ui.button(tr("Edit properties")).clicked() {
         super::inspect(app, subject);
         ui.close();
@@ -63,13 +63,13 @@ fn edit_properties(app: &mut MaterialCraftApp, ui: &mut Ui, subject: Subject) {
 }
 
 /// A check box that switches one boolean `view.3d` setting
-fn toggle(app: &mut MaterialCraftApp, ui: &mut Ui, label: &str, parameter: &str, mut on: bool) {
+fn toggle(app: &mut AddMaterialApp, ui: &mut Ui, label: &str, parameter: &str, mut on: bool) {
     if ui.checkbox(&mut on, tr(label)).changed() {
         app.run("view.3d", json!({parameter: on}));
     }
 }
 
-fn scene(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn scene(app: &mut AddMaterialApp, ui: &mut Ui) {
     for (index, (id, label)) in SCENES.iter().enumerate() {
         if index == PLAIN_SCENES {
             ui.separator();
@@ -129,7 +129,7 @@ fn scene(app: &mut MaterialCraftApp, ui: &mut Ui) {
     command(app, ui, "Reset Scene", None, "view.3d.reset");
 }
 
-fn materials(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn materials(app: &mut AddMaterialApp, ui: &mut Ui) {
     ui.menu_button(tr("Default"), |ui| {
         edit_properties(app, ui, Subject::Material);
         ui.separator();
@@ -153,7 +153,7 @@ fn materials(app: &mut MaterialCraftApp, ui: &mut Ui) {
 
 /// A shader in the Materials menu: one with height opens its techniques, the mesh information
 /// shader opens what it can show
-fn shader_item(app: &mut MaterialCraftApp, ui: &mut Ui, shader: Shader) {
+fn shader_item(app: &mut AddMaterialApp, ui: &mut Ui, shader: Shader) {
     let view = &app.session.view3d;
     let (current, technique, mesh_info) = (view.shader == shader, view.technique, view.mesh_info);
     let label = if shader == Shader::default() { format!("{} [{}]", tr(shader.label()), tr("Default")) } else { tr(shader.label()).to_string() };
@@ -183,7 +183,7 @@ fn shader_item(app: &mut MaterialCraftApp, ui: &mut Ui, shader: Shader) {
     }
 }
 
-fn camera(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn camera(app: &mut AddMaterialApp, ui: &mut Ui) {
     edit_properties(app, ui, Subject::Camera);
     ui.separator();
     if ui.add(egui::Button::new(tr("Frame")).shortcut_text("F")).clicked() {
@@ -217,7 +217,7 @@ fn camera(app: &mut MaterialCraftApp, ui: &mut Ui) {
     }
 }
 
-fn display(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn display(app: &mut AddMaterialApp, ui: &mut Ui) {
     let view = app.session.view3d.clone();
     toggle(app, ui, "Wireframe", "wireframe", view.wireframe);
 

@@ -1,14 +1,14 @@
 use super::FunctionEditor;
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 
-pub(super) fn editor_enabled(app: &MaterialCraftApp, editor: &FunctionEditor, command: &str) -> Option<bool> {
+pub(super) fn editor_enabled(app: &AddMaterialApp, editor: &FunctionEditor, command: &str) -> Option<bool> {
     if command == "graph.node.edit" {
         return Some(
             editor.selection.len() == 1
                 && editor.current(app).zip(editor.selection.first()).and_then(|(graph, id)| graph.node(*id)).is_some_and(|node| node.instance.is_some()),
         );
     }
-    let target = editor.command_target().map(materialcraft_engine::SelectionTarget::Function);
+    let target = editor.command_target().map(add_material_engine::SelectionTarget::Function);
     if let Some(enabled) = crate::graph::wire_actions::enabled(app, command, &editor.selected_wires, target.as_ref()) {
         return Some(enabled && editor.current(app).is_some());
     }
@@ -17,9 +17,9 @@ pub(super) fn editor_enabled(app: &MaterialCraftApp, editor: &FunctionEditor, co
         return None;
     }
     if let Some(target) = editor.command_target()
-        && let Some(enabled) = materialcraft_engine::selection_commands::enabled_for(
+        && let Some(enabled) = add_material_engine::selection_commands::enabled_for(
             &app.session,
-            &materialcraft_engine::SelectionTarget::Function(target),
+            &add_material_engine::SelectionTarget::Function(target),
             &editor.selection,
             command,
         )
@@ -34,11 +34,11 @@ pub(super) fn editor_enabled(app: &MaterialCraftApp, editor: &FunctionEditor, co
     }
 }
 
-pub(crate) fn enabled(app: &MaterialCraftApp, command: &str) -> Option<bool> {
+pub(crate) fn enabled(app: &AddMaterialApp, command: &str) -> Option<bool> {
     app.function_editor.as_ref().and_then(|editor| editor_enabled(app, editor, command))
 }
 
-pub(super) fn invoke_editor(app: &mut MaterialCraftApp, editor: &mut FunctionEditor, command: &str) -> bool {
+pub(super) fn invoke_editor(app: &mut AddMaterialApp, editor: &mut FunctionEditor, command: &str) -> bool {
     let Some(allowed) = editor_enabled(app, editor, command) else { return false };
 
     if !allowed {
@@ -47,7 +47,7 @@ pub(super) fn invoke_editor(app: &mut MaterialCraftApp, editor: &mut FunctionEdi
 
     if command.starts_with("graph.wire.") || (command == "edit.delete" && !editor.selected_wires.is_empty()) {
         let command = if command == "edit.delete" { "graph.wire.delete" } else { command };
-        let target = editor.command_target().map(materialcraft_engine::SelectionTarget::Function);
+        let target = editor.command_target().map(add_material_engine::SelectionTarget::Function);
         crate::graph::wire_actions::edit(app, &mut editor.selected_wires, target, command);
         return true;
     }
@@ -64,7 +64,7 @@ pub(super) fn invoke_editor(app: &mut MaterialCraftApp, editor: &mut FunctionEdi
     true
 }
 
-pub(crate) fn invoke(app: &mut MaterialCraftApp, command: &str) -> bool {
+pub(crate) fn invoke(app: &mut AddMaterialApp, command: &str) -> bool {
     let Some(mut editor) = app.function_editor.take() else { return false };
 
     let handled = invoke_editor(app, &mut editor, command);
@@ -72,7 +72,7 @@ pub(crate) fn invoke(app: &mut MaterialCraftApp, command: &str) -> bool {
     handled
 }
 
-pub(super) fn finish_editor(app: &mut MaterialCraftApp, mut editor: FunctionEditor) {
+pub(super) fn finish_editor(app: &mut AddMaterialApp, mut editor: FunctionEditor) {
     let reference =
         editor.open_reference.take().and_then(|id| app.run("graph.instance.reference", serde_json::json!({"id": id, "function": editor.command_target()})));
     app.function_editor = Some(editor);

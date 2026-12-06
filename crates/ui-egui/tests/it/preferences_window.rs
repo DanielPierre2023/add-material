@@ -1,21 +1,21 @@
 //! Edit ▸ Preferences: pages, OK, Cancel and Apply, and the node creation shortcuts they set
 
+use add_material_ui_egui::preferences::PreferencesPage;
+use add_material_ui_egui::{AddMaterialApp, UiState};
 use egui::accesskit::Role;
 use egui::{Key, Modifiers, vec2};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{By, Queryable};
-use materialcraft_ui_egui::preferences::PreferencesPage;
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
 
-fn harness() -> Harness<'static, MaterialCraftApp> {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+fn harness() -> Harness<'static, AddMaterialApp> {
+    let mut app = AddMaterialApp::headless(add_material_engine::sample_session(), UiState::default());
     app.ui.windows.home = false;
     let mut harness = Harness::builder()
-        .with_context_setup(materialcraft_ui_egui::framework::install_headless)
+        .with_context_setup(add_material_ui_egui::framework::install_headless)
         .with_size(vec2(1600.0, 960.0))
         .with_pixels_per_point(1.0)
         .build_ui_state(
-            |ui, app: &mut MaterialCraftApp| {
+            |ui, app: &mut AddMaterialApp| {
                 app.step(&ui.ctx().clone());
                 app.draw(ui);
             },
@@ -25,12 +25,12 @@ fn harness() -> Harness<'static, MaterialCraftApp> {
     harness
 }
 
-fn open(harness: &mut Harness<'static, MaterialCraftApp>) {
+fn open(harness: &mut Harness<'static, AddMaterialApp>) {
     harness.state_mut().ui.windows.preferences = true;
     harness.run_steps(4);
 }
 
-fn click(harness: &mut Harness<'static, MaterialCraftApp>, role: Role, label: &str) {
+fn click(harness: &mut Harness<'static, AddMaterialApp>, role: Role, label: &str) {
     harness.get(By::new().role(role).label(label)).click();
     harness.run_steps(4);
 }

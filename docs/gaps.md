@@ -21,15 +21,15 @@ See [architecture.md](architecture.md) for alias resolution and conversion detai
 
 Explorer now displays native SBS folders, including empty groups and nested resources. Its
 package, folder and graph context menus follow the reference layout: creation, import, save,
-export material, send to TextureCraft, copy/paste, close, compute outputs, show in folder, open
+export material, send to ADD Texture, copy/paste, close, compute outputs, show in folder, open
 dependencies, view outputs in 3D view and export outputs. Enter, F2 and Delete act on the Explorer
 selection while the pointer is over it. Linking resources, exporting with dependencies and the
-dependency manager are listed but disabled until MaterialCraft has them; copy and paste have no
+dependency manager are listed but disabled until ADD Material has them; copy and paste have no
 Explorer shortcut yet.
 
 The Library panel shows the reference category tree (Favorites, Graph items, Atomic nodes, FxMap
 nodes, Function nodes, Texture generators, Filters, Material filters, Mesh-based generators, Spline &
-Path tools, MCF functions, Functions, 3D view, PBR materials, Values). It lists what MaterialCraft
+Path tools, MCF functions, Functions, 3D view, PBR materials, Values). It lists what ADD Material
 has: the atomic nodes, the function operations, the 171 bundled functions (sorted into the Functions
 sub-categories) and the FX-Map nodes. Texture generators, Filters, Material filters, Mesh-based
 generators, Spline & Path tools, MCF functions, 3D view, PBR materials and Values stay empty until
@@ -56,6 +56,6 @@ Every known shortfall, most important first. Pick from the top.
 
 | Date | Change | Summary |
 |---|---|---|
-| 2026-11-02 | minor | Portable `.mcmat` materials for TextureCraft closed gap 4; what's left is an MCP tool |
+| 2026-11-02 | minor | Portable `.mcmat` materials for ADD Texture closed gap 4; what's left is an MCP tool |
 | 2026-11-02 | major | Closed the function editor, dynamic parameters, FX-Map/Text/SVG, presets and groups, browser file I/O and accessible names; re-ranked |
 | 2026-11-02 | major | First list |

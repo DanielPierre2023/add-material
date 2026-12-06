@@ -1,12 +1,12 @@
 use super::{GraphDrag, NodeSearch, PortHit, WireRef};
+use add_material_engine::core::NodeId;
 use egui::{Pos2, Rect};
-use materialcraft_engine::core::NodeId;
 
 pub struct GraphView {
     pub(crate) inspected_node: Option<NodeId>,
     pub(crate) keyboard_was_focused: bool,
     /// The document, graph and nested editor shown last frame
-    pub(super) shown: Option<(u64, usize, materialcraft_engine::AnnotationTarget)>,
+    pub(super) shown: Option<(u64, usize, add_material_engine::AnnotationTarget)>,
     /// The passes left in which the canvas asks for the keyboard focus, after what is shown changed
     pub(super) focus_passes: u8,
     pub(super) thumbnails_cleared: bool,
@@ -18,7 +18,7 @@ pub struct GraphView {
     pub frames: Vec<(u64, Rect)>,
     pub comments: Vec<(u64, Rect)>,
     pub pins: Vec<(u64, Rect)>,
-    pub(crate) annotation_target: materialcraft_engine::AnnotationTarget,
+    pub(crate) annotation_target: add_material_engine::AnnotationTarget,
     pub(crate) pin_description_focus: Option<u64>,
     /// The canvas rectangle last frame
     pub view: Rect,

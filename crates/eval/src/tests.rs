@@ -1,11 +1,11 @@
 use crate::{cache_key::graph_tree_hash, graph_instance::instances_reach};
+use add_material_core::{NodeId, Package, Value};
 use craft_texture::{Image, Kind, Limits};
-use materialcraft_core::{NodeId, Package, Value};
 use std::sync::Mutex;
 use std::sync::atomic::Ordering;
 
 use super::*;
-use materialcraft_core::Graph;
+use add_material_core::Graph;
 
 fn no_res(_: &str) -> Option<Image> {
     None
@@ -154,7 +154,7 @@ fn selected_outputs_decode_only_reachable_input_previews() {
 
 #[test]
 fn processor_tiling_variable_tracks_both_axes_and_invalidates_cached_values() {
-    let mut function = materialcraft_core::FunctionGraph::default();
+    let mut function = add_material_core::FunctionGraph::default();
     function.output = Some(function.add("get_integer1", &[], Some(Value::Text("$tiling".into()))));
     let mut graph = Graph::new("Tiling");
     let processor = graph.add_node("value_processor", [0.0; 2]);
@@ -165,7 +165,7 @@ fn processor_tiling_variable_tracks_both_axes_and_invalidates_cached_values() {
 
     for (tiling, expected) in [([false, false], 0), ([true, false], 1), ([false, true], 2), ([true, true], 3)] {
         package.graphs[0].node_mut(processor).unwrap().base.tiling = tiling;
-        package.graphs[0].node_mut(processor).unwrap().base.tiling_mode = materialcraft_core::ParameterInheritance::Absolute;
+        package.graphs[0].node_mut(processor).unwrap().base.tiling_mode = add_material_core::ParameterInheritance::Absolute;
         let result = cook(&package, 0, &Options::new(&no_res), &cache);
 
         assert_eq!(result.nodes[&processor].error, None);
@@ -179,7 +179,7 @@ fn processor_tiling_variable_tracks_both_axes_and_invalidates_cached_values() {
 
 #[test]
 fn base_parameter_assignments_reach_pixel_functions_without_leaking_to_other_nodes() {
-    use materialcraft_core::{BaseParameter, FunctionGraph};
+    use add_material_core::{BaseParameter, FunctionGraph};
 
     let mut initialization = FunctionGraph::default();
     let value = initialization.add_constant(Value::Float(0.375));
@@ -191,7 +191,7 @@ fn base_parameter_assignments_reach_pixel_functions_without_leaking_to_other_nod
 
     let mut graph = Graph::new("Parameter scope");
     graph.size = [4; 2];
-    graph.format = materialcraft_core::OutputFormat::F32;
+    graph.format = add_material_core::OutputFormat::F32;
     let initialized = graph.add_node("pixel_processor", [0.0; 2]);
     let isolated = graph.add_node("pixel_processor", [100.0; 2]);
     for id in [initialized, isolated] {
@@ -364,7 +364,7 @@ fn mutual_instances_are_an_error() {
 
 #[test]
 fn same_size_resources_key_differently() {
-    use materialcraft_core::{Resource, ResourceBytes};
+    use add_material_core::{Resource, ResourceBytes};
     use std::sync::atomic::AtomicU8;
     let mut g = Graph::new("g");
     g.size = [4, 4];
@@ -417,7 +417,7 @@ fn input_nodes_read_bound_preview_images() {
 
 #[test]
 fn input_change_recooks_only_readers() {
-    use materialcraft_core::{FunctionGraph, FunctionNode};
+    use add_material_core::{FunctionGraph, FunctionNode};
     let (mut p, noise, blur, out) = sample();
     let reader = p.graphs[0].add_node("pixel_processor", [0.0, 100.0]);
     let get_a = FunctionNode {
@@ -574,7 +574,7 @@ fn linear_input_images_and_bitmap_nodes_request_data_reads() {
     let mut p = Package::new("p");
     let mut g = Graph::new("g");
     g.size = [4, 4];
-    g.format = materialcraft_core::OutputFormat::F32;
+    g.format = add_material_core::OutputFormat::F32;
     let i = g.add_node("input_color", [0.0, 0.0]);
     g.node_mut(i).unwrap().params.insert("identifier".into(), Value::Text("n".into()));
     let b = g.add_node("bitmap", [0.0, 100.0]);
@@ -597,7 +597,7 @@ fn linear_input_images_and_bitmap_nodes_request_data_reads() {
 
 #[test]
 fn bound_input_image_resource_change_recooks_instance() {
-    use materialcraft_core::{Resource, ResourceBytes};
+    use add_material_core::{Resource, ResourceBytes};
     use std::sync::atomic::AtomicU8;
     let mut sub = Graph::new("sub");
     sub.size = [4, 4];
@@ -634,7 +634,7 @@ fn bound_input_image_resource_change_recooks_instance() {
 
 #[test]
 fn bound_input_image_linear_flag_change_recooks_instance() {
-    use materialcraft_core::{Resource, ResourceBytes};
+    use add_material_core::{Resource, ResourceBytes};
     let mut sub = Graph::new("sub");
     sub.size = [4, 4];
     let i = sub.add_node("input_grayscale", [0.0, 0.0]);
@@ -681,7 +681,7 @@ fn cooked_parameters_retain_values_without_processor_graph_copies() {
     graph.size = [4, 4];
     for _ in 0..12 {
         let owner = graph.add_node("value_processor", [0.0; 2]);
-        let mut function = materialcraft_core::FunctionGraph::constant(Value::Float(0.25));
+        let mut function = add_material_core::FunctionGraph::constant(Value::Float(0.25));
         let constant = function.output.unwrap();
         for _ in 0..32 {
             function.output = Some(function.add("add", &[function.output.unwrap(), constant], None));
@@ -689,7 +689,7 @@ fn cooked_parameters_retain_values_without_processor_graph_copies() {
         graph.node_mut(owner).unwrap().params.insert("function".into(), Value::Function(Box::new(function)));
     }
     let scalar = graph.add_node("uniform", [0.0; 2]);
-    graph.node_mut(scalar).unwrap().functions.insert("color".into(), materialcraft_core::FunctionGraph::constant(Value::Color([0.5; 4])));
+    graph.node_mut(scalar).unwrap().functions.insert("color".into(), add_material_core::FunctionGraph::constant(Value::Color([0.5; 4])));
     let mut package = Package::new("Parameter results");
     package.graphs.push(graph);
     let cache = Mutex::new(Cache::default());
@@ -701,7 +701,7 @@ fn cooked_parameters_retain_values_without_processor_graph_copies() {
         for (owner, node) in &result.nodes {
             assert_eq!(node.error, None);
             assert!(
-                node.parameters.values().all(|value| materialcraft_core::ValueType::of(value).is_some()),
+                node.parameters.values().all(|value| add_material_core::ValueType::of(value).is_some()),
                 "cooked previews must not retain authoring graphs"
             );
             if *owner != scalar {
@@ -714,7 +714,7 @@ fn cooked_parameters_retain_values_without_processor_graph_copies() {
 
 #[test]
 fn enabled_generators_use_parent_size_and_seed_with_input_image_properties() {
-    use materialcraft_core::{BaseParameter, FunctionGraph, OutputFormat, ParameterInheritance, SizeMode, ValueType};
+    use add_material_core::{BaseParameter, FunctionGraph, OutputFormat, ParameterInheritance, SizeMode, ValueType};
 
     for definition in ["svg", "fx_map"] {
         for dynamic in [false, true] {
@@ -763,7 +763,7 @@ fn enabled_generators_use_parent_size_and_seed_with_input_image_properties() {
 
             if !dynamic {
                 assert_eq!(
-                    node_size(&package.graphs[0], materialcraft_nodes::find(definition), package.graphs[0].node(generator).unwrap(), Some((32, 64)), Some(16)),
+                    node_size(&package.graphs[0], add_material_nodes::find(definition), package.graphs[0].node(generator).unwrap(), Some((32, 64)), Some(16)),
                     (16, 8)
                 );
             }
@@ -780,7 +780,7 @@ fn enabled_generators_use_parent_size_and_seed_with_input_image_properties() {
 
 #[test]
 fn variables_set_by_a_base_parameter_function_reach_the_nodes_other_functions() {
-    use materialcraft_core::{BaseParameter, FunctionGraph};
+    use add_material_core::{BaseParameter, FunctionGraph};
 
     let mut size = FunctionGraph::default();
     let grid = size.add_constant(Value::Int(2));
@@ -809,7 +809,7 @@ fn variables_set_by_a_base_parameter_function_reach_the_nodes_other_functions() 
 
 #[test]
 fn a_color_parameter_function_may_return_a_gray_level_or_an_rgb_triple() {
-    use materialcraft_core::FunctionGraph;
+    use add_material_core::FunctionGraph;
 
     for (value, expected) in [(Value::Float(0.25), [0.25, 0.25, 0.25, 1.0]), (Value::Float3([0.1, 0.2, 0.3]), [0.1, 0.2, 0.3, 1.0])] {
         let mut graph = Graph::new("Color function");

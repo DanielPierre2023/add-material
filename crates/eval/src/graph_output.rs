@@ -1,5 +1,5 @@
 use crate::{Cooked, identifier};
-use materialcraft_core::{ComponentUsage, Graph, Node, NodeId, Value};
+use add_material_core::{ComponentUsage, Graph, Node, NodeId, Value};
 
 pub fn output_usage(node: &Node) -> &'static str {
     let index = match node.params.get("usage") {

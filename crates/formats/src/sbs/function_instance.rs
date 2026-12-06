@@ -3,7 +3,7 @@ use super::{
     sbs_writer::SbsWriter,
     xml::{child_element, child_value, children_named, xml_escape},
 };
-use materialcraft_core::{GraphInstance, GraphPort, Value};
+use add_material_core::{GraphInstance, GraphPort, Value};
 use roxmltree::Node as XmlNode;
 use std::fmt::Write;
 

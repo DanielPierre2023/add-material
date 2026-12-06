@@ -1,7 +1,7 @@
 use crate::{Cache, Cooked, Options, now_ms};
 use crate::{node_execution::cook_node, prepared_graph::PreparedGraph};
+use add_material_core::{Graph, Node, Package, Value};
 use craft_texture::Image;
-use materialcraft_core::{Graph, Node, Package, Value};
 use std::{
     collections::BTreeMap,
     sync::{Mutex, atomic::Ordering},

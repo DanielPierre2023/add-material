@@ -1,13 +1,13 @@
 use super::*;
-use materialcraft_engine::eval::Cooked;
+use add_material_engine::eval::Cooked;
 use std::sync::{
     Arc,
     atomic::{AtomicBool, Ordering},
     mpsc,
 };
 
-fn waiting() -> (MaterialCraftApp, mpsc::Sender<Result<PreviewCook, String>>, Arc<AtomicBool>) {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), crate::UiState::default());
+fn waiting() -> (AddMaterialApp, mpsc::Sender<Result<PreviewCook, String>>, Arc<AtomicBool>) {
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), crate::UiState::default());
     app.session.cook();
     app.session.cooked.ms = 123.0;
     let (tx, rx) = mpsc::channel();
@@ -61,7 +61,7 @@ fn cancelling_a_finished_worker_keeps_the_displayed_preview() {
 
 #[test]
 fn cancelling_without_a_worker_keeps_pending_work() {
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), crate::UiState::default());
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), crate::UiState::default());
     app.session.dirty = true;
 
     cancel(&mut app);
@@ -71,17 +71,17 @@ fn cancelling_without_a_worker_keeps_pending_work() {
 
 #[test]
 fn cancelled_preview_is_unavailable_for_parameter_capture_until_recooked() {
-    use materialcraft_engine::core::{FunctionGraph, NodeId, Value};
+    use add_material_engine::core::{FunctionGraph, NodeId, Value};
     use serde_json::json;
 
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), crate::UiState::default());
+    let mut app = AddMaterialApp::headless(add_material_engine::new_session(), crate::UiState::default());
     app.session.preview_size = Some(64);
     let owner = NodeId(app.run("graph.node.add", json!({"def": "blur"})).unwrap()["id"].as_u64().unwrap());
-    let set_intensity = |app: &mut MaterialCraftApp, value| {
+    let set_intensity = |app: &mut AddMaterialApp, value| {
         let function = FunctionGraph::constant(Value::Float(value));
         app.run("graph.node.function", json!({"id": owner, "param": "intensity", "function": function})).unwrap();
     };
-    let intensity = |app: &MaterialCraftApp| app.session.cooked.nodes[&owner].parameters["intensity"].clone();
+    let intensity = |app: &AddMaterialApp| app.session.cooked.nodes[&owner].parameters["intensity"].clone();
     let ctx = egui::Context::default();
     set_intensity(&mut app, 0.2);
     app.session.cook();

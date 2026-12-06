@@ -1,13 +1,13 @@
-//! The craft-ui runtime, hosted from MaterialCraft's own eframe `App` (craft-libs docs/craft-framework.md, section
-//! 2.2). The desktop app calls [`install`] once, [`MaterialCraftApp::before_input`] in `raw_input_hook`,
-//! [`MaterialCraftApp::close_path`] last in `logic`, and [`before_ui`] first in `ui`; the browser build and tests
-//! install with [`install_headless`]. The framework dialogs run on [`MaterialCraftApp::framework_dialogs`] after
-//! MaterialCraft's own UI.
+//! The craft-ui runtime, hosted from ADD Material's own eframe `App` (craft-libs docs/craft-framework.md, section
+//! 2.2). The desktop app calls [`install`] once, [`AddMaterialApp::before_input`] in `raw_input_hook`,
+//! [`AddMaterialApp::close_path`] last in `logic`, and [`before_ui`] first in `ui`; the browser build and tests
+//! install with [`install_headless`]. The framework dialogs run on [`AddMaterialApp::framework_dialogs`] after
+//! ADD Material's own UI.
 //!
-//! The runtime takes Escape, Tab and the clipboard events for the whole window unless one of MaterialCraft's own egui
+//! The runtime takes Escape, Tab and the clipboard events for the whole window unless one of ADD Material's own egui
 //! widgets has the keyboard. The window's Escape is read with [`escape_pressed`] and taken with
 //! [`take_window_cancel`]; the graph editor's canvas is declared to the runtime with [`host_canvas`], which keeps the edit
-//! chords and the clipboard events in egui's input for MaterialCraft's shortcuts, and Tab while it opens the node search.
+//! chords and the clipboard events in egui's input for ADD Material's shortcuts, and Tab while it opens the node search.
 //! The focused canvas leaves the keyboard to the shortcuts ([`widget_has_keyboard`]).
 
 use std::sync::{Arc, OnceLock};
@@ -26,7 +26,7 @@ use craft_ui::shell::embed::{self, CloseDecision};
 use craft_window::policy::Decision;
 use craft_window::system::WindowSystem;
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::shell::modality::Modality;
 use egui::ViewportId;
 
@@ -35,14 +35,14 @@ use egui::ViewportId;
 #[cfg(not(target_arch = "wasm32"))]
 pub use craft_ui::shell::embed::before_ui;
 
-/// The environment-variable prefix of the frame override: `MATERIALCRAFT_TITLEBAR`.
+/// The environment-variable prefix of the frame override: `ADD_MATERIAL_TITLEBAR`.
 #[cfg(not(target_arch = "wasm32"))]
-const FRAME_PREFIX: craft_window::Prefix = craft_window::Prefix::new("MATERIALCRAFT");
+const FRAME_PREFIX: craft_window::Prefix = craft_window::Prefix::new("ADD Material");
 
 /// The scripts of the interface languages, for the font stack.
 static SCRIPTS: I18nScripts = I18nScripts;
 
-/// The runtime's first font stack: egui's bundled faces and no installed system fonts. MaterialCraft's own definitions
+/// The runtime's first font stack: egui's bundled faces and no installed system fonts. ADD Material's own definitions
 /// ([`crate::theme::install`]) replace it before anything is drawn.
 fn ui_fonts() -> UiFonts<'static> {
     UiFonts::new(&SCRIPTS).system_fonts(SystemFonts::Off)
@@ -57,7 +57,7 @@ fn install_with(ctx: &egui::Context, shell: ShellInfo, windows: Arc<dyn WindowSy
 }
 
 /// Who draws the main window's frame. The app's bar is the title bar only where the desktop leaves the frame to the
-/// app (GNOME on Wayland) or `MATERIALCRAFT_TITLEBAR=app` asks for it; everywhere else the system draws it. Call it
+/// app (GNOME on Wayland) or `ADD_MATERIAL_TITLEBAR=app` asks for it; everywhere else the system draws it. Call it
 /// once, before the window exists: the desktop app builds its window with [`craft_window::policy::apply`] and hands
 /// the decision to [`install`].
 #[cfg(not(target_arch = "wasm32"))]
@@ -81,11 +81,11 @@ pub fn install_headless(ctx: &egui::Context) {
     }
 }
 
-/// Who MaterialCraft is to the framework's dialogs (the update dialogs show its name and icon).
+/// Who ADD Material is to the framework's dialogs (the update dialogs show its name and icon).
 pub(crate) fn host() -> Arc<Host> {
     Arc::new(
-        Host::builder(AppInfo { id: "materialcraft", name: "MaterialCraft", version: materialcraft_engine::VERSION })
-            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.materialcraft.png"))
+        Host::builder(AppInfo { id: "add-material", name: "ADD Material", version: add_material_engine::VERSION })
+            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.addindividualsolutions.add-material.png"))
             .build(),
     )
 }
@@ -105,18 +105,18 @@ fn command_overrides() -> Arc<Overrides> {
         .clone()
 }
 
-impl MaterialCraftApp {
+impl AddMaterialApp {
     /// The framework's part of `App::raw_input_hook`, once per frame before the first pass: takes what the runtime
     /// gathered since the last frame and gives the coming passes the root values (theme mode, interface scale and
     /// direction).
     pub fn before_input(&mut self, ctx: &egui::Context) {
-        // MaterialCraft applies the interface scale itself (`step`), so the runtime keeps the zoom it applied last.
+        // ADD Material applies the interface scale itself (`step`), so the runtime keeps the zoom it applied last.
         let scale = ctx.zoom_factor();
         embed::before_input(ctx, |output| self.frame_input(ctx, output, scale));
     }
 
-    /// The root values of this frame. MaterialCraft registers no commands with the runtime (it unbinds the framework's
-    /// pane moves, [`command_overrides`]) and lets it toggle no chrome, so the output carries nothing it acts on. While one of MaterialCraft's own egui modals shows in the
+    /// The root values of this frame. ADD Material registers no commands with the runtime (it unbinds the framework's
+    /// pane moves, [`command_overrides`]) and lets it toggle no chrome, so the output carries nothing it acts on. While one of ADD Material's own egui modals shows in the
     /// root window, the runtime blocks the panels floated into windows of their own.
     pub(crate) fn frame_input(&mut self, ctx: &egui::Context, _output: FrameOutput, scale: f32) -> FrameInput {
         use crate::theme::Brightness;
@@ -130,7 +130,7 @@ impl MaterialCraftApp {
         FrameInput::new(root).commands(CommandInput::new().overrides(command_overrides())).host(Arc::clone(&self.framework_host)).app_modal(app_modal)
     }
 
-    /// The framework's part of `App::logic`, after MaterialCraft's own: the root window's close path. Unsaved work
+    /// The framework's part of `App::logic`, after ADD Material's own: the root window's close path. Unsaved work
     /// holds the window open while Save / Discard / Cancel asks ([`crate::unsaved::close_requested`]); a confirmed
     /// quit closes it.
     pub fn close_path(&mut self, ctx: &egui::Context) {
@@ -141,11 +141,11 @@ impl MaterialCraftApp {
 /// The graph editor's canvas widget, the window's document canvas. The material, function and FX-Map editors share it,
 /// so it keeps the focus when one replaces another.
 pub fn canvas_id() -> egui::Id {
-    egui::Id::unique("materialcraft-graph-canvas")
+    egui::Id::unique("add-material-graph-canvas")
 }
 
 /// Declares the graph editor's canvas, drawn in this pass, as the window's document canvas. With nothing or the canvas
-/// focused, the edit chords and the clipboard events stay in egui's input for MaterialCraft's shortcuts. With
+/// focused, the edit chords and the clipboard events stay in egui's input for ADD Material's shortcuts. With
 /// `opens_search` the focused canvas claims a bare Tab, which opens its node search; Shift+Tab always moves on from
 /// it, and Tab does otherwise.
 pub(crate) fn host_canvas(ctx: &egui::Context, opens_search: bool) {
@@ -162,7 +162,7 @@ pub(crate) fn focus_canvas(ctx: &egui::Context) {
     focus::request(ctx, FocusTarget::Id(canvas_id()));
 }
 
-/// The widget that has the keyboard, the canvas left out: the focused canvas leaves the keyboard to MaterialCraft's
+/// The widget that has the keyboard, the canvas left out: the focused canvas leaves the keyboard to ADD Material's
 /// shortcuts, as with nothing focused.
 pub(crate) fn focused_widget(ctx: &egui::Context) -> Option<egui::Id> {
     ctx.memory(|memory| memory.focused()).filter(|focused| *focused != canvas_id())
@@ -173,12 +173,12 @@ pub(crate) fn widget_has_keyboard(ctx: &egui::Context) -> bool {
     focused_widget(ctx).is_some()
 }
 
-/// Whether a dialog, MaterialCraft's, egui's or the framework's, the home screen, or an egui menu or popup is up.
-pub(crate) fn overlay_open(app: &MaterialCraftApp, ctx: &egui::Context) -> bool {
+/// Whether a dialog, ADD Material's, egui's or the framework's, the home screen, or an egui menu or popup is up.
+pub(crate) fn overlay_open(app: &AddMaterialApp, ctx: &egui::Context) -> bool {
     app.ui.windows.home || Modality::capture(app, ctx).is_blocked() || egui::Popup::is_any_open(ctx) || overlay::any_open(ctx, OpenFilter::Modal)
 }
 
-/// Whether Escape was pressed in this pass: from egui while one of MaterialCraft's own widgets or popups has the
+/// Whether Escape was pressed in this pass: from egui while one of ADD Material's own widgets or popups has the
 /// keyboard, otherwise the window's cancel, which the runtime routes to no component. Leaves it for later readers.
 pub(crate) fn escape_pressed(ctx: &egui::Context) -> bool {
     ctx.input(|i| i.key_pressed(egui::Key::Escape)) || window_cancel(ctx, false)
@@ -190,7 +190,7 @@ pub(crate) fn take_window_cancel(ctx: &egui::Context) -> bool {
 }
 
 /// Releases the keyboard from a framework widget (a dock tab row, a panel's drag band) when nothing took the Escape
-/// pressed on it, as egui does for MaterialCraft's own widgets. Called last in the UI: what is drawn before it takes its
+/// pressed on it, as egui does for ADD Material's own widgets. Called last in the UI: what is drawn before it takes its
 /// Escape first. A framework modal keeps the focus in it, and a text field its own.
 pub(crate) fn release_keyboard(ctx: &egui::Context) {
     if let Some(focused) = focused_widget(ctx)

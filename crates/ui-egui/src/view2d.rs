@@ -19,7 +19,7 @@ mod viewport;
 
 use egui::{Rect, Ui, pos2, vec2};
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::theme::Tokens;
 use shown::Shown;
@@ -36,13 +36,13 @@ const MIN_IMAGE_HEIGHT: f32 = 40.0;
 const INFORMATION_SHARE: f32 = 0.55;
 /// Space between a panel's edge and its content
 const PANEL_MARGIN: egui::Vec2 = vec2(6.0, 2.0);
-pub fn title(app: &MaterialCraftApp) -> String {
+pub fn title(app: &AddMaterialApp) -> String {
     let name = app.session.view2d_image().and_then(|(node, _)| shown_name(app, node));
     format!("{} - {}", name.unwrap_or_default(), tr("2D View"))
 }
 
 /// The name of what is shown: the port of a node with several outputs, else the node
-fn shown_name(app: &MaterialCraftApp, node: materialcraft_engine::core::NodeId) -> Option<String> {
+fn shown_name(app: &AddMaterialApp, node: add_material_engine::core::NodeId) -> Option<String> {
     let ports = app.session.output_ports(node);
     if ports.len() > 1 {
         let port = if app.session.view2d.node == Some(node) { app.session.view2d.port } else { 0 };
@@ -54,7 +54,7 @@ fn shown_name(app: &MaterialCraftApp, node: materialcraft_engine::core::NodeId) 
     app.session.graph().ok()?.node(node).ok().map(crate::graph::node_label)
 }
 
-pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     let shown = Shown::current(app);
     top_toolbar::show(app, ui, shown.as_ref());
 
@@ -83,7 +83,7 @@ pub fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// The Information and Histogram panels side by side in `row`; one alone takes the whole row
-fn panels(app: &mut MaterialCraftApp, ui: &mut Ui, shown: &Shown, row: Rect, information: bool, histogram: bool) {
+fn panels(app: &mut AddMaterialApp, ui: &mut Ui, shown: &Shown, row: Rect, information: bool, histogram: bool) {
     let tokens = Tokens::get(ui.ctx());
     ui.painter().rect_filled(row, 0.0, tokens.panel);
 
@@ -94,7 +94,7 @@ fn panels(app: &mut MaterialCraftApp, ui: &mut Ui, shown: &Shown, row: Rect, inf
     } else {
         row.left()
     };
-    let mut panel = |app: &mut MaterialCraftApp, area: Rect, body: fn(&mut MaterialCraftApp, &mut Ui, &Shown)| {
+    let mut panel = |app: &mut AddMaterialApp, area: Rect, body: fn(&mut AddMaterialApp, &mut Ui, &Shown)| {
         let mut child = ui.new_child(egui::UiBuilder::new().max_rect(area.shrink2(PANEL_MARGIN)));
         child.set_clip_rect(area.intersect(ui.clip_rect()));
         body(app, &mut child, shown);
@@ -111,7 +111,7 @@ fn panels(app: &mut MaterialCraftApp, ui: &mut Ui, shown: &Shown, row: Rect, inf
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) fn save_image(app: &mut MaterialCraftApp) {
+pub(crate) fn save_image(app: &mut AddMaterialApp) {
     let Some((node, image)) = app.session.view2d_image().map(|(node, image)| (node, image.clone())) else { return };
 
     let name = shown_name(app, node).unwrap_or_else(|| "image".into());

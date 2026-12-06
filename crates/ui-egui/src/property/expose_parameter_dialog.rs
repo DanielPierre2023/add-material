@@ -1,9 +1,9 @@
-use crate::{MaterialCraftApp, i18n::tr, theme::Tokens};
-use egui::{RichText, Ui};
-use materialcraft_engine::{
+use crate::{AddMaterialApp, i18n::tr, theme::Tokens};
+use add_material_engine::{
     GraphTarget,
     core::{ExposedParameter, NodeId, ParameterEditor, Value, ValueType},
 };
+use egui::{RichText, Ui};
 use serde_json::json;
 
 pub(crate) struct ExposeParameterDialog {
@@ -15,7 +15,7 @@ pub(crate) struct ExposeParameterDialog {
 }
 
 impl ExposeParameterDialog {
-    pub(super) fn open(app: &mut MaterialCraftApp, node: NodeId, parameter: &str, label: &str, value: Option<&Value>) {
+    pub(super) fn open(app: &mut AddMaterialApp, node: NodeId, parameter: &str, label: &str, value: Option<&Value>) {
         let Some(draft) = app.run("graph.exposed.prepare", json!({"label": label, "default": value, "bind": {"node": node, "param": parameter}})) else {
             return;
         };
@@ -29,7 +29,7 @@ impl ExposeParameterDialog {
             Some(Self { target: GraphTarget::active(&app.session), node, parameter: parameter.into(), input, focus_identifier: true });
     }
 
-    pub(crate) fn show(app: &mut MaterialCraftApp, context: &egui::Context) {
+    pub(crate) fn show(app: &mut AddMaterialApp, context: &egui::Context) {
         let Some(mut dialog) = app.expose_parameter_dialog.take() else {
             return;
         };
@@ -80,7 +80,7 @@ impl ExposeParameterDialog {
         app.expose_parameter_dialog = Some(dialog);
     }
 
-    fn fields(&mut self, app: &MaterialCraftApp, ui: &mut Ui) {
+    fn fields(&mut self, app: &AddMaterialApp, ui: &mut Ui) {
         egui::Grid::new("expose-fields").num_columns(2).spacing([16.0, 10.0]).show(ui, |ui| {
             ui.label(tr("Identifier"));
             let response = text(ui, "Identifier", &mut self.input.id);
@@ -187,7 +187,7 @@ impl ExposeParameterDialog {
         });
     }
 
-    fn validation(&self, app: &MaterialCraftApp) -> Option<&'static str> {
+    fn validation(&self, app: &AddMaterialApp) -> Option<&'static str> {
         let identifier = self.input.id.trim();
         if identifier.is_empty() || !identifier.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_') {
             return Some("Use letters, digits and underscores for the identifier.");

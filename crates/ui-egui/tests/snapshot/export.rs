@@ -1,4 +1,4 @@
-use super::{By, MaterialCraftApp, Queryable, UiState, harness, save, settle};
+use super::{AddMaterialApp, By, Queryable, UiState, harness, save, settle};
 use egui::accesskit::Role;
 
 #[test]
@@ -6,8 +6,8 @@ use egui::accesskit::Role;
 fn export_window_tabs() {
     let directory = std::path::PathBuf::from(std::env::var_os("MC_SNAPSHOT_DIR").unwrap());
     std::fs::create_dir_all(&directory).unwrap();
-    let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
-    app.ui.dock.close(materialcraft_ui_egui::docking::Panel::Library);
+    let mut app = AddMaterialApp::headless(add_material_engine::sample_session(), UiState::default());
+    app.ui.dock.close(add_material_ui_egui::docking::Panel::Library);
     let mut harness = harness(app, 1600.0, 960.0);
     settle(&mut harness, 6);
 

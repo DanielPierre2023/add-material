@@ -7,9 +7,9 @@ pub enum EngineError {
     #[error("`{cmd}`: {msg}")]
     BadParams { cmd: String, msg: String },
     #[error(transparent)]
-    Core(#[from] materialcraft_core::CoreError),
+    Core(#[from] add_material_core::CoreError),
     #[error(transparent)]
-    Format(#[from] materialcraft_formats::FormatError),
+    Format(#[from] add_material_formats::FormatError),
     #[error("{0}")]
     Other(String),
 }

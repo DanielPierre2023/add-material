@@ -1,6 +1,6 @@
-use crate::{MaterialCraftApp, docking::Panel};
+use crate::{AddMaterialApp, docking::Panel};
 
-pub(crate) fn enabled(app: &MaterialCraftApp, command: &str) -> Option<bool> {
+pub(crate) fn enabled(app: &AddMaterialApp, command: &str) -> Option<bool> {
     if let Some(enabled) = super::wire_actions::enabled(app, command, &app.graph.selected_wires, None) {
         return Some(enabled);
     }
@@ -13,7 +13,7 @@ pub(crate) fn enabled(app: &MaterialCraftApp, command: &str) -> Option<bool> {
     }
 }
 
-pub(crate) fn invoke(app: &mut MaterialCraftApp, command: &str) -> bool {
+pub(crate) fn invoke(app: &mut AddMaterialApp, command: &str) -> bool {
     match command {
         "graph.wire.swap" => {
             super::wire_actions::swap_selected_wires(app);
@@ -29,7 +29,7 @@ pub(crate) fn invoke(app: &mut MaterialCraftApp, command: &str) -> bool {
             let Some(result) = app.run(command, serde_json::Value::Null) else { return true };
             let Some(node) = result.get("node").and_then(serde_json::Value::as_u64) else { return true };
 
-            let node = materialcraft_engine::core::NodeId(node);
+            let node = add_material_engine::core::NodeId(node);
             match result.get("kind").and_then(serde_json::Value::as_str) {
                 Some("pattern") => {
                     app.function_editor = None;
@@ -72,7 +72,7 @@ pub(crate) fn invoke(app: &mut MaterialCraftApp, command: &str) -> bool {
     true
 }
 
-fn navigate_pin(app: &mut MaterialCraftApp, forward: bool) {
+fn navigate_pin(app: &mut AddMaterialApp, forward: bool) {
     let Ok(graph) = app.graph.annotation_target.items(&app.session) else { return };
     if graph.pins.is_empty() {
         return;

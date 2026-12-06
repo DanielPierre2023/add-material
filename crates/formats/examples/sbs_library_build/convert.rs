@@ -230,8 +230,8 @@ pub fn verify_references(text: &str, owner: &str, available: &BTreeSet<String>) 
             return Err("converted references must be package-relative".into());
         }
 
-        let resolved = materialcraft_formats::sbs::library::resolve(&format!("sbs://{owner}"), reference)?;
-        let relative = materialcraft_formats::sbs::library::relative_path(&resolved)?;
+        let resolved = add_material_formats::sbs::library::resolve(&format!("sbs://{owner}"), reference)?;
+        let relative = add_material_formats::sbs::library::relative_path(&resolved)?;
         if !available.contains(relative) {
             return Err(format!("{owner}: reference does not resolve: {reference}").into());
         }

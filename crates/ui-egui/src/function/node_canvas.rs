@@ -1,7 +1,7 @@
 use super::geometry::category_color;
 use crate::{graph::node_card, theme::Tokens};
+use add_material_engine::{core::FunctionNode, nodes::function::FunctionDefinition};
 use egui::{Align2, Color32, FontId, Painter, Rect, Stroke};
-use materialcraft_engine::{core::FunctionNode, nodes::function::FunctionDefinition};
 
 const OUTPUT_COLOR: Color32 = Color32::from_rgb(255, 163, 26);
 
@@ -29,7 +29,7 @@ pub(super) fn paint(
         return;
     }
 
-    let label = materialcraft_engine::nodes::function::node_label(node);
+    let label = add_material_engine::nodes::function::node_label(node);
     let category = definition.map_or("", |definition| definition.category);
     let missing = node.missing.is_some() || (node.instance.is_some() && !matches!(node.source, Some(Ok(_))));
     let color = if missing {

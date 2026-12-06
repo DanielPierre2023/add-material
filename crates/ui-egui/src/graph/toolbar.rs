@@ -1,10 +1,10 @@
 use super::navigation::{add_node_near_selection, view_center};
-use crate::{MaterialCraftApp, i18n::tr, theme::Tokens};
+use crate::{AddMaterialApp, i18n::tr, theme::Tokens};
 use egui::Ui;
 use egui_phosphor::regular as icon;
 use serde_json::json;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui) {
     let function = app.function_editor.is_some();
     let pattern = !function && crate::pattern::active(app);
     let function_target = app.function_editor.as_ref().and_then(|editor| editor.command_target());
@@ -73,7 +73,7 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// The atomic nodes of a graph, or the common nodes of a Function canvas, as one-click buttons
-fn quick_nodes(app: &mut MaterialCraftApp, ui: &mut Ui, function: bool) {
+fn quick_nodes(app: &mut AddMaterialApp, ui: &mut Ui, function: bool) {
     if function {
         let available = crate::function::library::available_operations(app);
         for (index, group) in crate::function::library::QUICK.iter().enumerate() {
@@ -81,7 +81,7 @@ fn quick_nodes(app: &mut MaterialCraftApp, ui: &mut Ui, function: bool) {
                 ui.separator();
             }
             for (operation, glyph) in *group {
-                let label = materialcraft_engine::nodes::function::definition(operation).map_or(*operation, |definition| definition.label);
+                let label = add_material_engine::nodes::function::definition(operation).map_or(*operation, |definition| definition.label);
                 // "New … node" keeps the button apart from the canvas nodes of the same name
                 let tooltip = crate::i18n::trf("New {node} node", &[("node", &tr(label))]);
                 if ui.add_enabled_ui(available.contains(operation), |ui| button(ui, glyph, &tooltip)).inner {
@@ -97,7 +97,7 @@ fn quick_nodes(app: &mut MaterialCraftApp, ui: &mut Ui, function: bool) {
             ui.separator();
         }
         for (ic, def) in *group {
-            let label = materialcraft_engine::nodes::find(def).map_or(*def, |d| d.label);
+            let label = add_material_engine::nodes::find(def).map_or(*def, |d| d.label);
             if button(ui, ic, tr(label)) {
                 add_node_near_selection(app, def);
             }
@@ -156,7 +156,7 @@ fn button(ui: &mut Ui, icon: &str, tooltip: &str) -> bool {
     crate::widgets::icon_button(ui, icon, tooltip, false, 22.0).clicked()
 }
 
-fn common(app: &mut MaterialCraftApp, ui: &mut Ui, selection_count: usize, parameters: impl Fn() -> serde_json::Value) -> bool {
+fn common(app: &mut AddMaterialApp, ui: &mut Ui, selection_count: usize, parameters: impl Fn() -> serde_json::Value) -> bool {
     let frame = button(ui, icon::CORNERS_OUT, tr("Frame all (F)"));
     let can_align = selection_count > 1;
     for (icon, mode, tooltip) in [
@@ -180,7 +180,7 @@ fn common(app: &mut MaterialCraftApp, ui: &mut Ui, selection_count: usize, param
     frame
 }
 
-fn thumbnails(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn thumbnails(app: &mut AddMaterialApp, ui: &mut Ui) {
     let thumbnails = app.ui.prefs.thumbnails;
     if crate::widgets::icon_button(ui, icon::IMAGE, tr("Show node thumbnails"), thumbnails, 22.0).clicked() {
         app.ui.prefs.thumbnails = !thumbnails;
@@ -188,7 +188,7 @@ fn thumbnails(app: &mut MaterialCraftApp, ui: &mut Ui) {
 }
 
 /// "Parent size: [1024 ▾] × [1024 ▾]"
-fn parent_size(app: &mut MaterialCraftApp, ui: &mut Ui) {
+fn parent_size(app: &mut AddMaterialApp, ui: &mut Ui) {
     let Ok(g) = app.session.graph() else { return };
 
     let [w, h] = g.size;
@@ -212,7 +212,7 @@ fn parent_size(app: &mut MaterialCraftApp, ui: &mut Ui) {
     }
 }
 
-fn annotation_frame(app: &MaterialCraftApp, selection: &[u64]) -> serde_json::Value {
+fn annotation_frame(app: &AddMaterialApp, selection: &[u64]) -> serde_json::Value {
     let camera = crate::annotation::camera(app);
     let camera = super::GraphCamera { origin: app.graph.view.min, pan: camera.pan.into(), zoom: camera.zoom };
     let bounds = app.graph.rects.iter().filter(|(id, _)| selection.contains(&id.0)).fold(egui::Rect::NOTHING, |bounds, (_, rect)| bounds.union(*rect));

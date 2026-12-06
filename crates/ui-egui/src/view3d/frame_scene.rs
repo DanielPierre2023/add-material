@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use materialcraft_engine::View3d;
-use materialcraft_render::Scene;
+use add_material_engine::View3d;
+use add_material_render::Scene;
 
 /// Geometry and camera retained with the pixels they produced
 pub(super) struct FrameScene {

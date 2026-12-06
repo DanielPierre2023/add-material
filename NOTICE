@@ -1,11 +1,28 @@
-MaterialCraft
-Copyright (c) 2026 ArtCraft Team and the MaterialCraft contributors.
+ADD Material
+Copyright (c) 2026 ADD Individual Solutions Ltd (modifications).
+
+ADD Material is a modified version of MaterialCraft (https://github.com/storytold/materialcraft).
+MaterialCraft: Copyright (c) 2026 ArtCraft Team and the MaterialCraft contributors.
+Changes by ADD Individual Solutions Ltd: renamed the product and its programs, folders and
+identifiers to ADD Material (the .sbs, .mcraft and .mcmat formats, their MIME type and everything
+written inside an .sbs file are unchanged, so packages move between both apps); named the
+companion texture painter ADD Texture and made "Send to ADD Texture" write to ADD Texture's
+library folder; replaced the app icon with the ADD brand mark; removed the ArtCraft brand assets
+and community links; added the Romanian interface; replaced the build workflows.
+ADD Material is not made or endorsed by the ArtCraft Team.
+
 Licensed under the MIT License or the Apache License, Version 2.0, at your option
 (LICENSE-MIT, LICENSE-APACHE).
 
-The ArtCraft name, wordmark and logos in docs/brand/ are trademarks of the ArtCraft Team. They are
-not open source and are not covered by the license above; their terms are in
-docs/brand/LICENSE-brand.txt.
+The ADD app icon (assets/app-icon/add-material.svg and its renders) draws its letters from
+Fraunces ExtraBold, Copyright 2020 The Fraunces Project Authors
+(https://github.com/undercasetype/Fraunces), SIL Open Font License 1.1, as outlines; no font file
+is bundled.
+
+Trademarks
+
+The ADD name and mark are ADD Individual Solutions Ltd's. The ArtCraft name, wordmark and logos
+are trademarks of the ArtCraft Team; ADD Material does not use them.
 
 Third-party material
 

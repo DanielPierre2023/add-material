@@ -1,5 +1,5 @@
 use super::{Program, catalog, instruction::Instruction};
-use materialcraft_core::FunctionGraph;
+use add_material_core::FunctionGraph;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub fn compile(graph: &FunctionGraph, seed: u32) -> Result<Program, String> {
@@ -182,8 +182,8 @@ fn loop_members(instructions: &[Instruction], index: usize) -> Vec<usize> {
 }
 
 /// The constant an unconnected input reads: false or zero of the operand type
-fn unconnected(value_type: materialcraft_core::ValueType) -> Result<(&'static super::FunctionDefinition, materialcraft_core::Value), String> {
-    use materialcraft_core::ValueType;
+fn unconnected(value_type: add_material_core::ValueType) -> Result<(&'static super::FunctionDefinition, add_material_core::Value), String> {
+    use add_material_core::ValueType;
 
     let operation = match value_type {
         ValueType::Boolean => "const_bool",

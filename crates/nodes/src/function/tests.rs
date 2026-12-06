@@ -1,5 +1,5 @@
+use add_material_core::{FunctionGraph, Value};
 use craft_texture::{Image, Kind};
-use materialcraft_core::{FunctionGraph, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{EvaluationContext, EvaluationState, FUNCTIONS, compile, default_value};
@@ -288,7 +288,7 @@ fn function_calls_consume_the_callers_random_stream() {
     for _ in 0..2 {
         calls.push(caller.add("instance", &[], None));
         let node = caller.nodes.last_mut().unwrap();
-        node.instance = Some(materialcraft_core::GraphInstance {
+        node.instance = Some(add_material_core::GraphInstance {
             label: String::new(),
             package: String::new(),
             graph: "random".into(),
@@ -389,7 +389,7 @@ fn nested_function_assignments_escape_but_arguments_stay_local() {
     let mut caller = FunctionGraph::default();
     let call = caller.add("instance", &[], None);
     let node = caller.nodes.last_mut().unwrap();
-    node.instance = Some(materialcraft_core::GraphInstance {
+    node.instance = Some(add_material_core::GraphInstance {
         label: String::new(),
         package: String::new(),
         graph: "assign".into(),
@@ -498,12 +498,12 @@ fn variables_a_called_graph_sets_reach_its_caller_but_its_inputs_do_not() {
     let mut caller = FunctionGraph::default();
     let call = caller.add("instance", &[], None);
     let node = caller.nodes.last_mut().unwrap();
-    node.instance = Some(materialcraft_core::GraphInstance {
+    node.instance = Some(add_material_core::GraphInstance {
         label: String::new(),
         package: String::new(),
         graph: "called".into(),
-        inputs: vec![materialcraft_core::GraphPort { identifier: "amount".into(), type_code: 16 }],
-        outputs: vec![materialcraft_core::GraphPort { identifier: "output".into(), type_code: 16 }],
+        inputs: vec![add_material_core::GraphPort { identifier: "amount".into(), type_code: 16 }],
+        outputs: vec![add_material_core::GraphPort { identifier: "output".into(), type_code: 16 }],
         defaults: BTreeMap::from([("amount".to_string(), Value::Int(9))]),
     });
     node.inputs = vec![None];
@@ -567,7 +567,7 @@ fn every_pixel_of_a_processor_draws_its_own_random_numbers() {
     let parameters = crate::resolve_params(definition, &BTreeMap::from([("function".into(), Value::Function(Box::new(function)))]));
     let variables = BTreeMap::new();
     let context = crate::CookContext {
-        format: materialcraft_core::OutputFormat::F32,
+        format: add_material_core::OutputFormat::F32,
         w: 8,
         h: 8,
         seed: 3,

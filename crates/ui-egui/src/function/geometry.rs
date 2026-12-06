@@ -1,7 +1,7 @@
 use super::{FunctionDrag, FunctionEditor};
-use crate::{MaterialCraftApp, graph::node_card};
+use crate::{AddMaterialApp, graph::node_card};
+use add_material_engine::core::FunctionNode;
 use egui::{Color32, Pos2, Rect, vec2};
-use materialcraft_engine::core::FunctionNode;
 
 pub(super) fn category_color(category: &str) -> Color32 {
     match category {
@@ -16,7 +16,7 @@ pub(super) fn category_color(category: &str) -> Color32 {
 }
 
 fn input_count(node: &FunctionNode) -> usize {
-    materialcraft_engine::nodes::function::input_identifiers(node).count()
+    add_material_engine::nodes::function::input_identifiers(node).count()
 }
 
 /// Function nodes show a value or a symbol, never a preview, so their body only fits that
@@ -32,12 +32,12 @@ pub(super) fn out_port(node: &FunctionNode, bounds: Rect) -> Pos2 {
     node_card::port(bounds, 0, 1, true, node.op == "passthrough")
 }
 
-pub(super) fn preview_rect(app: &MaterialCraftApp, editor: &FunctionEditor, node: &FunctionNode, snap: bool, selected: bool) -> Rect {
+pub(super) fn preview_rect(app: &AddMaterialApp, editor: &FunctionEditor, node: &FunctionNode, snap: bool, selected: bool) -> Rect {
     let mut bounds = node_rect(node);
     if let Some(FunctionDrag::Node(d, delta)) = &editor.drag
         && (*d == node.id || selected)
     {
-        let position = materialcraft_engine::graph_grid::translate(node.pos, (*delta).into(), snap);
+        let position = add_material_engine::graph_grid::translate(node.pos, (*delta).into(), snap);
         bounds = bounds.translate(vec2(position[0] - node.pos[0], position[1] - node.pos[1]));
     }
     bounds = bounds.translate(crate::graph::annotation_canvas::offset(app, |contents| contents.function_nodes.contains(&node.id)));

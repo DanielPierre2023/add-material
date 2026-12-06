@@ -1,14 +1,14 @@
 use super::{input::input_editor, parameter::param_row, section};
-use crate::{MaterialCraftApp, i18n::tr, theme::Tokens};
+use crate::{AddMaterialApp, i18n::tr, theme::Tokens};
+use add_material_engine::core::{BaseParameter, ExposedParameter, ParameterInheritance, Value};
+use add_material_engine::nodes::ParameterDescriptor;
 use egui::{Rect, RichText, Ui, vec2};
 use egui_phosphor::regular as icon;
-use materialcraft_engine::core::{BaseParameter, ExposedParameter, ParameterInheritance, Value};
-use materialcraft_engine::nodes::ParameterDescriptor;
 use serde_json::json;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft_engine::core::Node) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui, node: &add_material_engine::core::Node) {
     let tokens = Tokens::get(ui.ctx());
-    let definition = materialcraft_engine::nodes::find(&node.def);
+    let definition = add_material_engine::nodes::find(&node.def);
 
     // Header: label (renamable) and description
     ui.horizontal(|ui| {
@@ -75,7 +75,7 @@ pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft
     });
 }
 
-fn base_params(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft_engine::core::Node) {
+fn base_params(app: &mut AddMaterialApp, ui: &mut Ui, node: &add_material_engine::core::Node) {
     for parameter in BaseParameter::ALL {
         let descriptor = ParameterDescriptor::base(parameter);
         let driven = super::parameter_control::header(app, ui, node, &descriptor, parameter);
@@ -89,7 +89,7 @@ fn base_params(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft_eng
                 if !editable && let Some(result) = app.session.cooked.nodes.get(&node.id) {
                     value = match parameter {
                         BaseParameter::Format => {
-                            BaseParameter::Format.value(&materialcraft_engine::core::BaseParameters { format: result.base.format, ..Default::default() })
+                            BaseParameter::Format.value(&add_material_engine::core::BaseParameters { format: result.base.format, ..Default::default() })
                         }
                         BaseParameter::PixelRatio => Value::Int(result.base.pixel_ratio),
                         BaseParameter::Tiling => Value::Int(i32::from(result.base.tiling[0]) | (i32::from(result.base.tiling[1]) << 1)),
@@ -124,14 +124,14 @@ fn base_params(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft_eng
     }
 }
 
-fn size_control(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft_engine::core::Node) {
+fn size_control(app: &mut AddMaterialApp, ui: &mut Ui, node: &add_material_engine::core::Node) {
     let link_id = ui.make_persistent_id("size-axes-linked");
     let mut linked = ui.data(|data| data.get_temp::<bool>(link_id)).unwrap_or(node.base.size[0] == node.base.size[1]);
     if ui.checkbox(&mut linked, tr("Link width and height")).changed() {
         ui.data_mut(|data| data.insert_temp(link_id, linked));
     }
 
-    let absolute = node.base.size_mode == materialcraft_engine::core::SizeMode::Absolute;
+    let absolute = node.base.size_mode == add_material_engine::core::SizeMode::Absolute;
     for (axis, label) in [(0, "Width"), (1, "Height")] {
         let mut exponent = node.base.size[axis] as f32;
         let caption = if absolute {
@@ -151,9 +151,9 @@ fn size_control(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft_en
     }
 }
 
-fn instance_params(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft_engine::core::Node) {
+fn instance_params(app: &mut AddMaterialApp, ui: &mut Ui, node: &add_material_engine::core::Node) {
     let tokens = Tokens::get(ui.ctx());
-    let Some((_, subgraph)) = materialcraft_engine::eval::instance_graph(&app.session.pkg, node) else {
+    let Some((_, subgraph)) = add_material_engine::eval::instance_graph(&app.session.pkg, node) else {
         ui.label(RichText::new(tr("The instanced graph is missing")).color(tokens.danger));
         return;
     };
@@ -172,7 +172,7 @@ fn instance_params(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft
     for entry in exposed {
         let descriptor = ParameterDescriptor::for_node(&app.session.pkg, node, &entry.id);
         let current = node.params.get(&entry.id).unwrap_or_else(|| descriptor.as_ref().map_or(&entry.default, |descriptor| &descriptor.default)).clone();
-        let literal = |app: &mut MaterialCraftApp, ui: &mut Ui| {
+        let literal = |app: &mut AddMaterialApp, ui: &mut Ui| {
             if let Some(value) = input_editor(ui, &entry, &current) {
                 app.run("graph.node.param", json!({"id": node.id.0, "param": entry.id, "value": value}));
             }
@@ -190,15 +190,15 @@ fn instance_params(app: &mut MaterialCraftApp, ui: &mut Ui, node: &materialcraft
 #[cfg(test)]
 mod tests {
     use super::*;
+    use add_material_engine::core::NodeId;
     use egui_kittest::{
         Harness,
         kittest::{By, Queryable},
     };
-    use materialcraft_engine::core::NodeId;
 
     #[test]
     fn instance_properties_show_current_source_values_and_local_overrides() {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::new_session(), crate::UiState::default());
+        let mut app = AddMaterialApp::headless(add_material_engine::new_session(), crate::UiState::default());
         app.session.graph_mut().unwrap().name = "Source".into();
         app.run("graph.node.add", json!({"def": "output"})).unwrap();
         app.run("graph.exposed.add", json!({"id": "amount", "label": "Amount", "default": 0.25})).unwrap();
@@ -209,7 +209,7 @@ mod tests {
         let builder = Harness::builder().with_size(egui::vec2(420.0, 200.0)).with_context_setup(crate::theme::install);
         let builder = if directory.is_some() { builder.wgpu() } else { builder };
         let mut harness = builder.build_ui_state(
-            move |ui, app: &mut MaterialCraftApp| {
+            move |ui, app: &mut AddMaterialApp| {
                 let node = app.session.graph().unwrap().node(instance).unwrap().clone();
                 instance_params(app, ui, &node);
             },

@@ -1,4 +1,4 @@
-//! Client for the running app's control channel (`materialcraft --control <port>`): one JSON
+//! Client for the running app's control channel (`add-material --control <port>`): one JSON
 //! request per line, replies matched by `id`. Keeps one connection, reconnects once on failure.
 
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -38,7 +38,7 @@ impl BridgeClient {
             .await
             .map_err(|_| AutomationError::Bridge(format!("timed out connecting to 127.0.0.1:{}", self.port)))?
             .map_err(|e| {
-                AutomationError::Bridge(format!("cannot connect to 127.0.0.1:{} ({e}); start the app with `materialcraft --control {}`", self.port, self.port))
+                AutomationError::Bridge(format!("cannot connect to 127.0.0.1:{} ({e}); start the app with `add-material --control {}`", self.port, self.port))
             })?;
         let (r, w) = s.into_split();
         let mut conn = (BufReader::new(r), w);

@@ -1,8 +1,8 @@
-use crate::{MaterialCraftApp, i18n::tr};
+use crate::{AddMaterialApp, i18n::tr};
 use egui::Ui;
 use serde_json::json;
 
-pub(super) fn show(app: &mut MaterialCraftApp, ui: &mut Ui, id: u64) {
+pub(super) fn show(app: &mut AddMaterialApp, ui: &mut Ui, id: u64) {
     let Some(mut text) = app
         .session
         .annotation_target

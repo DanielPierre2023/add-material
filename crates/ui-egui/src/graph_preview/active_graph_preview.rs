@@ -2,7 +2,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Receiver;
 
-use materialcraft_engine::NodeLibrary;
+use add_material_engine::NodeLibrary;
 
 use super::GraphPreviewKey;
 

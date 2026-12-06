@@ -203,13 +203,13 @@ mod tests {
     }
 
     #[test]
-    fn renders_material_craft() {
+    fn renders_add_material() {
         let def = find("text").unwrap();
-        let p = resolve_params(def, &BTreeMap::from([("text".into(), materialcraft_core::Value::Text("MaterialCraft".into()))]));
+        let p = resolve_params(def, &BTreeMap::from([("text".into(), add_material_core::Value::Text("ADD Material".into()))]));
         let no_res = |_: &str| None;
         let vars = BTreeMap::new();
         let context = CookContext {
-            format: materialcraft_core::OutputFormat::F32,
+            format: add_material_core::OutputFormat::F32,
             w: 256,
             h: 256,
             seed: 0,

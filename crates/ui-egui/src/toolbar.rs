@@ -3,11 +3,11 @@
 use egui::{RichText, Ui};
 use egui_phosphor::regular as icon;
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 use crate::i18n::tr;
 use crate::theme::Tokens;
 
-pub fn main_toolbar(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub fn main_toolbar(app: &mut AddMaterialApp, ui: &mut Ui) {
     let tk = Tokens::get(ui.ctx());
     let ctx = ui.ctx().clone();
     egui::Panel::top("main_toolbar").exact_size(30.0).frame(egui::Frame::NONE.fill(tk.chrome).inner_margin(egui::Margin::symmetric(6, 2))).show(ui, |ui| {
@@ -30,13 +30,13 @@ pub fn main_toolbar(app: &mut MaterialCraftApp, ui: &mut Ui) {
             ui.add_space(6.0);
             b(ui, icon::EXPORT, tr("Export outputs... (Ctrl+Shift+E)"), "ui.export", true);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.label(RichText::new("MaterialCraft").strong().color(tk.accent));
+                ui.label(RichText::new("ADD Material").strong().color(tk.accent));
             });
         });
     });
 }
 
-pub fn status_bar(app: &mut MaterialCraftApp, ui: &mut Ui) {
+pub fn status_bar(app: &mut AddMaterialApp, ui: &mut Ui) {
     let tk = Tokens::get(ui.ctx());
     egui::Panel::bottom("status_bar").exact_size(22.0).frame(egui::Frame::NONE.fill(tk.chrome).inner_margin(egui::Margin::symmetric(8, 0))).show(ui, |ui| {
         ui.horizontal_centered(|ui| {
@@ -65,7 +65,7 @@ pub fn status_bar(app: &mut MaterialCraftApp, ui: &mut Ui) {
                     tr("Cache"),
                     cache >> 20,
                     tr("Version"),
-                    materialcraft_engine::VERSION,
+                    add_material_engine::VERSION,
                 );
                 ui.label(RichText::new(text).size(11.0).color(tk.text_dim));
             });
@@ -77,14 +77,14 @@ pub fn status_bar(app: &mut MaterialCraftApp, ui: &mut Ui) {
 mod tests {
     use egui_kittest::kittest::{By, NodeT, Queryable};
 
-    use crate::{MaterialCraftApp, state::UiState};
+    use crate::{AddMaterialApp, state::UiState};
 
-    fn harness(block: impl FnOnce(&mut MaterialCraftApp)) -> egui_kittest::Harness<'static, MaterialCraftApp> {
-        let mut app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+    fn harness(block: impl FnOnce(&mut AddMaterialApp)) -> egui_kittest::Harness<'static, AddMaterialApp> {
+        let mut app = AddMaterialApp::headless(add_material_engine::sample_session(), UiState::default());
         block(&mut app);
         let mut fonts_installed = false;
         let mut harness = egui_kittest::Harness::builder().with_size(egui::vec2(800.0, 100.0)).build_ui_state(
-            move |ui, app: &mut MaterialCraftApp| {
+            move |ui, app: &mut AddMaterialApp| {
                 if std::mem::replace(&mut fonts_installed, true) {
                     super::main_toolbar(app, ui);
                 } else {
@@ -103,7 +103,7 @@ mod tests {
     const SAVE: usize = 2;
     const EXPORT: usize = 5;
 
-    fn off(harness: &egui_kittest::Harness<'static, MaterialCraftApp>, button: usize) -> bool {
+    fn off(harness: &egui_kittest::Harness<'static, AddMaterialApp>, button: usize) -> bool {
         harness.get_all(By::new().role(egui::accesskit::Role::Button)).nth(button).expect("the toolbar has this button").accesskit_node().is_disabled()
     }
 

@@ -1,9 +1,9 @@
 //! Renders of the menu bar's menus, the Preferences pages, the New graph dialog, the home screen
 //! and the Plugin Manager
 
+use add_material_ui_egui::preferences::PreferencesPage;
+use add_material_ui_egui::{AddMaterialApp, UiState};
 use egui_kittest::kittest::Queryable;
-use materialcraft_ui_egui::preferences::PreferencesPage;
-use materialcraft_ui_egui::{MaterialCraftApp, UiState};
 
 #[test]
 #[ignore = "requires an offscreen GPU; run explicitly with --ignored"]
@@ -11,7 +11,7 @@ fn the_menus_and_their_windows() {
     let Some(directory) = std::env::var_os("MC_SNAPSHOT_DIR").map(std::path::PathBuf::from) else { return };
 
     std::fs::create_dir_all(&directory).unwrap();
-    let app = MaterialCraftApp::headless(materialcraft_engine::sample_session(), UiState::default());
+    let app = AddMaterialApp::headless(add_material_engine::sample_session(), UiState::default());
     let mut harness = super::harness(app, 1600.0, 960.0);
     super::settle(&mut harness, 8);
 

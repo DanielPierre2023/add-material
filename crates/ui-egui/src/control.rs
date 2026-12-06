@@ -22,7 +22,7 @@ use base64::Engine as _;
 use egui::{Event, Key, Modifiers, PointerButton, Pos2, pos2, vec2};
 use serde_json::{Value, json};
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 
 pub struct ControlRequest {
     pub method: String,
@@ -51,7 +51,7 @@ fn err(e: impl std::fmt::Display) -> Value {
     json!({ "ok": false, "error": e.to_string() })
 }
 
-pub fn poll(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+pub fn poll(app: &mut AddMaterialApp, ctx: &egui::Context) {
     let Some(rx) = app.control.as_ref() else { return };
     let reqs: Vec<ControlRequest> = rx.try_iter().collect();
     for r in reqs {
@@ -69,7 +69,7 @@ pub fn poll(app: &mut MaterialCraftApp, ctx: &egui::Context) {
 }
 
 /// Ask for one window capture answering every pending `ui.screenshot` (call from the UI pass).
-pub fn request_screenshots(app: &mut MaterialCraftApp, ctx: &egui::Context) {
+pub fn request_screenshots(app: &mut AddMaterialApp, ctx: &egui::Context) {
     if app.pending_screenshots.is_empty() {
         return;
     }
@@ -99,7 +99,7 @@ pub(crate) fn encode_png(w: u32, h: u32, rgba: Vec<u8>) -> Option<(u32, u32, Vec
 }
 
 /// Feed the next frame of scripted input to egui (from `eframe::App::raw_input_hook`).
-pub fn feed_input(app: &mut MaterialCraftApp, raw: &mut egui::RawInput) {
+pub fn feed_input(app: &mut AddMaterialApp, raw: &mut egui::RawInput) {
     if let Some(step) = app.input_queue.pop_front() {
         raw.events.extend(step.events);
     }
@@ -234,7 +234,7 @@ fn merge_json(dst: &mut Value, patch: &Value) {
     }
 }
 
-pub fn handle(app: &mut MaterialCraftApp, ctx: &egui::Context, method: &str, p: &Value) -> Value {
+pub fn handle(app: &mut AddMaterialApp, ctx: &egui::Context, method: &str, p: &Value) -> Value {
     match crate::cook::guard("control request", || Ok(handle_inner(app, ctx, method, p))) {
         Ok(v) => v,
         Err(e) => {
@@ -244,7 +244,7 @@ pub fn handle(app: &mut MaterialCraftApp, ctx: &egui::Context, method: &str, p: 
     }
 }
 
-fn handle_inner(app: &mut MaterialCraftApp, ctx: &egui::Context, method: &str, p: &Value) -> Value {
+fn handle_inner(app: &mut AddMaterialApp, ctx: &egui::Context, method: &str, p: &Value) -> Value {
     match method {
         "ping" => ok(json!("pong")),
         "ui.resize" => {
@@ -266,7 +266,7 @@ fn handle_inner(app: &mut MaterialCraftApp, ctx: &egui::Context, method: &str, p
             }
 
             match crate::cook::guard("command request", || {
-                Ok(materialcraft_engine::commands::execute_request(&mut app.session, id, &params).map_err(|error| error.to_string()))
+                Ok(add_material_engine::commands::execute_request(&mut app.session, id, &params).map_err(|error| error.to_string()))
             }) {
                 Ok(Ok(v)) => {
                     app.sync_preferences_after_command(id);
@@ -280,7 +280,7 @@ fn handle_inner(app: &mut MaterialCraftApp, ctx: &egui::Context, method: &str, p
                 }
             }
         }
-        "command.list" => ok(materialcraft_engine::commands::list(&app.session, p.get("filter").and_then(Value::as_str))),
+        "command.list" => ok(add_material_engine::commands::list(&app.session, p.get("filter").and_then(Value::as_str))),
         "session.inspect" => {
             match crate::cook::guard("session.inspect", || {
                 app.session.cook_if_dirty();
@@ -288,7 +288,7 @@ fn handle_inner(app: &mut MaterialCraftApp, ctx: &egui::Context, method: &str, p
                     return Err(format!("invalid graph {}", app.session.graph));
                 }
 
-                Ok(materialcraft_engine::inspect::session(&app.session, None))
+                Ok(add_material_engine::inspect::session(&app.session, None))
             }) {
                 Ok(v) => ok(v),
                 Err(e) => {
@@ -393,8 +393,8 @@ fn handle_inner(app: &mut MaterialCraftApp, ctx: &egui::Context, method: &str, p
 }
 
 /// Give a programmatic command the same currently displayed bytes the toolbar or dialog uses
-fn displayed_command(app: &mut MaterialCraftApp, ctx: &egui::Context, id: &str, params: &Value) -> Value {
-    use materialcraft_engine::DisplaySnapshot;
+fn displayed_command(app: &mut AddMaterialApp, ctx: &egui::Context, id: &str, params: &Value) -> Value {
+    use add_material_engine::DisplaySnapshot;
 
     let snapshot = match id {
         "view.3d.saveRender" => app.view3d.shown.as_ref().map(|(width, height, pixels)| DisplaySnapshot::render(*width, *height, pixels.clone())),
@@ -417,7 +417,7 @@ fn displayed_command(app: &mut MaterialCraftApp, ctx: &egui::Context, id: &str, 
 
     app.session.begin_display_handoff(snapshot);
     let result = crate::cook::guard("command request", || {
-        Ok(materialcraft_engine::commands::execute_request(&mut app.session, id, params).map_err(|error| error.to_string()))
+        Ok(add_material_engine::commands::execute_request(&mut app.session, id, params).map_err(|error| error.to_string()))
     });
     let output = app.session.finish_display_handoff();
     match result {
@@ -458,8 +458,8 @@ mod tests {
         assert!(parse_events(&[json!({"pos": [1, 2]})]).is_err());
     }
 
-    fn app() -> MaterialCraftApp {
-        MaterialCraftApp::headless(materialcraft_engine::sample_session(), crate::state::UiState::default())
+    fn app() -> AddMaterialApp {
+        AddMaterialApp::headless(add_material_engine::sample_session(), crate::state::UiState::default())
     }
 
     #[test]
@@ -537,7 +537,7 @@ mod tests {
         assert_eq!(app.ui.prefs.library_cache.disk_mib, 256);
 
         let saved: crate::UiState = serde_json::from_value(serde_json::to_value(&app.ui).unwrap()).unwrap();
-        let mut restored = MaterialCraftApp::headless(materialcraft_engine::sample_session(), saved);
+        let mut restored = AddMaterialApp::headless(add_material_engine::sample_session(), saved);
 
         assert_eq!(restored.session.library_cache_prefs, app.session.library_cache_prefs);
 

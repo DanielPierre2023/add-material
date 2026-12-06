@@ -3,7 +3,7 @@
 //!
 //! Home and the Shortcuts list leave the app usable behind them, so they do not block
 
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 
 /// The commands that show a file dialog: behind an open one they bring it forward
 #[cfg(not(target_arch = "wasm32"))]
@@ -60,7 +60,7 @@ pub(crate) enum Modality {
 impl Modality {
     /// Reads the app's own state before egui's modal layer, which reports the previous frame. A
     /// file dialog is reported only when nothing else blocks input
-    pub(crate) fn capture(app: &MaterialCraftApp, ctx: &egui::Context) -> Modality {
+    pub(crate) fn capture(app: &AddMaterialApp, ctx: &egui::Context) -> Modality {
         match open_blocker(app) {
             Some(blocker) => Modality::Blocked(blocker),
             None if ctx.memory(|memory| memory.top_modal_layer()).is_some() => Modality::Blocked(Blocker::Modal),
@@ -83,7 +83,7 @@ impl Modality {
     }
 }
 
-fn open_blocker(app: &MaterialCraftApp) -> Option<Blocker> {
+fn open_blocker(app: &AddMaterialApp) -> Option<Blocker> {
     let windows = &app.ui.windows;
     if windows.unsaved.is_some() || app.awaiting_save.is_some() {
         return Some(Blocker::UnsavedPrompt);

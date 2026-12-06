@@ -1,5 +1,5 @@
-use materialcraft_core::{FunctionGraph, Value, ValueType};
-use materialcraft_nodes::function::{EvaluationContext, EvaluationState, compile};
+use add_material_core::{FunctionGraph, Value, ValueType};
+use add_material_nodes::function::{EvaluationContext, EvaluationState, compile};
 use std::collections::BTreeMap;
 
 pub(crate) fn evaluate(

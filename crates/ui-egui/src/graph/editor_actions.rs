@@ -1,7 +1,7 @@
 use super::editor_target::EditorTarget;
-use crate::MaterialCraftApp;
+use crate::AddMaterialApp;
 
-pub(crate) fn shortcut_enabled(app: &MaterialCraftApp, command: &str) -> bool {
+pub(crate) fn shortcut_enabled(app: &AddMaterialApp, command: &str) -> bool {
     if command != "graph.node.edit" {
         return true;
     }
@@ -15,7 +15,7 @@ pub(crate) fn shortcut_enabled(app: &MaterialCraftApp, command: &str) -> bool {
     }
 }
 
-pub(crate) fn enabled(app: &MaterialCraftApp, command: &str) -> Option<bool> {
+pub(crate) fn enabled(app: &AddMaterialApp, command: &str) -> Option<bool> {
     if command == "ui.graph.parent" {
         return Some(super::subgraph_navigation::can_return(app));
     }
@@ -26,7 +26,7 @@ pub(crate) fn enabled(app: &MaterialCraftApp, command: &str) -> Option<bool> {
     }
 }
 
-pub(crate) fn invoke(app: &mut MaterialCraftApp, command: &str) -> bool {
+pub(crate) fn invoke(app: &mut AddMaterialApp, command: &str) -> bool {
     if command == "ui.graph.parent" {
         super::subgraph_navigation::parent(app);
         return true;

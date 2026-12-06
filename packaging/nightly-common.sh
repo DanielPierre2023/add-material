@@ -5,19 +5,19 @@ nightly_die() { printf 'error: %s\n' "$*" >&2; exit 2; }
 
 nightly_init() {
   local os="$1" arch="$2" target="$3" date_digits
-  [[ "${MATERIALCRAFT_BUILD_CHANNEL:-}" == nightly-v1 ]] || nightly_die 'MATERIALCRAFT_BUILD_CHANNEL must be nightly-v1'
-  [[ "${MATERIALCRAFT_VERSION:-}" =~ ^[0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]{8}\.[0-9]+\.[0-9]+\.g[0-9a-f]{12}$ ]] || nightly_die 'an exact prepared nightly version is required'
-  [[ "${MATERIALCRAFT_BUILD_SHA:-}" =~ ^[0-9a-f]{40}$ ]] || nightly_die 'an exact source commit is required'
-  [[ "${MATERIALCRAFT_VERSION##*.g}" == "${MATERIALCRAFT_BUILD_SHA:0:12}" ]] || nightly_die 'version/source commit mismatch'
-  [[ "${MATERIALCRAFT_BUILD_DATE:-}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || nightly_die 'the original run-created UTC date is required'
-  date_digits="${MATERIALCRAFT_VERSION#*-nightly.}"
+  [[ "${ADD_MATERIAL_BUILD_CHANNEL:-}" == nightly-v1 ]] || nightly_die 'ADD_MATERIAL_BUILD_CHANNEL must be nightly-v1'
+  [[ "${ADD_MATERIAL_VERSION:-}" =~ ^[0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]{8}\.[0-9]+\.[0-9]+\.g[0-9a-f]{12}$ ]] || nightly_die 'an exact prepared nightly version is required'
+  [[ "${ADD_MATERIAL_BUILD_SHA:-}" =~ ^[0-9a-f]{40}$ ]] || nightly_die 'an exact source commit is required'
+  [[ "${ADD_MATERIAL_VERSION##*.g}" == "${ADD_MATERIAL_BUILD_SHA:0:12}" ]] || nightly_die 'version/source commit mismatch'
+  [[ "${ADD_MATERIAL_BUILD_DATE:-}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || nightly_die 'the original run-created UTC date is required'
+  date_digits="${ADD_MATERIAL_VERSION#*-nightly.}"
   date_digits="${date_digits%%.*}"
-  [[ "${MATERIALCRAFT_BUILD_DATE//-/}" == "$date_digits" ]] || nightly_die 'version/original-run date mismatch'
+  [[ "${ADD_MATERIAL_BUILD_DATE//-/}" == "$date_digits" ]] || nightly_die 'version/original-run date mismatch'
   [[ "${CARGO_TARGET_DIR:-}" == /* && "$CARGO_TARGET_DIR" != / ]] || nightly_die 'an absolute owned CARGO_TARGET_DIR base is required'
   [[ "${DIST:-}" == /* && "$DIST" != / ]] || nightly_die 'an absolute DIST output directory is required'
   [[ "/$CARGO_TARGET_DIR/" != *'/../'* && "/$DIST/" != *'/../'* ]] || nightly_die 'output paths must not contain parent traversal'
   ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-  [[ "$(git -C "$ROOT" rev-parse HEAD)" == "$MATERIALCRAFT_BUILD_SHA" ]] || nightly_die 'prepared source is not the checked-out commit'
+  [[ "$(git -C "$ROOT" rev-parse HEAD)" == "$ADD_MATERIAL_BUILD_SHA" ]] || nightly_die 'prepared source is not the checked-out commit'
   [[ -z "$(git -C "$ROOT" status --porcelain)" ]] || nightly_die 'nightly packaging requires the frozen clean source'
   if [[ -n "${CRAFT_FONTS_DIR:-}" && ! -d "$CRAFT_FONTS_DIR/fonts" ]]; then
     nightly_die 'declared CRAFT_FONTS_DIR has no fonts directory'
@@ -33,27 +33,27 @@ nightly_init() {
 }
 
 # Compile only: macOS runs the version query after signing (packaging/macos/nightly-verify.sh). The
-# flavor's `build.rs` compiles the nightly channel from MATERIALCRAFT_BUILD_CHANNEL and embeds
-# MATERIALCRAFT_VERSION (it does not read a PhotoCraft-style `_OVERRIDE_VERSION`), so both are passed
-# explicitly rather than inherited, and MaterialCraft has no optional codec feature to add.
+# flavor's `build.rs` compiles the nightly channel from ADD_MATERIAL_BUILD_CHANNEL and embeds
+# ADD_MATERIAL_VERSION (it does not read a PhotoCraft-style `_OVERRIDE_VERSION`), so both are passed
+# explicitly rather than inherited, and ADD Material has no optional codec feature to add.
 nightly_compile_gui() {
   # The guard sits here as well as in the entrypoints: no caller may compile with signing material.
   nightly_refuse_signing_env
-  (cd "$ROOT" && MATERIALCRAFT_BUILD_CHANNEL=nightly-v1 MATERIALCRAFT_VERSION="$VERSION" \
-    cargo build --release --locked -p materialcraft --target "$NIGHTLY_RUST_TARGET")
-  NIGHTLY_GUI="$CARGO_TARGET_DIR/$NIGHTLY_RUST_TARGET/release/materialcraft"
+  (cd "$ROOT" && ADD_MATERIAL_BUILD_CHANNEL=nightly-v1 ADD_MATERIAL_VERSION="$VERSION" \
+    cargo build --release --locked -p add-material --target "$NIGHTLY_RUST_TARGET")
+  NIGHTLY_GUI="$CARGO_TARGET_DIR/$NIGHTLY_RUST_TARGET/release/add-material"
   [[ -f "$NIGHTLY_GUI" && ! -L "$NIGHTLY_GUI" ]] || nightly_die 'the owned GUI build did not produce a regular executable'
-  [[ "$(git -C "$ROOT" rev-parse HEAD)" == "$MATERIALCRAFT_BUILD_SHA" && -z "$(git -C "$ROOT" status --porcelain)" ]] || nightly_die 'source changed during the build'
+  [[ "$(git -C "$ROOT" rev-parse HEAD)" == "$ADD_MATERIAL_BUILD_SHA" && -z "$(git -C "$ROOT" status --porcelain)" ]] || nightly_die 'source changed during the build'
 }
 
-# The flavor prints exactly what it is -- `MaterialCraft <prepared version> (nightly-v1)` -- so the
+# The flavor prints exactly what it is -- `ADD Material <prepared version> (nightly-v1)` -- so the
 # check compares that line, not a substring a stable binary could also print. The Launcher's query
 # form is answered from the same parse before any root is validated, so it must leave the root
 # uncreated.
 nightly_build_gui() {
   nightly_compile_gui
   local actual expected query_root
-  expected="MaterialCraft $VERSION (nightly-v1)"
+  expected="ADD Material $VERSION (nightly-v1)"
   actual="$("$NIGHTLY_GUI" --version)" || nightly_die 'side-effect-free nightly version verification failed'
   [[ "$actual" == "$expected" ]] || nightly_die "the built identity is not the prepared nightly: $actual"
   query_root="$NIGHTLY_WORK/launcher-query-profile"
@@ -61,7 +61,7 @@ nightly_build_gui() {
     || nightly_die 'the Launcher version query did not answer'
   [[ "$actual" == "$expected" ]] || nightly_die "the Launcher version query did not report the prepared identity: $actual"
   [[ ! -e "$query_root" && ! -L "$query_root" ]] || nightly_die 'the Launcher version query touched the profile root'
-  [[ "$(git -C "$ROOT" rev-parse HEAD)" == "$MATERIALCRAFT_BUILD_SHA" && -z "$(git -C "$ROOT" status --porcelain)" ]] || nightly_die 'source changed during the version query'
+  [[ "$(git -C "$ROOT" rev-parse HEAD)" == "$ADD_MATERIAL_BUILD_SHA" && -z "$(git -C "$ROOT" status --porcelain)" ]] || nightly_die 'source changed during the version query'
 }
 
 # Signing material never reaches compilation (the Windows -CheckBuildEnvironment rule).

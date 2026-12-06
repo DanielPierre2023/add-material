@@ -20,7 +20,7 @@ pub struct UiState {
     pub library_favorites: Vec<String>,
     /// Expanded library categories
     pub library_expanded: std::collections::BTreeSet<String>,
-    /// Library filters: entries MaterialCraft doesn't have yet, and entries for other graph types
+    /// Library filters: entries ADD Material doesn't have yet, and entries for other graph types
     pub library_show_missing: bool,
     pub library_show_other: bool,
     /// The library entry last clicked
@@ -31,7 +31,7 @@ pub struct UiState {
     /// Recently opened or saved packages, newest first
     pub recent: Vec<String>,
     /// New graph dialog fields
-    pub new_graph_kind: materialcraft_engine::core::GraphKind,
+    pub new_graph_kind: add_material_engine::core::GraphKind,
     pub new_graph_template: String,
     pub new_graph_name: String,
     pub new_graph_size: u32,
@@ -40,7 +40,7 @@ pub struct UiState {
     pub new_graph_linked: bool,
     /// The category of templates shown; `None` lists them all
     #[serde(skip)]
-    pub new_graph_category: Option<materialcraft_engine::core::GraphKind>,
+    pub new_graph_category: Option<add_material_engine::core::GraphKind>,
     /// The package a new graph goes in; `None` is a new package
     #[serde(skip)]
     pub new_graph_package: Option<u64>,
@@ -81,7 +81,7 @@ impl Default for UiState {
             library_selected: None,
             library_tree_width: 0.0,
             recent: Vec::new(),
-            new_graph_kind: materialcraft_engine::core::GraphKind::Material,
+            new_graph_kind: add_material_engine::core::GraphKind::Material,
             new_graph_template: "pbr".into(),
             new_graph_name: "New_graph".into(),
             new_graph_size: 1024,
