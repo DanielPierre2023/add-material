@@ -9,9 +9,10 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 mod ar;
+mod ro;
 
 pub struct Language {
-    /// BCP 47 code ("en", "ar").
+    /// BCP 47 code ("en", "ar", "ro").
     pub code: &'static str,
     /// The language's own name, for the picker.
     pub name: &'static str,
@@ -21,10 +22,13 @@ pub struct Language {
     pub table: &'static [(&'static str, &'static str)],
 }
 
-const COUNT: usize = 2;
+const COUNT: usize = 3;
 
-pub static LANGUAGES: [Language; COUNT] =
-    [Language { code: "en", name: "English", english: "English", table: &[] }, Language { code: "ar", name: "العربية", english: "Arabic", table: ar::TABLE }];
+pub static LANGUAGES: [Language; COUNT] = [
+    Language { code: "en", name: "English", english: "English", table: &[] },
+    Language { code: "ar", name: "العربية", english: "Arabic", table: ar::TABLE },
+    Language { code: "ro", name: "Română", english: "Romanian", table: ro::TABLE },
+];
 
 static MAPS: [OnceLock<HashMap<&'static str, &'static str>>; COUNT] = [const { OnceLock::new() }; COUNT];
 static CURRENT: AtomicUsize = AtomicUsize::new(0);
@@ -116,20 +120,24 @@ mod tests {
         assert_eq!(language_for_locale("ar-EG"), "ar");
         assert_eq!(language_for_locale("ar_SA.UTF-8"), "ar");
         assert_eq!(language_for_locale("en-US"), "en");
+        assert_eq!(language_for_locale("ro-RO"), "ro");
+        assert_eq!(language_for_locale("ro_MD.UTF-8"), "ro");
         assert_eq!(language_for_locale("fr-FR"), "en");
     }
 
     #[test]
-    fn arabic_table_has_no_duplicate_keys() {
-        let mut seen = std::collections::HashSet::new();
-        for (k, _) in ar::TABLE {
-            assert!(seen.insert(*k), "duplicate key in ar::TABLE: {k:?}");
+    fn no_table_has_duplicate_keys() {
+        for language in &LANGUAGES {
+            let mut seen = std::collections::HashSet::new();
+            for (k, _) in language.table {
+                assert!(seen.insert(*k), "duplicate key in the {} table: {k:?}", language.code);
+            }
         }
     }
 
     #[test]
-    fn placeholders_match_between_key_and_arabic_translation() {
-        for (k, v) in ar::TABLE {
+    fn placeholders_match_between_key_and_translation() {
+        for (k, v) in LANGUAGES.iter().flat_map(|language| language.table) {
             let mut kp: Vec<&str> = k.split('{').skip(1).filter_map(|s| s.split_once('}').map(|(p, _)| p)).collect();
             let mut vp: Vec<&str> = v.split('{').skip(1).filter_map(|s| s.split_once('}').map(|(p, _)| p)).collect();
             kp.sort();
